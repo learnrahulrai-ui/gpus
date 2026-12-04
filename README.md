@@ -144,3 +144,97 @@ These are external projects, not IIT-owned course repositories.
 For GPU kernel-driver research, start with fully virtualized GPU scheduling, integrated GPU page swapping, CPU-GPU memory systems, and GPU resource management. These studies address the interactions among memory ownership, execution progress, and resource isolation.
 
 Scope and verification: 7 PhD dissertations, 24 master's thesis entries, 14 postgraduate course entries, 11 research group/archive entries and 4 external research tools have been carried over from the follow-up research. The polyhedral compilation thesis is classified as M.Tech, not PhD. This is not an exhaustive list of all 23 IITs. Some entries have only catalogs or abstracts and some PDF endpoints were not visually verified in the research. Links are preserved rather than revalidated in this commit; no third-party PDFs or source archives were uploaded.
+
+## Worldwide GPU courses beyond the usual headline universities
+
+Collected 2026-12-05. The selection emphasizes regional public universities, specialist technical universities, university of applied sciences programs, and less frequently cited research institutions. No formal prestige ranking is implied. Official course sites and instructor-authored repositories are distinguished from student coursework and training workshops. Public availability of a landing page does not guarantee access to every assignment or grading system.
+
+### Europe
+
+| Institution | Course / resource | Links and availability |
+| --- | --- | --- |
+| University of Luxembourg | GPU Programming | [Course exercise repository](https://github.com/ptal/gpu-programming-uni.lu) — CUDA exercise files |
+| Saarland University | GPU Programming, 2020 | [Course and assignment information](https://graphics.cg.uni-saarland.de/courses/gpu-2020/index.html) — reduction, scan, sorting, performance competition |
+| Brno University of Technology | Parallel Computations on GPU (PCG) | [Official syllabus](https://www.fit.vut.cz/study/course/PCG/) — CUDA, dynamic parallelism, NVLink, MPI, OpenACC, practical labs |
+| Czech Technical University in Prague | General-Purpose Computing on GPU | [Official course](https://bilakniha.cvut.cz/en/predmet1576606.html) — CUDA/OpenCL, parallel primitives |
+| Czech Technical University in Prague | GPU Architectures and Programming | [Course syllabus](https://bilakniha.cvut.cz/en/predmet6072006.html), [English master's catalog entry](https://bilakniha.cvut.cz/en/predmet6628706.html) |
+| University of Catania | GPGPU | [Instructor course site](https://www.dmi.unict.it/bilotta/gpgpu/index.en.html) — CUDA/ROCm, debugging and profiling |
+| University of Genoa | High Performance Computing | [Student assignments](https://github.com/sinahatami/hpc) — CUDA, OpenMP, MPI |
+| University of Thessaly | High Performance Computing | [Student coursework](https://github.com/sliaskonis/High-Performance-Computing) |
+| OTH (German university of applied sciences) | GPU Computing | [Student practical exercises](https://github.com/Mushroomator/GPU-Computing) — taught by Wai-Kong Lee of Gachon University |
+| Heidelberg University | GPU Computing, winter 2025 | [Student exercises and project](https://github.com/cmxin24/GPU-Computing-25WS) |
+| Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU) | NHR@FAU GPU training | [Training GitHub organization](https://github.com/nhr-fau-training) — CUDA C/C++, GPU performance analysis |
+| Riga Technical University | Massively Parallel GPU Computing with CUDA | [Official training](https://hpc.rtu.lv/training-courses/gpu-computing-with-cuda/?lang=en) — hands-on exercises |
+| Armenian Slavonic University | CUDA course, lectures and labs | [Course repository](https://github.com/gagikh/cuda) |
+| University of Copenhagen (DIKU) | Programming Massively Parallel Hardware | [2024 course repository](https://github.com/diku-dk/pmph-e2024-pub), [2026 course repository](https://github.com/diku-dk/pmph-e2026-pub) — CUDA, Futhark, OpenMP, labs and assignments |
+| University of Copenhagen (DIKU) | Data Parallel Programming | [2022 course repository](https://github.com/diku-dk/dpp-e2022-pub) — Futhark, parallel scans, GPU compilation |
+| Uppsala University | Accelerator-Based Programming, 1TD054 | [Official 2026 course](https://www.uu.se/en/study/course?query=1TD054) |
+| KTH Royal Institute of Technology | HPC doctoral course FDD3258 | [Official syllabus](https://www.kth.se/student/kurser/kurs/FDD3258?l=en) |
+| KTH Royal Institute of Technology | Applied GPU Programming | [Student assignments](https://github.com/olapiv/kth-applied-gpu-programming) |
+| TU Delft | Programming on the GPU with CUDA | [Official short course](https://www.tudelft.nl/en/tu-delft-institute-for-computational-science-and-engineering/education/courses/cuda-programming) |
+| UPC / Barcelona Supercomputing Center | PUMPS+AI summer school | [Official 2026 program](https://pumps.bsc.es/) — graduate/research training on massively parallel systems |
+| Óbuda University | GPU Programming doctoral course | [Doctoral course catalog, page 10](https://aiamdi.uni-obuda.hu/wp-content/uploads/2023/09/OE_AIAMDI_PhD-courses_2023_July.pdf#page=10) — indexed syllabus, PDF not visually checked |
+| Aalto University / Aarhus University / KTH / Nordic partners | GPU Programming | [Introductory materials](https://enccs.github.io/intro-gpu-programming/), [Extended training](https://enccs.github.io/gpu-programming/) — collaborative training, not separate degree courses |
+| University of Helsinki / CSC | Introduction to GPU Programming | [Course and exercises](https://csc.fi/en/training-calendar/introduction-to-gpu-programming/), [CUDA exercise repository](https://github.com/csc-training/CUDA) — training and university registration |
+| Eindhoven University of Technology / CERN | GPU programming | [2026 course repository](https://github.com/CERN-STEAM-Academy/26-GPU-PROGRAMMING) — collaborative workshop |
+
+### North America
+
+| Institution | Course / resource | Links and availability |
+| --- | --- | --- |
+| Colorado State University | CS475 Parallel Programming | [2015 assignments](https://www.cs.colostate.edu/~cs475/f15/home_assignments.php), [2016 assignments](https://www.cs.colostate.edu/~cs475/f16/home_assignments.php) — CUDA lab and programming assignment |
+| Calvin University | CS374 High Performance Computing | [Course syllabus and CUDA lab](https://cs.calvin.edu/courses/cs/374/syllabus/) |
+| Gordon College | CPS343 | [Assignments and CUDA exercise](https://www.math-cs.gordon.edu/courses/cps343/assignments.html) |
+| University of Rochester | CSC258 | [GPU/CUDA programming assignment](https://www.cs.rochester.edu/users/faculty/sandhya/csc258/assignments/proj_gpus_cuda.html) — CPU/GPU performance comparison |
+| Northeastern University | GPU Class Materials | [Instructor training archive](https://ece.northeastern.edu/groups/nucar/Analogic/) — introductory and intermediate CUDA |
+| Texas A&M University | GPU programming training | [CUDA basics](https://hprc.tamu.edu/training/intro_cuda.html), [Intermediate CUDA](https://hprc.tamu.edu/training/intermediate_cuda.html), [CUDA Tile C++](https://hprc.tamu.edu/training/aces_cudaTile.html) |
+| University of Texas at San Antonio | HPC training | [Training page](https://www.utsa.edu/techsolutions/ResearchSupport/training.html) — CUDA workshop |
+| University of Houston | HPE DSI 303 | [GPU Programming course](https://hpedsi.uh.edu/education/courses/hpe-dsi-303) |
+| UC Davis | GPU computing | [ECE course catalog](https://ece.ucdavis.edu/course-catalog) |
+| Virginia Tech | Accelerator computing | [Course and training index](https://accel.cs.vt.edu/courses.php) |
+| Queen's University / Ottawa / Wilfrid Laurier / McMaster | Ontario East HPC summer school | [2021 GPU programming training archive](https://moodle.cac.queensu.ca/course/index.php?categoryid=4) |
+| McMaster / Waterloo / Compute Ontario | Programming GPUs with CUDA | [2026 course](https://training.computeontario.ca/courses/enrol/index.php?id=69) |
+| SHARCNET university consortium | GPU programming and GPU utilization | [Course catalog](https://training.sharcnet.ca/courses/course/index.php?categoryid=6), [OpenACC self-paced course](https://training.sharcnet.ca/courses/enrol/index.php?id=44) — some materials require Canadian research credentials |
+
+### Asia and Africa
+
+| Institution | Course / resource | Links and availability |
+| --- | --- | --- |
+| IIIT Delhi | CSE560 — GPU-oriented parallel computing | [Official course description](https://www.iiitd.ac.in/courserepo/course-full-description.php?course_number=CSE560) — CUDA, OpenCL, GLSL |
+| NIT Tiruchirappalli | GPU Computing | [B.Tech CSE curriculum, page 137](https://nitt.edu/home/academics/curriculum/B.Tech-CSE-2023.pdf#page=137) — indexed syllabus, PDF not visually checked |
+| Amrita Vishwa Vidyapeetham | M.Tech GPU Architecture and Programming | [Official syllabus](https://www.amrita.edu/course/mtech-ai-gpu-architecture-and-programming/) — CUDA, OpenCL, architecture, lab work |
+| Pandit Deendayal Energy University | Introduction to GPU-based computation lab | [Curriculum, page 104](https://api.pdeu.ac.in/pdpu/resources/ict-course-structure.pdf#page=104) — indexed syllabus, PDF not visually checked |
+| Dr. Babasaheb Ambedkar Marathwada University | CSEP-578 HPC lab | [M.E./M.Tech curriculum, page 59](https://www.bamu.ac.in/media/cuzawipc/revis-me-mtech-cse-25-26.pdf#page=59) — indexed syllabus, PDF not visually checked |
+| University of Tehran | Parallel Programming | [Student coursework](https://github.com/AmirhosseinRHT/Parallel-Programming-Course-Projects) |
+| Shiraz University | GPGPU Programming | [Teaching-assistant code and assignments](https://github.com/amirsojoodi/GPGPU-Course) |
+| North South University, Bangladesh | MSc High Performance Parallel Computing Lab | [Curriculum, page 22](https://www.northsouth.edu/newassets/images/mat/curriculum-msc-amsc.pdf#page=22) — indexed syllabus, PDF not visually checked |
+| Rhodes University, South Africa | Honours GPU Programming | [Official course](https://www.ru.ac.za/computerscience/studying/postgraduate/honours/gpuprogramming/) — hands-on assignments |
+| NITheCS / southern African academic collaborators | SATACS parallel computing course | [Training catalog](https://nithecs.ac.za/training/courses/satacs-courses) — CUDA module and project work |
+
+## Additional international GPU dissertations and thesis archives
+
+| Institution | Research | Source |
+| --- | --- | --- |
+| Northeastern University | Improving the Virtual Memory Efficiency of GPUs, 2021 | [Dissertation PDF](https://repository.library.northeastern.edu/files/neu%3Abz617m27c/fulltext.pdf#page=8) — TLB management and page migration; indexed PDF not visually inspected |
+| Syracuse University | GPU Resource Optimization and Scheduling for Shared Execution Environments — Ryan Seamus Luley | [Open dissertation](https://surface.syr.edu/etd/1243/) |
+| Clemson University | Shared Virtual Memory study and performance optimization — Bennett Cooper | [Dissertation](https://open.clemson.edu/all_dissertations/4344/) — AMD SVM, Linux HMM and APUs |
+| Karlsruhe Institute of Technology | Fair Scheduling of GPU Computation Time in Virtualized Environments | [Thesis description](https://os.itec.kit.edu/97_3316.php) — paravirtual and nested scheduling prototypes |
+| National and Kapodistrian University of Athens | Evaluation and Performance Optimization of Virtual Memory Support for GPUs | [Open thesis record](https://pergamos.lib.uoa.gr/en/item/uoadl%3A5370592) — modification of NVIDIA UVM kernel driver and native page sizes |
+| IT University of Copenhagen | Collocation and Memory Estimation for Efficient GPU Resource Management in Deep Learning Training | [PhD thesis record](https://researcher.itu.dk/p/en/research-outputs/collocation-and-memory-estimation-for-efficient-gpu-resource-mana) |
+| University of Rochester | Fair, protected OS-level scheduling for fast computational accelerators | [PhD dissertation record](https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemVersionId=28875) |
+| University of Texas at El Paso | Runtime Pipeline I/O Scheduling System for GPU-Based Heterogeneous Architectures — Julio Cesar Olaya | [Thesis record](https://scholarworks.utep.edu/open_etd/1311/) |
+| University of Pittsburgh | GPU-keyword theses and dissertation catalog | [Search results](https://d-scholarship.pitt.edu/catalog?f%5Bkeyword_sim%5D%5B%5D=GPU&f%5Blanguage_sim%5D%5B%5D=English&locale=en&per_page=50&search_field=date_created_tesim&sort=title_ssi+asc&view=masonry) |
+
+## Additional simulator and course discovery resources
+
+- [MGPUSim](https://github.com/beneslami/MGPUSim) — multi-GPU architecture simulator.
+- [MacSim](https://github.com/gthparch/macsim) — Georgia Tech trace-driven CPU/GPU architecture simulator.
+- [NVIDIA existing university courses directory](https://developer.nvidia.com/educators/existing-courses) — external directory for further university discovery.
+
+### Prioritize for practical GPU engineering
+
+For CUDA assignments and performance experiments: Luxembourg, DIKU, Saarland, Colorado State, Brno, Shiraz, and FAU.
+
+For Linux GPU driver and system engineering: the Athens UVM thesis, Clemson SVM/HMM dissertation, Northeastern GPU virtual memory thesis, KIT virtualization thesis, Syracuse resource scheduling dissertation and Rochester OS scheduling dissertation.
+
+Scope: broad search across public course pages, repositories and thesis catalogs, not a complete census of all universities. Student repositories are not official starter code unless expressly identified. Indexed PDF links are retained as discovery leads; their full contents have not been analyzed. Some institutions are highly regarded in computing, despite being outside the usual short list of globally famous universities. No PDFs or third-party source code have been copied into this repository.
