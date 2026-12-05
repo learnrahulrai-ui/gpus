@@ -428,3 +428,13 @@ The question-to-bug mapping distinguishes direct relevance from adjacent cases. 
 - [Evidence ledger and unresolved source conflicts](cs623-2026-midsem-bugs/evidence-ledger.md)
 
 The reproducer sources are staged but are not claimed to have run on local hardware.
+
+
+## GPU bug hunt — additional upstream defects
+
+- [GPU bug catalogue: 46 additional reports](gpu-bug-hunt/README.md)
+- [Triton compiler and kernel defects](gpu-bug-hunt/triton-issues.md)
+- [Synchronization, memory lifetime and races](gpu-bug-hunt/synchronization-and-memory.md)
+- [Local reproduction priorities for GTX 1650 sm_75](gpu-bug-hunt/local-priorities.md)
+
+The catalogue separates author reports, independent reproductions, merged fixes, open fixes and contract/robustness issues. No new local reproductions are claimed.
