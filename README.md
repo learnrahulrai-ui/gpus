@@ -238,3 +238,155 @@ For CUDA assignments and performance experiments: Luxembourg, DIKU, Saarland, Co
 For Linux GPU driver and system engineering: the Athens UVM thesis, Clemson SVM/HMM dissertation, Northeastern GPU virtual memory thesis, KIT virtualization thesis, Syracuse resource scheduling dissertation and Rochester OS scheduling dissertation.
 
 Scope: broad search across public course pages, repositories and thesis catalogs, not a complete census of all universities. Student repositories are not official starter code unless expressly identified. Indexed PDF links are retained as discovery leads; their full contents have not been analyzed. Some institutions are highly regarded in computing, despite being outside the usual short list of globally famous universities. No PDFs or third-party source code have been copied into this repository.
+
+## Windows GPU validation, WinDbg and WDDM — training and practical labs
+
+Collected 2026-12-05. No complete publicly accessible course dedicated solely to WinDbg GPU-driver validation was established in this search. The following is a practical curriculum assembled from official training, actual hardware certification tests, debugging examples, vendor documentation and open test source. These are distinct categories: HLK certifies device/driver behavior; WinDbg examines CPU-side kernel or user-mode state; GPUView traces execution; DRED and vendor GPU dumps capture GPU fault evidence; graphics API conformance tests exercise API contracts rather than WDDM certification.
+
+### WinDbg prerequisite courses
+
+| Resource | Scope |
+| --- | --- |
+| [Microsoft WinDbg installation](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger) | Debugger setup |
+| [Windows debugging setup](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/getting-set-up-for-debugging) | Host and target configuration |
+| [Echo driver step-by-step lab](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debug-universal-drivers---step-by-step-lab--echo-kernel-mode-) | Kernel driver breakpoints, execution and inspection |
+| [SysVAD driver lab](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debug-universal-drivers--kernel-mode-) | Another hands-on kernel-mode driver example |
+| [Analyze kernel dumps using WinDbg](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/analyzing-a-kernel-mode-dump-file-with-windbg) | Postmortem analysis |
+| [Microsoft debugging resources and videos](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debugging-resources) | Training index |
+| [OST2 Dbg1011](https://ost2.fyi/Dbg1011) | Introductory WinDbg |
+| [OST2 Dbg2011](https://p.ost2.fyi/courses/course-v1%3AOpenSecurityTraining2%2BDbg2011_WinDbg2%2B2021_v1/about) | Intermediate WinDbg |
+| [OST2 Dbg3011](https://ost2.fyi/Dbg3011) | Advanced WinDbg |
+| [WinTrac Windows Kernel Debugging](https://www.wintrac.com/courses/wkd.asp) | Commercial hands-on WinDbg labs |
+| [WinTrac Windows Driver Development](https://www.wintrac.com/courses/wdd.asp) | Commercial development, testing, deployment labs |
+| [OSR Kernel Debugging and Crash Analysis](https://www.osr.com/seminars/kernel-debugging/) | Commercial kernel course |
+| [TrainSec Mastering WinDbg](https://trainsec.net/courses/mastering-windbg/) | Commercial debugging course |
+| [Microsoft WinDbg Samples](https://github.com/microsoft/WinDbg-Samples) | Extension and script source |
+| [Microsoft Windows Driver Samples](https://github.com/microsoft/Windows-driver-samples) | Buildable driver examples |
+| [Windows Driver Kit](https://learn.microsoft.com/en-gb/windows-hardware/drivers/download-the-wdk) | Build and debugging tools |
+
+OST2, OSR and TrainSec links are carried over from the prior WinDbg research; course availability and pricing were not rechecked during this follow-up.
+
+### WDDM architecture and kernel validation
+
+| Resource | What to study |
+| --- | --- |
+| [Display, graphics and compute accelerator driver documentation](https://learn.microsoft.com/en-us/windows-hardware/drivers/display) | WDDM and MCDM overview |
+| [WDDM architecture and version history](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/windows-vista-display-driver-model-design-guide) | OS and vendor driver responsibilities |
+| [Kernel-mode testing of WDDM features](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/kernel-mode-testing-of-wddm-features) | WDDM 3.2 kernel-only test infrastructure introduced in Windows 11 24H2 |
+| [WDDM debugging tips](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/debugging-tips-for-wddm-drivers) | Watchdog logs and graphics debugging |
+| [WDDM feature query / dxgkdx](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/querying-wddm-feature-support-and-enablement) | Inspect feature availability with debugger extension |
+| [VidMm and VidSch](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/video-memory-management-and-gpu-scheduling) | Video memory and GPU scheduler contracts |
+| [GPU virtual address](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/gpu-virtual-address) | Per-process GPU virtual addressing |
+| [GpuMmu model](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/gpummu-model) | GPU page tables |
+| [Residency overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/residency-overview) | Allocation residency |
+| [GPU preemption](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/gpu-preemption) | Interruption and scheduler requirements |
+| [TDR architecture](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/timeout-detection-and-recovery) | Reset and recovery |
+| [TDR changes in Windows 8 and later](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-changes-in-windows-8) | Engine-specific resets and resubmission |
+| [Thread synchronization and TDR](https://learn.microsoft.com/en-us/Windows-hardware/drivers/display/thread-synchronization-and-tdr) | Callback ordering and reset synchronization |
+| [TDR debuggability improvements](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-debuggability-improvements) | Driver-provided diagnostic state |
+| [Testing and debugging TDR](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-registry-keys) | Controlled timeout tests; developer-only settings |
+| [GPUView installation](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/installing-gpuview) | ETW analysis setup |
+| [GPUView usage](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/using-gpuview) | Queue activity, command start/end, delays and synchronization |
+
+### Hardware Lab Kit (HLK) setup, execution and automation
+
+| Resource | Practical skill |
+| --- | --- |
+| [Windows HLK downloads and documentation](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/) | Select kit, playlist and supplemental content |
+| [Graphics adapter/chipset test prerequisites](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/graphic-adapter-or-chipset-testing-prerequisites) | Hardware, software and supported configurations |
+| [Install controller and studio](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/getstarted/step-1-install-controller-and-studio-on-the-test-server) | Physical test server setup |
+| [HLK controller](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/user/hlk-controller) | Test infrastructure |
+| [HLK studio](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/user/hlk-studio) | Project and test selection |
+| [Select and run tests](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/getstarted/step-6-select-and-run-tests) | Execute applicable certification playlist |
+| [View results and logs](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/getstarted/step-7-view-test-results-and-log-files) | Inspect actual pass/fail evidence |
+| [Results tab](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/user/hlk-studio---results-tab) | Diagnostic logs and crash dumps |
+| [Troubleshoot HLK test failures](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/user/troubleshooting-windows-hlk-test-failures) | Distinguish infrastructure, test assertion and system crash |
+| [HLK troubleshooting resources and video demonstrations](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/user/troubleshooting-windows-hlk) | Failure investigation training |
+| [HLK automation tool](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/user/hlk-automation-tool) | Scripted test orchestration |
+| [HLK setup troubleshooting](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/user/troubleshooting-windows-hlk-setup) | Installation failure analysis |
+| [HLK support](https://learn.microsoft.com/windows-hardware/test/hlk/user/windows-hlk-support) | Collect diagnostic artifacts |
+| [Full Device.Graphics test catalog](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/device-graphics-tests) | Full publicly documented graphics test index, including compute, display, memory, scheduler, power and video tests |
+
+### Actual GPU driver validation tests
+
+| Official test | Invariant or failure class |
+| --- | --- |
+| [SimulatePreemption TDR](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/86be5032-cfcd-4ee5-a515-0e3ebc0cb6f4) | Deliberately exercise timeout recovery |
+| [Scheduler stress: No PrePatching](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/b47f388d-afa0-482f-9ad3-c6a87f08ae46) | GPU-bound concurrent workloads, paging and preemption |
+| [Scheduler stress: AlwaysRepatch](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/18c9ab8b-ee67-47c4-950c-20eafd9ffbdc) | Stress DMA patching paths on applicable legacy drivers |
+| [TestPreemptionGranularity](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/7772c094-51e5-4d6b-8064-3c15e246e9e4) | Supported preemption boundary |
+| [Long-running graphics packet expects TDR](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/a0f06bc3-82d6-4000-8057-9fa2549c473a) | Timeout detection under slow execution |
+| [Multiple TDR graphics lockout and recovery: enumerated adapter](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/50353b03-236f-4cd0-ae30-34523342d769) | Repeated timeout behavior |
+| [Multiple TDR graphics lockout and recovery: NULL adapter](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/83406522-6127-4bd1-8ae5-809556767703) | Repeated timeout behavior with alternate adapter selection |
+| [Two-device TDR test](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/575d868d-b89a-48f7-b356-1c9f8c371a6f) | Isolation of another application's work |
+| [GPU page fault: Induce Fault 12](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/c1e0f25d-fd63-486e-a6c4-f03c28dfe116) | Recovery from invalid GPU virtual addresses |
+| [WDDM Sync Test](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/12b4814c-7d34-47f8-9b91-5b86ce73f610) | GPU resource read/write synchronization |
+| [Graphics runtime power management](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/d8fd9f76-7273-4133-a185-ca979886bb45) | Runtime power component behavior |
+| [WDDM BVT2](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/f8507670-c532-4d36-ac3b-a5bdc14e30cd) | Basic graphics functionality and stability |
+| [WDDM WSSections](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/3c3c1106-192a-4285-b7fa-ed57c3764096) | Shared executable sections |
+| [WDDM FlipQueue](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/d2caf4f2-73f2-48ec-a03b-b6870ba8d518) | Presentation queue |
+| [WDDM PresentStats](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/11db634c-6fa6-4733-ad91-82eedc544add) | Presentation statistics |
+| [WDDM Overlay](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/7cbc46ba-9b13-4970-aba4-7ca1f585668f) | Overlay behavior |
+| [WDDM Blt](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/a3a9aab0-484b-44b9-8e0e-c8873f2b4797) | Graphics copy behavior |
+| [Verify device driver is WDDM](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/fe14601e-d04c-4ad8-af8f-8fa09618a03d) | Driver model validation |
+| [Windows system check for WDDM](https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/10b2bc42-88f2-4b60-b1d0-a5f43a49aa0f) | System-level WDDM requirement |
+
+The full graphics catalog also lists TestEngineReset, TestEviction, TestDefrag, TestHighPriorityOverLowPriority, TestTransfer, TestYield, SimulateVSync TDR, additional compute/graphics TDR variants and paravirtualization tests. Use the catalog to find their references and the applicable HLK release playlist; not all tests apply to every driver or device. Older WDDM tests are retained as historical learning material.
+
+### WinDbg crash analysis and driver verification
+
+| Resource | Failure class |
+| --- | --- |
+| [0x116 VIDEO_TDR_FAILURE](https://learn.microsoft.com/en-us/WINDOWS-HARDWARE/DRIVERS/debugger/bug-check-0x116---video-tdr-failure) | Failed GPU timeout recovery |
+| [0x117 VIDEO_TDR_TIMEOUT_DETECTED](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0x117---video-tdr-timeout-detected) | Adapter timeout live dump |
+| [0x119 VIDEO_SCHEDULER_INTERNAL_ERROR](https://learn.microsoft.com/windows-hardware/drivers/debugger/bug-check-0x119---video-scheduler-internal-error) | Scheduler invariant violation |
+| [0x10E VIDEO_MEMORY_MANAGEMENT_INTERNAL](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0x10e---video-memory-management-internal) | Video memory manager invariant violation |
+| [0x141 VIDEO_ENGINE_TIMEOUT_DETECTED](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0x141---video-engine-timeout-detected) | Engine timeout live dump |
+| [Complete bug check code reference](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-code-reference2) | Includes DMA verifier failure and other kernel faults |
+| [Driver Verifier](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/driver-verifier) | Runtime contract checking |
+| [Graphics driver verifier details](https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/use-driver-verifier-to-identify-issues) | Graphics-specific restrictions and gdikdx.verifier |
+| [WinDbg !verifier](https://learn.microsoft.com/windows-hardware/drivers/debuggercmds/-verifier) | Inspect verifier state and fault injection records |
+| [Static and dynamic verification tools](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/static-and-dynamic-verification-tools) | CodeQL and runtime verification |
+| [Driver verification log](https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/creating-a-driver-verification-log) | Certification evidence |
+
+### GPU fault reproduction, source code and vendor labs
+
+| Resource | Practical exercise |
+| --- | --- |
+| [Microsoft DirectX Debugging Tools](https://github.com/microsoft/DirectX-Debugging-Tools) | WinDbg DRED JavaScript extension and broken ModelViewer example; archived repository |
+| [DRED fault diagnosis](https://learn.microsoft.com/en-us/windows/win32/direct3d12/use-dred) | Breadcrumbs and GPU page-fault reporting |
+| [DRED specification](https://github.com/Microsoft/DirectX-Specs/blob/master/d3d/DeviceRemovedExtendedData.md) | Design and diagnostic data contracts |
+| [D3D12 GPU dumps specification](https://github.com/microsoft/DirectX-Specs/blob/master/d3d/D3D12GpuDumps.md) | Application GPU-dump design; check platform support before use |
+| [D3D12 Debug Layer](https://learn.microsoft.com/en-us/windows/win32/direct3d12/understanding-the-d3d12-debug-layer) | API misuse detection |
+| [GPU-based validation](https://learn.microsoft.com/da-dk/windows/win32/direct3d12/using-d3d12-debug-layer-gpu-based-validation) | GPU-side API validation; not WDDM certification |
+| [Enable GPU-based validation API](https://learn.microsoft.com/en-us/windows/win32/api/d3d12sdklayers/nf-d3d12sdklayers-id3d12debug3-setenablegpubasedvalidation) | Programmatic validation configuration |
+| [Microsoft GDC video: D3D12 Performance Tuning and Debugging with PIX and GPU Validation](https://learn.microsoft.com/en-us/shows/gdc-2017/gdc2017-003) | Recorded instruction |
+| [PIX TDR debugging](https://learn.microsoft.com/en-us/windows/pix/gpu-captures/tdr-debugging) | Device removal capture and analysis |
+| [PIX GPU captures](https://learn.microsoft.com/en-us/windows/win32/direct3dtools/pix/articles/gpu-captures/pix-gpu-captures) | Frame-level diagnosis |
+| [NVIDIA Aftermath crash dump tutorial](https://docs.nvidia.com/nsight-aftermath/UserGuide/gpu-crash-dump-setting-up.html) | Capture and inspect GPU crash dumps |
+| [NVIDIA Aftermath source samples](https://github.com/NVIDIA/nsight-aftermath-samples) | GPU crash collection and decoding |
+| [NVIDIA D3D12 Aftermath sample instructions](https://github.com/NVIDIA/nsight-aftermath-samples/blob/master/D3D12HelloNsightAftermath/README.md) | Build and test deliberate GPU crash examples; check supported GPU/driver requirements |
+| [AMD Radeon GPU Detective tutorial](https://gpuopen.com/learn/rgd_1_0_tutorial/) | GPU crash reproduction and postmortem analysis |
+| [AMD Radeon GPU Detective manual](https://gpuopen.com/manuals/rgd_manual/) | Current tool workflow and supported devices |
+| [AMD Driver Experiments](https://gpuopen.com/learn/rdts-driver-experiments/) | Controlled driver configuration experiments |
+| [Intel PTI for GPU](https://github.com/intel/pti-gpu) | Performance profiling and instrumentation; check Windows support by tool |
+| [Khronos Vulkan/OpenGL conformance test source](https://github.com/KhronosGroup/VK-GL-CTS) | Open graphics API test implementations |
+| [Vulkan CTS build and execution instructions](https://github.com/KhronosGroup/VK-GL-CTS/blob/main/external/vulkancts/README.md) | Run and interpret conformance tests |
+| [OpenCL conformance tests](https://github.com/KhronosGroup/OpenCL-CTS) | Compute API conformance |
+| [Microsoft KMDOD sample](https://github.com/microsoft/Windows-driver-samples/tree/main/video/KMDOD) | Display-only kernel miniport, not a full compute driver |
+| [Microsoft Indirect Display sample](https://github.com/microsoft/Windows-driver-samples/tree/main/video/IndirectDisplay) | Indirect display driver |
+| [NVIDIA CUDA samples](https://github.com/NVIDIA/cuda-samples) | Workload examples only; NVIDIA explicitly states these are not a CUDA validation suite |
+
+The KMDOD and Indirect Display paths are carried forward from previous research.
+
+### Suggested lab sequence with evidence requirements
+
+1. Build the Echo driver and establish WinDbg host-to-target debugging. Save a breakpoint transcript and symbol information.
+2. Establish an HLK controller and physical target, choose the matching kit and graphics playlist, and record OS build, driver version, GPU model, test ID and baseline logs.
+3. Capture a normal workload in GPUView. Identify submission, scheduling and completion events before testing failure behavior.
+4. Run applicable preemption, scheduler stress and sync tests. Preserve the HLK log and ETW trace, and compare expected and observed completion behavior.
+5. Run a supported TDR or GPU page-fault exercise only on a dedicated recoverable test system. Save the HLK result, Windows dump or live dump, GPUView trace and any supported vendor GPU dump.
+6. Use WinDbg to analyze the OS-side failure. Use DRED or a vendor GPU dump separately to establish GPU-side progress. Do not treat the last reported breadcrumb or the blamed driver module as conclusive proof of root cause.
+7. Repeat the same test on a baseline and candidate driver, changing one variable at a time. Record reproduction rate, test outcomes and diagnostic differences.
+
+Safety and scope: Driver Verifier, timeout injection and test workloads can crash or reboot the target. Use a recoverable dedicated Windows machine, not a daily-use OS installation. Do not disable TDR as a permanent fix. Full HLK certification requires compatible controller/target configurations, supported GPU features, appropriate test content and the official playlist. Some vendor samples require newer hardware or drivers; no tests were executed on the user's GPU. This is a public training/resource index, not a guarantee of access to vendor-internal validation courses or a complete census of every test case.
