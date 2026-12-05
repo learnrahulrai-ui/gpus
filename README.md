@@ -390,3 +390,15 @@ The KMDOD and Indirect Display paths are carried forward from previous research.
 7. Repeat the same test on a baseline and candidate driver, changing one variable at a time. Record reproduction rate, test outcomes and diagnostic differences.
 
 Safety and scope: Driver Verifier, timeout injection and test workloads can crash or reboot the target. Use a recoverable dedicated Windows machine, not a daily-use OS installation. Do not disable TDR as a permanent fix. Full HLK certification requires compatible controller/target configurations, supported GPU features, appropriate test content and the official playlist. Some vendor samples require newer hardware or drivers; no tests were executed on the user's GPU. This is a public training/resource index, not a guarantee of access to vendor-internal validation courses or a complete census of every test case.
+
+## Historical GPU research and driver failures (pre-2020)
+
+The historical section filters original research and bug reports/fixes through 31 December 2019. The original modern resource index above is preserved.
+
+- [GPU doctoral dissertations, historical papers and thesis archives](historical/pre-2020-theses.md)
+- [Linux GPU driver bugs, primary patches and mailing-list evidence](historical/linux-gpu-bugs.md)
+- [Windows GPU driver bugs, Microsoft hotfixes and vendor issue IDs](historical/windows-gpu-bugs.md)
+- [C++ ownership exercise — TODOs, test harness](historical/ownership_exercise.cpp)
+- [C++ reset-state exercise — TODOs, test harness](historical/reset_exercise.cpp)
+
+Evidence notes distinguish inspected PDF body pages, repository records, code diffs, maintainer summaries, official fixed/known issue status and unverified leads. Historical Windows kernel source is not assumed available. Ten teaching diagrams are embedded in the two bug documents; numerical models are not actual hardware traces. No GPU tests were executed. This collection is not exhaustive.
