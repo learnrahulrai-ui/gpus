@@ -15,7 +15,7 @@ No new case in this catalogue is claimed to have run on Rahul's GTX 1650. The ma
 
 ## Count and scope
 
-The catalogue currently contains 46 additional upstream reports across Triton, PyTorch, JAX and gsplat. It includes silent wrong results, races, out-of-bounds accesses, invalid synchronization, compiler crashes, stale cache reuse and performance failures. The earlier [CS623 seven-case study](../cs623-2026-midsem-bugs/README.md) remains separate.
+The catalogue currently contains 60 additional upstream issue records (not 60 independent root causes) across Triton, PyTorch, JAX and gsplat. It includes silent wrong results, races, out-of-bounds accesses, invalid synchronization, compiler crashes, stale cache reuse and performance failures. The earlier [CS623 seven-case study](../cs623-2026-midsem-bugs/README.md) remains separate.
 
 ## Highest-value cases
 

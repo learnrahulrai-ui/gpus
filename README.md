@@ -446,3 +446,6 @@ The catalogue separates author reports, independent reproductions, merged fixes,
 - [Small reproduction candidates](gpu-bug-hunt/reproduction-candidates.md)
 
 These include open reports and proposed fixes. The status of each fix is recorded separately from the issue's state.
+
+
+- [Additional Triton compiler failures found on 2026-12-05](gpu-bug-hunt/recent-triton-discoveries.md)

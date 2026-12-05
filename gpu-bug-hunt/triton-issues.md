@@ -61,3 +61,17 @@ The issue links below point to the upstream primary reports. The notes record th
 - #9838: tutorial code bug, not a compiler defect.
 - #12468 and #11875: malformed IR paths; do not imply ordinary Triton Python can trigger them.
 - #12038 and #11696 are AMD-specific. #11366 is Hopper-specific. #12915, #12959, #12485, #12567 and #13041 are Blackwell-specific.
+
+
+## New compiler failures found on 2026-12-05
+
+| Issue | Trigger and observed failure | Status / qualification |
+|---|---|---|
+| [#13059](https://github.com/triton-lang/triton/issues/13059) | AMD gfx950 GEMM with three nested runtime-bound tl.range loops and tl.dot in the innermost loop returns full-scale wrong results with num_stages >= 2; num_stages=1 is correct. | Open. AMD-only; a minimal 30-line reproducer and FP32 reference are supplied. |
+| [#13122](https://github.com/triton-lang/triton/issues/13122) | A 2-D tl.dot result reshaped to rank 3 and fed to a 3-D tl.dot fails compilation for sm_90 and sm_100 with num_ctas=2; the same kernel compiles with one CTA. | Open. Compile-time regression; minimal ASTSource reproducer supplied. |
+| [#13121](https://github.com/triton-lang/triton/issues/13121) | Loop-carried tl.atomic_add results used as the accumulator of tl.dot cause RemoveLayoutConversions to assert that operandEnc exists. | Open. Compile-only reproducer on sm_80 and sm_90; interpreter accepts it. |
+| [#12926](https://github.com/triton-lang/triton/issues/12926) | AMD gfx950 coexec scheduler aborts LLVM codegen for split-K GEMM with tl.dot and atomic_add: virtual register definitions do not dominate all uses. | Open. Compile-only; default scheduler and store control compile. |
+| [#12988](https://github.com/triton-lang/triton/issues/12988) | Gluon Ampere async_copy.async_load into PaddedSharedLayout aborts ConvertTritonGPUToLLVM; same kernel works with SwizzledSharedLayout. | Closed as wontfix in the inspected record. Compiler usability defect, not a runtime wrong result. |
+| [#13120](https://github.com/triton-lang/triton/issues/13120) | AMD gfx1250 TDM load into plain shared buffer appears to ignore non-row-major shared layout and emits the same code as row-major. | Open. Source/IR evidence supplied, but author explicitly says the wrong data has not been run on hardware. Treat as a codegen concern pending runtime proof. |
+| [#12946](https://github.com/triton-lang/triton/issues/12946) | AMD gfx1250 excludes an intra-wave atomic reduction optimization, so heavily contended groups issue one memory atomic per lane. Simply enabling the gate fails because the implementation uses unsupported DPP controls and assumes wave64. | Open. Performance/porting defect, not wrong results. gfx1250 only. |
+| [#12954](https://github.com/triton-lang/triton/issues/12954) | Integer overflow instrumentation creates multiple debug entries for one int32 source local; CUDA-GDB resolves the variable as bool and shows it unavailable instead of 43. | Open. Debug-info defect on RTX 5060 / CUDA-GDB 13.4; generated PTX is unchanged by the proposed debug metadata fix. |
