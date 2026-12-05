@@ -432,7 +432,7 @@ The reproducer sources are staged but are not claimed to have run on local hardw
 
 ## GPU bug hunt — additional upstream defects
 
-- [GPU bug catalogue: 46 additional reports](gpu-bug-hunt/README.md)
+- [GPU bug catalogue: 104 additional upstream issue records](gpu-bug-hunt/README.md)
 - [Triton compiler and kernel defects](gpu-bug-hunt/triton-issues.md)
 - [Synchronization, memory lifetime and races](gpu-bug-hunt/synchronization-and-memory.md)
 - [Local reproduction priorities for GTX 1650 sm_75](gpu-bug-hunt/local-priorities.md)
