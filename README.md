@@ -410,3 +410,12 @@ Evidence notes distinguish inspected PDF body pages, repository records, code di
 - [Windows worksheets W01–W17](historical/worksheets/windows-worksheets.md)
 
 Each case includes two independent numerical/state exercises, a transfer exercise outside GPU systems, phrase extraction, source and evidence level, verification steps, pending research and failure predictions. All sample measurements are synthetic; no solutions are supplied. The page-lock case L10 additionally examines the earlier recursive-lock objection, later patch, and CI application status. No hardware tests have been executed.
+
+
+## IIT Kanpur CS623 2026 mid-semester bug studies
+
+- [Seven separate bug case studies mapped to the 19 September 2026 exam](cs623-2026-midsem-bugs/README.md)
+- [Evidence ledger and unresolved conflicts](cs623-2026-midsem-bugs/evidence-ledger.md)
+- [Local reproduction plan and progress](cs623-2026-midsem-bugs/local-reproduction.md)
+
+The question-to-bug mapping distinguishes direct relevance from adjacent cases. No local reproductions are claimed until logs are committed.
