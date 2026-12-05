@@ -449,3 +449,10 @@ These include open reports and proposed fixes. The status of each fix is recorde
 
 
 - [Additional Triton compiler failures found on 2026-12-05](gpu-bug-hunt/recent-triton-discoveries.md)
+
+
+## More GPU library defects
+
+- [FlashAttention CUDA correctness and synchronization](gpu-bug-hunt/flash-attention.md)
+- [CUTLASS / CuTe DSL races and wrong-code](gpu-bug-hunt/cutlass-and-cute.md)
+- [vLLM, FlashInfer and xFormers defects](gpu-bug-hunt/serving-and-attention-libraries.md)
