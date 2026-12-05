@@ -6,27 +6,31 @@ Case: Accel-Sim issue 139, gpgpu_l1_cache_write_ratio deadlocks.
 
 Issue: https://github.com/accel-sim/accel-sim-framework/issues/139
 
-Source cited by the report:
-https://github.com/accel-sim/gpgpu-sim_distribution/blob/dev/src/gpgpu-sim/gpu-cache.cc#L288-L295
+Inspected source:
+- https://github.com/accel-sim/gpgpu-sim_distribution/blob/dev/src/gpgpu-sim/gpu-cache.cc#L288-L295
+- https://github.com/accel-sim/gpgpu-sim_distribution/blob/dev/src/gpgpu-sim/gpu-cache.h#L993-L1014
 
-The report and maintainer discussion identify a mismatch between the dirty-line ratio tracked for a cache bank/tag array and the replacement decision made within one set. A set can be entirely dirty while the whole cache's dirty-line percentage remains below the configured threshold. Every dirty line in that set is then rejected as a victim. The cache probe returns RESERVATION_FAIL repeatedly, so the simulated core does not advance.
+The source keeps m_dirty in the tag_array object. During a probe for one set, it calculates a tag-array-wide dirty percentage using m_dirty / (m_nset * m_assoc). It then applies that percentage to each candidate in the selected set. The maintainer's issue comment says the count was tracked at bank level, while the victim decision is set-local.
 
-Concrete arithmetic:
-- 8 sets × 4 ways = 32 cache lines.
-- Set 0 contains 4 dirty lines.
-- Other 28 lines are clean.
-- Whole-cache dirty ratio = 4 / 32 × 100 = 12.5%.
-- Configured threshold = 25%.
-- The four dirty candidates in set 0 are all below the global threshold test.
-- If set 0 has no clean or invalid candidate, the miss cannot obtain a victim.
+Concrete model:
+- 8 sets × 4 ways = 32 lines in one tag array.
+- Set 0 has 4 dirty lines; the other 28 lines are clean.
+- Tag-array dirty ratio = 4 / 32 × 100 = 12.5%.
+- Write threshold = 25%.
+- All four lines in set 0 are dirty.
+- No candidate in set 0 passes the eligibility test while 12.5% is below 25%.
+- The probe can return RESERVATION_FAIL even though the selected set has unreserved lines.
 
-Important source conflict:
-- In the issue comments, the maintainer says the problem was fixed for V2.0.0 as part of CRISP integration and describes tracking the dirty ratio per set.
-- The inspected public dev source still computes dirty_line_percentage as m_dirty / (m_nset * m_assoc) and applies that value during candidate selection.
-- These statements do not line up. The exact fixed revision and the source branch containing the per-set correction were not established in this pass.
+The issue reporter observed a simulator stall. The maintainer confirmed the tag-array-versus-set mismatch and said a per-set counter was the intended correction.
 
-Fit: CACHE REPLACEMENT / PROGRESS FAILURE. It is not proof of an error in LRU ordering or in GTO/LRR scheduling. It is a separate cache-model failure that can invalidate simulator results if the affected configuration is used.
+Important status conflict:
+- The issue was closed on 15 October 2024. The maintainer said the fix would be included in V2.0.0 as part of CRISP integration.
+- The inspected public dev source blob still contains the tag-array-wide expression.
+- The exact public commit or release containing the per-set implementation was not established.
+- Therefore the old issue's closed state is not proof that the current public dev branch is fixed.
 
-Status: issue closed; maintainer stated fixed in V2.0.0. Current-source discrepancy remains OPEN for verification.
+Fit: CACHE-REPLACEMENT / SIMULATOR-PROGRESS FAILURE. It can invalidate cache-miss measurements, but it is not itself a defect in LRR or GTO.
 
-Local status: CPU simulator case; no GPU is needed to run the simulator. Exact affected revision, config and DeepBench workload were not reproduced. The reporter said the workload could not be shared.
+The staged C++ model isolates the victim-eligibility condition. It is not a full GPGPU-Sim reproduction.
+
+Local status: LOGIC MODEL STAGED; not compiled or run. Full simulator reproduction still needs an exact affected revision and configuration.

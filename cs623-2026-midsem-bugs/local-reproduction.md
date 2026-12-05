@@ -1,60 +1,52 @@
 # Local reproduction plan and progress
 
-Recorded laptop baseline:
+Recorded laptop baseline (not freshly queried during this commit):
 - GPU: NVIDIA GeForce GTX 1650, TU117, compute capability sm_75, 4 GiB VRAM.
 - Driver: 580.178.04.
 - CUDA Toolkit: 12.4.
 - CPU: AMD Ryzen 5 4600H.
-- Operating system: Ubuntu 26.04.1 LTS.
+- OS: Ubuntu 26.04.1 LTS.
 
-These values are the recorded baseline, not a fresh hardware query during this commit.
+## Staged tests and compatibility
 
-## Compatibility by case
-
-| Q | First local action | Laptop suitability | Main blocker |
+| Q | File | What it checks | Laptop status |
 |---|---|---|---|
-| Q1 | Compare the published nested-divergence trigger with the exam's one-level branch chain | No useful reproduction with current code/toolkit | CUDA 12.4 predates the 12.8-introduced issue; exam code lacks nested levels |
-| Q2 | Build a minimal copy of the OpenCV warp reduction and run Compute Sanitizer racecheck | Architecture matches sm_75 | Need to stage the standalone source and confirm behavior with CUDA 12.4 |
-| Q3 | Build the affected GPGPU-Sim/Accel-Sim revision on CPU; configure dirty-line threshold and a set-local dirty pattern | CPU-only simulator; laptop suitable | Exact affected revision and original DeepBench workload not established |
-| Q4 | Run the LLVM IR reproducer through llc and ptxas | sm_75 target matches | Report requires LLVM 23.1.1 and PTXAS 13.4; current CUDA 12.4 is not the reported toolchain |
-| Q5 | Build GPGPU-Sim; use a DRAM atom size larger than a memory transfer; inspect bank counters | CPU-only simulator; laptop suitable | Need exact config and regression test |
-| Q6 | Extract the reported block-reduction kernel and compare per-token output with a CPU reference | Standalone CUDA test may be possible | Reported validation uses A100 / RTX 5090; source extraction not staged |
-| Q7 | Benchmark RMSNorm for widths 16, 32, 64, 128 and 1024 with fixed element count | GTX 1650 can run a smaller workload | PyTorch build/version and GPU bandwidth differ from A100/H100 report |
+| Q1 | Q1-branch-reconvergence/branch_probe.cu | Compile the exact if/else-if branch structure and inspect generated code | CUDA 12.4 predates the compiler defect introduced in 12.8; no defect reproduction expected with the recorded toolkit |
+| Q2 | Q2-independent-thread-scheduling/opencv_its_race.cu | OpenCV-style shared-memory warp reduction race | sm_75 is in the reported sm_70+ range; reported compiler was 12.8, laptop has 12.4 |
+| Q3 | Q3-cache-replacement/dirty_set_model.cpp | Isolate tag-array ratio versus set-local victim selection | CPU-only logic model; full simulator source revision still unresolved |
+| Q4 | Q4-local-shared-storage/cmpxchg_local.ll | NVPTX emits an atomic in local address space | Report uses LLVM 23.1.1 and PTXAS 13.4; recorded CUDA 12.4 does not match |
+| Q5 | Q5-dram-accounting/ceil_integer_division.cpp | Show integer division occurs before ceil | CPU-only test; full simulator counter test still pending |
+| Q6 | Q6-reduction-barriers/test_fp4_scale.py | Run TensorRT-LLM's per-token scale case against a float64 reference | Upstream used A100 / RTX 5090; local TensorRT-LLM and GPU support are not established |
+| Q7 | Q7-bandwidth-utilization/bench_narrow_rows.py | Measure RMSNorm bandwidth for row widths 16, 32, 64, 128 and 1024 | GTX 1650 can run a smaller benchmark if the installed PyTorch build provides CUDA RMSNorm |
 
-## First commands: record the actual local environment
+## Run commands
 
-Run these before any reproduction and save the output with the test:
-- nvcc --version
-- nvidia-smi
-- compute-sanitizer --version
-- clang --version
-- llc --version
-- ptxas --version
+See [the reproducer pack](reproducers/README.md). First record the actual local versions:
 
-Do not infer the active compiler from the installed driver version.
+```sh
+nvcc --version
+nvidia-smi
+compute-sanitizer --version
+clang --version
+llc --version
+ptxas --version
+```
 
-## Required evidence for a completed reproduction
+Do not infer the active compiler version from the NVIDIA driver version.
 
-Record all of:
-- exact repository commit or release;
-- exact source file and line range;
+## Required run record
+
+For every completed test, save:
+- exact source commit and source file;
 - compiler, PTXAS, driver and OS versions;
 - GPU name and compute capability;
-- exact input and launch dimensions;
-- expected result;
-- actual result;
-- sanitizer output or simulator log;
-- repeated-run count;
-- whether the failure occurs before and after the upstream fix.
+- launch dimensions and input;
+- expected output;
+- actual output;
+- sanitizer or simulator output;
+- number of repeated runs;
+- whether the failure is present before and absent after the upstream fix.
 
-## Pending
+## Current status
 
-- Q1: no need to build the exact exam kernel as a reproduction of issue 6156910; first create a separate nested-divergence compiler test only if the relevant toolkit is available.
-- Q2: stage a minimal reproducer from the pinned OpenCV source and run racecheck on sm_75.
-- Q3: find the exact commit that implements the maintainer's per-set dirty-ratio fix; reconcile it with current dev source before running.
-- Q4: obtain a compatible LLVM 23.1.1 / PTXAS 13.4 toolchain before attempting the reported command.
-- Q5: construct a minimal simulator config and verify the counter for 8-byte and 16-byte transfer/atom combinations.
-- Q6: stage the issue's exact n=12288 and n=8192 cases; preserve the distinction between reported A100/RTX5090 runs and local sm_75 results.
-- Q7: benchmark a smaller fixed-size workload on GTX 1650; do not compare its result directly to the A100/H100 numbers without reporting hardware.
-
-Completed in this commit: seven distinct cases mapped; seven case notes written; evidence limits recorded. Local reproductions completed: 0.
+Reproducer source files are staged. No commands have been run on the user's laptop. No GPU test or full GPGPU-Sim run is marked complete.

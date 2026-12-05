@@ -1,26 +1,36 @@
-# Q5 — integer division before ceil corrupts DRAM traffic statistics
+# Q5 — DRAM traffic accounting can undercount or report zero
 
 Exam anchor: PDF page 2, question 5. It compares 40 floating-point operations and 10 32-bit global-memory accesses per thread against 200 GFLOPS and 100 GB/s, with caches ignored.
 
-Case: GPGPU-Sim issue 323, erroneous totalbankreads calculation.
+Case: GPGPU-Sim issue 323.
 
 Issue: https://github.com/gpgpu-sim/gpgpu-sim_distribution/issues/323
-Source:
-https://github.com/gpgpu-sim/gpgpu-sim_distribution/blob/dev/src/gpgpu-sim/mem_latency_stat.cc#L289-L311
+Inspected source:
+- https://github.com/gpgpu-sim/gpgpu-sim_distribution/blob/dev/src/gpgpu-sim/mem_latency_stat.cc#L289-L311
+- https://github.com/gpgpu-sim/gpgpu-sim_distribution/blob/dev/src/gpgpu-sim/mem_latency_stat.cc#L165-L205
+- https://github.com/gpgpu-sim/gpgpu-sim_distribution/blob/dev/src/gpgpu-sim/mem_latency_stat.cc#L440-L450
 
-The source computes ceil(mf->get_data_size() / dram_atom_size). The issue report identifies both operands as unsigned values. Integer division happens before ceil receives the result.
+Defect A — integer division happens before ceil.
+
+The source evaluates ceil(data_size / dram_atom_size). Both operands are unsigned integers. C++ performs integer division first.
 
 Concrete arithmetic:
-- Data size = 8 bytes.
-- DRAM atom size = 16 bytes.
+- Transfer size = 8 bytes.
+- DRAM atom = 16 bytes.
 - Integer division: 8 / 16 = 0.
 - ceil(0) = 0.
-- Mathematical sector count: ceil(8 / 16) = ceil(0.5) = 1.
+- Correct mathematical sector count: ceil(8 / 16) = 1.
 
-The source uses this calculation for per-controller traffic and bank read/write counters. The issue reporter observed zero bank accesses under configurations where accesses were present and found the integer-division-before-ceil cause.
+The issue reporter observed bank counters staying at zero for non-zero accesses when the DRAM atom size was increased. The source still contains the expression in the inspected public dev blob.
 
-Fit: MEMORY-TRAFFIC ACCOUNTING. This is a simulator statistics defect. It does not show that a real GPU misclassifies a kernel as memory-bound or compute-bound.
+Defect B — totalbankaccesses has no increment in the indexed source.
 
-Status: issue open in the inspected GitHub record. The inspected dev source still contains the expression.
+The source allocates totalbankaccesses and later reads it for reporting. A full repository code search found references for its declaration, allocation and read, but no increment. The issue author separately reported that total DRAM accesses always printed as zero. This is a second accounting defect, distinct from the integer-division bug.
 
-Local status: CPU simulator reproduction is possible in principle; no run was executed. A controlled test must vary dram_atom_size so a non-zero transfer is smaller than one atom, then compare the counter with the expected rounded-up sector count.
+Fit: DIRECTLY RELEVANT TO MEMORY-TRAFFIC MEASUREMENT. These are simulator-statistics defects. They do not prove that a real GPU misclassifies a kernel as memory-bound or compute-bound.
+
+The staged C++ program demonstrates the integer-division error. It does not replace a full GPGPU-Sim counter reproduction.
+
+Status: issue 323 is open in the inspected record. The inspected source still contains defect A. The no-increment finding for defect B is based on the indexed source search.
+
+Local status: arithmetic test staged; not compiled or run. Full simulator test remains pending.

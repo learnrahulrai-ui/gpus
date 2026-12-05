@@ -2,28 +2,29 @@
 
 Source exam: https://www.cse.iitk.ac.in/users/cs623/2026Autumn/midsem.pdf
 
-This folder maps one distinct public engineering failure to each of the seven exam questions. These are bug case studies, not answers to the exam. A related bug is not automatically a reproducer for the exact exam code.
+These are public engineering bug and performance case studies mapped to the seven exam questions. They are not exam answers. A related defect is not automatically a reproducer for the exact exam code.
 
-## Correct question map
+## Question map
 
-| Exam question | Actual subject in the PDF | Separate case study | Fit |
+| Question | Actual subject in the PDF | Case study | Match |
 |---|---|---|---|
-| Q1 | One-level if / else-if / else branch divergence; predication | NVIDIA compiler reconvergence issue 6156910 | Related topic; exact exam code does not meet the reported nested-divergence trigger |
-| Q2 | Shared state and independent thread scheduling | OpenCV CUDA warp-reduction shared-memory race, issue 31260 | Directly related to the warp-lockstep assumption; different kernel |
-| Q3 | L1 cache misses under LRR, GTO and two-level LRR | Accel-Sim cache replacement deadlock, issue 139 | Cache replacement failure; not a GTO/LRR result |
-| Q4 | Number of local-variable copies and shared-variable copies | LLVM NVPTX emits invalid atom.local, issue 232801 | Local-address-space compiler defect; not a copy-count defect |
-| Q5 | Memory-bound versus compute-bound using FLOPs and bandwidth | GPGPU-Sim DRAM counter integer-division bug, issue 323 | Directly related to memory-traffic measurement; simulator statistics only |
-| Q6 | Warp divergence in a shared-memory reduction | TensorRT-LLM block-reduction barrier bug, issue 19954 | Directly related to reduction/barrier correctness; exact exam loop is different |
-| Q7 | Concurrent warps needed to cover memory latency and saturate bandwidth | PyTorch narrow-row RMSNorm bandwidth under-utilization, issue 202950 | Performance case, not a correctness bug; upstream labels it enhancement |
+| Q1 | Branch divergence and predication | NVIDIA compiler reconvergence defect | Potential structural match; generated code must be inspected |
+| Q2 | Shared flags, spin waiting and independent thread scheduling | OpenCV CUDA warp-reduction race | Same Volta-era warp-synchrony failure class; different kernel |
+| Q3 | L1 misses under LRR, GTO and two-level LRR | Accel-Sim dirty-victim eligibility deadlock | Cache-model failure; not a scheduler comparison |
+| Q4 | Local-variable and shared-variable storage instances | LLVM NVPTX invalid atom.local code generation | Local-address-space compiler defect; not a copy-count defect |
+| Q5 | Compute-bound versus memory-bound | GPGPU-Sim DRAM accounting defects | Directly affects simulator traffic statistics |
+| Q6 | Shared-memory reduction and warp divergence | TensorRT-LLM block-reduction barrier defect | Same collective/barrier failure class; exam loop is different |
+| Q7 | Warps needed to hide memory latency and use bandwidth | PyTorch narrow-row RMSNorm under-utilization | Performance case, not a correctness bug |
 
-## Important corrections
+## Corrections from the source re-check
 
-- The PDF has three pages and seven questions. Page 0 identifies CS623, Semester 2026-27-I; the page 1 running header says Semester 2025-26-I. The header mismatch is recorded, not silently corrected.
-- Q2 is the shared-variable loop using x[i], k++, and the next x element. It is not a warp-reduction question.
-- Q3 is the cache-miss comparison between LRR, GTO and two-level LRR. The Accel-Sim issue below is a cache-victim eligibility deadlock, not a scheduler comparison.
-- Q4 asks for storage-instance counts. The LLVM issue below concerns invalid code generation for an atomic operation on thread-local memory.
-- Q6 places __syncthreads() before the conditional update. The TensorRT issue has a block collective inside a loop whose trip count differs between threads. Do not claim that the exam kernel has that same defect.
-- Q7 is a bandwidth-utilization calculation. The PyTorch case is explicitly classified upstream as an enhancement, not a correctness bug.
+- Q1 uses if / else-if / else. The second if is nested in the outer else. A warp with values in all three ranges can therefore encounter two levels of divergent control flow. The NVIDIA compiler defect is a potential match, not a proven trigger: its exact condition also depends on the generated reconvergence instructions.
+- Q2 is a token-passing spin loop over x[i], with a shared k. NVIDIA documents why implicit warp lockstep can deadlock fine-grained waiting code on pre-Volta GPUs and why Volta's independent thread scheduling changes that behavior.
+- Q3 is an L1 cache-miss and scheduler question. The Accel-Sim report is about cache victim eligibility. Its maintainer said a per-set fix was planned for V2.0.0, but the inspected public dev source still contains the tag-array-wide ratio. The public fix status is unresolved.
+- Q4 asks for storage-instance counts. The LLVM case is about invalid atomic instruction selection for thread-local memory. It does not change the exam's storage-count rules.
+- Q5 has two separately visible accounting defects: integer division before ceil, and totalbankaccesses being allocated/read without an increment found in the indexed source.
+- Q6 places __syncthreads() at the start of each loop pass, outside the conditional update. The TensorRT-LLM defect instead calls a block collective inside a loop with unequal per-thread trip counts. Do not claim the exam kernel has that same defect.
+- Q7 is a bandwidth-utilization calculation. PyTorch labels the narrow-row report as an enhancement, not a wrong-result bug.
 
 ## Case files
 
@@ -34,9 +35,10 @@ This folder maps one distinct public engineering failure to each of the seven ex
 - [Q5 — DRAM traffic accounting](Q5-dram-accounting/README.md)
 - [Q6 — reduction and block barriers](Q6-reduction-barriers/README.md)
 - [Q7 — memory latency and bandwidth](Q7-bandwidth-utilization/README.md)
+- [Reproducer pack and exact commands](reproducers/README.md)
 - [Evidence ledger](evidence-ledger.md)
 - [Local reproduction plan](local-reproduction.md)
 
-## Status
+## Research status
 
-Research status: seven distinct cases located; seven issue/source trails inspected to different depths; zero reproductions executed on the user's laptop. Each case states what is directly verified and what remains pending. Do not mark a case reproduced until a run log, exact tool versions, GPU model, input, expected output and actual output are committed.
+Seven separate cases have source or issue evidence. Reproducer source files are staged. No GPU or full-simulator reproduction is claimed. See each case's compatibility limits and the run log requirement in the reproduction guide.

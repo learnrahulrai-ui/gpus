@@ -1,26 +1,26 @@
 # Q1 — branch divergence and compiler reconvergence
 
-Exam anchor: PDF page 1, question 1. The exam code is one if / else-if / else selection chain over 32 elements.
+Exam anchor: PDF page 1, question 1. Each of the 32 threads processes one integer:
 
-Case: NVIDIA CUDA compiler issue 6156910.
+```cpp
+if (x[i] < 0)       ++x[i];
+else if (x[i] < 10) x[i] += 10;
+else                --x[i];
+```
 
-Primary source: https://docs.nvidia.com/cuda/cuda-features-archive/
+The else-if contains a second if inside the first else. If a warp contains negative values, values from 0 through 9, and values of 10 or more, the outer test partitions the warp and the second test partitions the threads in the outer else. The source therefore has a possible two-level divergence structure. It is not safe to label this as only one level.
 
-NVIDIA states that the defect was present since CUDA 12.8. Compiler-inserted thread reconvergence could fail and leave stale or corrupted register values. The documented trigger requires two or more nested levels of thread divergence and elided convergence instructions. NVIDIA lists the issue under CUDA 13.3 resolved issues.
+Case: NVIDIA compiler reconvergence defect.
 
-Numerical constraints from the source:
-- Nested divergence levels required: at least 2.
-- Exam Q1 branch structure: one if / else-if / else chain; no nested if inside the branch body.
-- User's recorded toolkit: CUDA 12.4.
-- CUDA 12.4 predates the documented introduction in 12.8.
-
-Fit: RELATED TOPIC, NOT AN EXACT TRIGGER. This compiler defect is a real branch/reconvergence bug, but it does not establish that the exam's exact kernel triggers it. The user's recorded CUDA 12.4 toolchain is also outside the reported affected range.
-
-Do not claim local exposure. Do not use this as evidence that predication is incorrect. The case demonstrates that a compiler's reconvergence handling can fail under a narrower nested-control-flow condition.
-
-Evidence:
-- NVIDIA CUDA Features Archive, CUDA 13.3 resolved issues, issue 6156910: https://docs.nvidia.com/cuda/cuda-features-archive/
+Primary sources:
+- CUDA 13.2 Update 2 release notes: https://docs.nvidia.com/cuda/archive/13.2.2/cuda-toolkit-release-notes/index.html#resolved-issues
+- CUDA Features Archive: https://docs.nvidia.com/cuda/cuda-features-archive/
 - Exam PDF: https://www.cse.iitk.ac.in/users/cs623/2026Autumn/midsem.pdf
 
-Status: NVIDIA-documented and resolved in the CUDA 13.3 release section.
-Local status: NOT REPRODUCED. The exact exam program does not meet the published trigger, and CUDA 12.4 predates the reported defect.
+NVIDIA says a compiler issue present since CUDA 12.8 could fail to reconverge threads and leave stale or corrupted register values. The stated condition is at least two nested levels of divergence and compiler-elided convergence instructions. NVIDIA says kernels with only one divergence level are unaffected. CUDA 13.2 Update 2 lists the fix. The 13.2 Update 2 release notes identify this compiler defect as [6111901]. The current Features Archive uses [6156910] for a matching description. The documentation does not explain the identifier difference, so both are recorded rather than assumed to be identical.
+
+Fit: POTENTIAL STRUCTURAL MATCH. The exam's else-if chain can create nested divergence, but source syntax alone does not prove that the compiler emits the affected reconvergence pattern. The supplied probe lets the compiler output be inspected. It does not claim that the exam code reproduces the compiler defect.
+
+Recorded laptop toolkit: CUDA 12.4. The defect is documented as introduced in CUDA 12.8, so the recorded toolkit predates the affected range. The GTX 1650 architecture does not by itself establish exposure.
+
+Local status: NOT REPRODUCED. No compiler output or SASS from the user's laptop has been collected.

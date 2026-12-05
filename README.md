@@ -419,3 +419,12 @@ Each case includes two independent numerical/state exercises, a transfer exercis
 - [Local reproduction plan and progress](cs623-2026-midsem-bugs/local-reproduction.md)
 
 The question-to-bug mapping distinguishes direct relevance from adjacent cases. No local reproductions are claimed until logs are committed.
+
+
+## IIT Kanpur CS623 2026 mid-semester bug studies
+
+- [Seven question-to-bug mappings, with corrected branch-divergence analysis](cs623-2026-midsem-bugs/README.md)
+- [Reproducer source pack and exact run commands](cs623-2026-midsem-bugs/reproducers/README.md)
+- [Evidence ledger and unresolved source conflicts](cs623-2026-midsem-bugs/evidence-ledger.md)
+
+The reproducer sources are staged but are not claimed to have run on local hardware.

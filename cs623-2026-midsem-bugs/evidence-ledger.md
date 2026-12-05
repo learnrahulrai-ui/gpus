@@ -1,29 +1,30 @@
 # Evidence ledger
 
-Date of inspection: 2026-12-05.
+Inspection date: 2026-12-05. Source links are pinned where a commit SHA was available.
 
-| Q | Primary evidence inspected | What it proves | What it does not prove | Confidence |
-|---|---|---|---|---|
-| Q1 | NVIDIA CUDA Features Archive, CUDA 13.3 resolved issues, 6156910 | Compiler reconvergence failure is documented; nested divergence condition; issue listed as resolved | Does not prove the exam's single branch chain triggers it | DIRECT |
-| Q2 | OpenCV issue 31260; pinned warp.hpp and warp_reduce.hpp source | Shared-memory warp reduction lacks stage synchronization in the inspected code; issue describes sm_70+ race | Does not prove Q2's x/k program has identical outcomes | SUPPORTED |
-| Q3 | Accel-Sim issue 139 and maintainer comments; current gpu-cache.cc lines 288–295 | Dirty-line victim eligibility can fail to find a victim; maintainer describes a per-set fix | The claimed V2.0.0 fix does not match the inspected current source expression | DISPUTED |
-| Q4 | LLVM issue 232801 and llvm-bugs mailing-list copy | NVPTX emits atom.local; PTXAS rejects it for sm_75 with reported toolchain | Does not alter the exam's local/shared storage instance count | DIRECT |
-| Q5 | GPGPU-Sim issue 323 and mem_latency_stat.cc lines 289–311 | ceil is applied after unsigned integer division in the inspected source | Does not prove a real GPU miscounts DRAM transactions | DIRECT |
-| Q6 | TensorRT-LLM issue 19954, comments and PR 20014 | Non-uniform loop trip counts reach a block collective a different number of times; wrong output measured | Does not show the exam's uniform stride loop has that defect | SUPPORTED |
-| Q7 | PyTorch issue 202950 and PR 206620 | Narrow-row kernel wastes work and reports low bandwidth; concrete A100/H100 measurements | Not a correctness defect; not a GTX 1650 measurement | DIRECT for reported performance; not a bug |
+| Q | Primary evidence inspected | What it establishes | What it does not establish |
+|---|---|---|---|
+| Q1 | NVIDIA CUDA 13.2 Update 2 release notes and CUDA Features Archive; exam PDF | Compiler reconvergence failure is documented; it needs nested divergence and elided convergence; exam else-if can form nested control flow | Does not prove the compiler emits the triggering pattern for the exam code |
+| Q2 | NVIDIA CUDA Programming Guide; OpenCV issue 31260 and pinned reduction headers | Pre-Volta warp lockstep can block fine-grained waiting; Volta ITS changes per-thread progress; OpenCV has a reported missing-warp-sync race | Does not prove the exam's exact final k values or an identical race |
+| Q3 | Accel-Sim issue 139, full comments, current gpu-cache.cc and gpu-cache.h | A tag-array-wide dirty ratio can reject every victim in one set; maintainer confirmed the mismatch | Exact public revision containing the stated V2.0.0 per-set fix remains unverified |
+| Q4 | LLVM issue 232801 and original mailing-list report | NVPTX emits atom.local; PTXAS rejects it for sm_75 with reported LLVM/PTXAS versions | Does not alter the exam's storage-instance counts |
+| Q5 | GPGPU-Sim issue 323, mem_latency_stat.cc and full repository search for totalbankaccesses | Integer division before ceil undercounts sectors; totalbankaccesses is allocated/read with no increment found | Does not prove real GPU hardware miscounts DRAM transactions |
+| Q6 | TensorRT-LLM issue 19954, full comments, PR 20014 and changed source | Unequal loop trip counts can cause block collectives to be reached out of step; wrong scales were measured | Exam's stride loop has a uniform loop condition and a barrier outside the if |
+| Q7 | PyTorch issue 202950, comments and PR 206620 | Narrow rows waste work and bandwidth; reported A100/H100 measurements and a row-packing PR exist | Not a wrong-result bug and not a GTX 1650 measurement |
 
-## Contradictions and limits
+## Important qualifications
 
-1. Q1: the NVIDIA compiler issue requires at least two nested divergence levels. The exam's if / else-if / else chain is not nested. The user's recorded CUDA 12.4 predates the documented issue introduction in 12.8.
-2. Q3: the maintainer says the dirty-ratio issue was fixed for V2.0.0 by tracking the ratio per set. The inspected public dev source still divides m_dirty by m_nset × m_assoc. The exact source revision containing the fix has not been found.
-3. Q6: the exam's __syncthreads() is outside the if branch and is reached by all threads in each loop pass. TensorRT's failure has a collective inside a loop with unequal per-thread trip counts.
-4. Q7: PyTorch labels the issue enhancement / technically not a bug. It is included as a performance case only.
-5. None of these records is a reproduction on the user's laptop. An upstream issue's reported measurements are not local test results.
+1. Q1's else-if is a nested if in the outer else. The source can expose two divergence levels if a warp contains values from all three ranges. Compiler output must still be checked. CUDA 13.2 Update 2 says the compiler defect was present since CUDA 12.8 and fixed in that update. The current Features Archive uses a different tracking identifier for the same described failure mechanism; both references are retained.
+2. Q2's exam code uses a shared counter with k++. The counter update is not atomic in the pasted C program. The OpenCV race is a separate shared-memory reduction case. Do not transfer its exact results to Q2.
+3. Q3's issue is closed, but the maintainer's fix statement conflicts with the inspected public dev source. Do not mark the public source fixed without finding the per-set implementation.
+4. Q5's two accounting defects are independent. Fixing the integer division would not by itself add an increment to totalbankaccesses.
+5. Q6's exam barrier is reached by all threads at the start of each iteration. The TensorRT case has a block collective inside a per-thread loop with unequal trip counts.
+6. Q7 is explicitly labelled an enhancement upstream. It is included as a performance case only.
+7. No GPU reproducer or full simulator run has been executed on the user's laptop. Upstream measurements are not local results.
 
 ## Research boundaries
 
-- Blogs and influencer posts were not used as primary evidence.
-- Issue titles were treated as discovery leads; issue bodies, relevant comments and source files were inspected.
-- No mailing-list chain beyond the LLVM original message was needed for the selected LLVM claim; further replies remain pending.
-- No full source-history bisect was performed for all seven cases.
-- No GPU tests or simulator runs were executed for this commit.
+- Issue bodies, relevant comments, changed files and source code were inspected; titles were not treated as proof.
+- Q3's exact per-set fix commit remains unresolved.
+- No full history bisect was completed for all cases.
+- The reproducer pack contains source and commands, not claimed run results.
