@@ -71,6 +71,10 @@ Record the exact command, source commit, compiler, PTXAS, driver, GPU, launch di
 
 No kernel module, firmware, BIOS, registry, driver, voltage, clock or power-limit changes are required. Do not run as root. Do not use a production GPU workload as a test target.
 
+## Progress
+
+Use the [progress ledger](PROGRESS.md) to record builds, runs, outputs and unresolved evidence.
+
 ## Exercise order
 
 P01–P03 test indexing and reduction arithmetic. P04–P05 test asynchronous ownership and ordering. P06 tests allocation arithmetic without allocating the large buffer. P07 tests performance reasoning. P08 tests evidence discipline in WinDbg.
