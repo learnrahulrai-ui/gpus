@@ -402,3 +402,11 @@ The historical section filters original research and bug reports/fixes through 3
 - [C++ reset-state exercise — TODOs, test harness](historical/reset_exercise.cpp)
 
 Evidence notes distinguish inspected PDF body pages, repository records, code diffs, maintainer summaries, official fixed/known issue status and unverified leads. Historical Windows kernel source is not assumed available. Ten teaching diagrams are embedded in the two bug documents; numerical models are not actual hardware traces. No GPU tests were executed. This collection is not exhaustive.
+
+## Per-bug numerical training worksheets (32 historical cases)
+
+- [Research and evidence protocol](historical/worksheets/research-protocol.md)
+- [Linux worksheets L01–L15](historical/worksheets/linux-worksheets.md)
+- [Windows worksheets W01–W17](historical/worksheets/windows-worksheets.md)
+
+Each case includes two independent numerical/state exercises, a transfer exercise outside GPU systems, phrase extraction, source and evidence level, verification steps, pending research and failure predictions. All sample measurements are synthetic; no solutions are supplied. The page-lock case L10 additionally examines the earlier recursive-lock objection, later patch, and CI application status. No hardware tests have been executed.
