@@ -456,3 +456,8 @@ These include open reports and proposed fixes. The status of each fix is recorde
 - [FlashAttention CUDA correctness and synchronization](gpu-bug-hunt/flash-attention.md)
 - [CUTLASS / CuTe DSL races and wrong-code](gpu-bug-hunt/cutlass-and-cute.md)
 - [vLLM, FlashInfer and xFormers defects](gpu-bug-hunt/serving-and-attention-libraries.md)
+
+
+## Hands-on personal-laptop GPU puzzles
+
+Eight original exercises, with faulty CUDA/C++ programs, numerical worksheets and run commands. They target the recorded GTX 1650 / sm_75 / CUDA 12.4 environment; the baseline must be checked on the machine before running. [Open the puzzle pack](laptop-puzzles/README.md).
