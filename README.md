@@ -438,3 +438,11 @@ The reproducer sources are staged but are not claimed to have run on local hardw
 - [Local reproduction priorities for GTX 1650 sm_75](gpu-bug-hunt/local-priorities.md)
 
 The catalogue separates author reports, independent reproductions, merged fixes, open fixes and contract/robustness issues. No new local reproductions are claimed.
+
+
+## Framework and application GPU bug cases
+
+- [PyTorch, JAX and gsplat defects](gpu-bug-hunt/framework-issues.md)
+- [Small reproduction candidates](gpu-bug-hunt/reproduction-candidates.md)
+
+These include open reports and proposed fixes. The status of each fix is recorded separately from the issue's state.
