@@ -43,6 +43,7 @@ The catalogue currently contains 104 additional upstream issue records (not 104 
 - [Synchronization, memory lifetime and races](synchronization-and-memory.md)
 - [PyTorch, JAX and GPU application defects](framework-issues.md)
 - [Local reproduction priorities](local-priorities.md)
+- [Live Linux GPU-kernel driver bugs and laptop reproduction candidates](live-linux-kernel-bugs.md)
 
 ## More GPU libraries
 
