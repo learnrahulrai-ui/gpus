@@ -1,5 +1,5 @@
 GPU / graphics / parallel architecture public exam catalog, 2026-12-11.
-41 PDF links: 40 actual exam documents (including one answer-marked paper) and one practice exam. LSU papers were opened for availability; not every question or solution was reviewed. These are not WDDM examinations. No unlicensed binary copies redistributed; use original links.
+47 PDF links: 45 actual exam documents (including one answer-marked paper and one single-question extract) and two practice exams. LSU papers were opened for availability; not every question or solution was reviewed. These are not WDDM examinations. No unlicensed binary copies redistributed; use original links.
 Louisiana State University | David M. Koppelman | EE4702 | 2026 | Midterm | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2026/mt.pdf
 Louisiana State University | David M. Koppelman | EE4702 | 2025 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2025/mt.pdf
 Louisiana State University | David M. Koppelman | EE4702 | 2025 | Final | 13 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2025/fe.pdf
@@ -61,3 +61,23 @@ WDDM primary specification (not exam): https://learn.microsoft.com/en-us/windows
 WDDM architecture https://learn.microsoft.com/windows-hardware/drivers/display/windows-vista-and-later-display-driver-model-architecture
 WDDM feature requirements https://learn.microsoft.com/en-us/windows-hardware/drivers/display/wddm-driver-and-feature-caps
 Interview relevance: CSU Part I memory bank conflicts and mapping; Michigan Q4/5 warp scheduling and utilization; Anna Q3/12/14/15/21 async transfer, scheduling, memory, errors and streams; Fabtech Q4 pinned and unified memory; CMU practice last page GPU reduction and launch cost. LSU rendering questions vary in driver relevance. For residency, reset, fence and kernel interfaces use WDDM specs, not CUDA exams. Search is not exhaustive.
+
+Additional verified PDF links:
+Cambridge | Computer Design | 2019 | Paper 5 Q3 extract | OpenCL memory and kernel dispatch, GPU architecture | https://www.cl.cam.ac.uk/teaching/exams/pastpapers/y2019p5q3.pdf
+University of Illinois / Zhejiang University joint institute | Steve Lumetta | ECE408 | Spring 2019 Exam 1 | 8 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-S19-ZJUI-EXAM1.pdf
+University of Illinois / Zhejiang University joint institute | Steve Lumetta | ECE408 | Spring 2019 Exam 2 | 9 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-S19-ZJUI-EXAM2.pdf
+University of Illinois | ECE408 | Fall 2016 Exam 1 | 10 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-F16-exam1.pdf
+University of Illinois | ECE408 | Fall 2017 Exam 1 | 15 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-F17-exam1.pdf
+University of Illinois | ECE408 | 2012 practice Exam 1 | 10 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-2012-practice-exam1.pdf
+Official UIUC archive includes three additional linked papers that did not open in this session; not counted: https://lumetta.web.engr.illinois.edu/408-Sum26/index.html
+Cambridge computer design archive: https://www.cl.cam.ac.uk/teaching/exams/pastpapers/t-ComputerDesign.html
+University of Kansas EECS739 archive links four exams, all inaccessible in this session: https://people.eecs.ku.edu/~s906s230/eecs_739_spring_2016.html
+Additional courses only, no public exam PDF verified:
+Oxford Mike Giles CUDA https://people.maths.ox.ac.uk/~gilesm/cuda/
+Georgia Tech GPU HW/SW https://omscs.gatech.edu/sites/default/files/documents/2024/Syllabi-CS%208803%20O21%202024-1.pdf
+Johns Hopkins Robert A. Dalrymple GPU/CPU programming 2014 https://www.ce.jhu.edu/dalrymple/classes/602/602index.html
+NJIT GPU Cluster Programming https://web.njit.edu/~sohna/cs698/syllabus.html
+EPFL CS471 https://parsa.epfl.ch/course-info/cs471/index.php?page=schedule.php
+UPC Graphic Cards and Accelerators https://www.fib.upc.edu/en/bachelors/bachelor-degree-informatics-engineering/curriculum/syllabus/TGA
+Mannheim GPU Programming (oral exam) https://www.wim.uni-mannheim.de/moerkotte/teaching/courses/gpu-programming/
+Amrita GPU Architecture and Programming https://www.amrita.edu/course/mtech-ai-gpu-architecture-and-programming/
