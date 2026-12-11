@@ -1,0 +1,46 @@
+GPU system software research expansion. Technical material only. Source status distinguishes PDFs opened, indexed PDFs, failed opens, and institutional records. No claim that all papers were read in full. Original URLs retained; no PDF binaries redistributed.
+Category	Publication year	Title	Source URL	Status / technical relevance
+Scheduling	2011	PTask: Operating System Abstractions to Manage GPUs as Compute Devices	https://www.microsoft.com/en-us/research/wp-content/uploads/2011/10/sosp11rossbach.pdf	PDF opened; page 1 visually checked. Research prototype, not modern WDDM specification.
+Scheduling	2012	Gdev: First-Class GPU Resource Management in the Operating System	https://www.usenix.org/system/files/conference/atc12/atc12-final319.pdf	PDF opened; page 2 checked. Sections 2, 4, 5: commands, memory, scheduling.
+Scheduling	2012	Gdev conference slides	https://files.usenix.org/s3fs-public/cdn/kato_atc12_slides.pdf	PDF opened; companion slides.
+Scheduling	2014	Disengaged Scheduling for Fair, Protected Access to Computational Accelerators	https://www.cs.rochester.edu/research/os/gpu/papers/asplos2014.pdf	Official project link; PDF open failed.
+Scheduling	2013	Enabling OS Research by Inferring Interactions in the Black-Box GPU Stack	https://www.cs.rochester.edu/research/os/gpu/papers/usenix2013-menychtas.pdf	Official project link; PDF open failed.
+Scheduling	2015	Chimera: Collaborative Preemption for Multitasking on a Shared GPU	https://cccp.eecs.umich.edu/papers/jasonjk-asplos15.pdf	Indexed PDF; preemption and throughput tradeoffs.
+Scheduling	2024	GCAPS: GPU Context-Aware Preemptive Priority-Based Scheduling for Real-Time Tasks	https://drops.dagstuhl.de/storage/00lipics/lipics-vol298-ecrts2024/LIPIcs.ECRTS.2024.14/LIPIcs.ECRTS.2024.14.pdf	PDF opened; CC BY 4.0; priority scheduling and response time.
+Scheduling	2025	GPreempt: GPU Preemptive Scheduling Made General and Efficient	https://www.usenix.org/system/files/atc25-fan.pdf	Indexed PDF; preemption.
+Scheduling	2021	Balancing Energy Efficiency and Real-Time Performance in GPU Scheduling	https://intra.engr.ucr.edu/~hyoseung/pdf/rtss2021_sBEET.pdf	Indexed PDF; spatial multitasking.
+Scheduling	2011	OSPERT workshop proceedings	https://archives.ecrts.org/fileadmin/WebsitesArchiv/Workshops/OSPERT/Proceedings/OSPERT11-Proceedings.pdf	Indexed proceedings; GPU resource management around page 23.
+Memory	2015	GPUswap: Enabling Oversubscription of GPU Memory through Transparent Swapping	https://os.itec.kit.edu/2999.php	PDF opened; non-.pdf URL; memory pressure and eviction.
+Memory	2016	Towards High Performance Paged Memory for GPUs	https://d1qx31qr3h6wln.cloudfront.net/publications/HPCA_2016_Paged_Memory.pdf	PDF opened; publisher restricts redistribution.
+Memory	2017	Mosaic: A GPU Memory Manager with Application-Transparent Support for Multiple Page Sizes	https://ghose.cs.illinois.edu/papers/17micro_mosaic.pdf	Indexed PDF; page size and address translation.
+Memory	2020	Batch-Aware Unified Memory Management in GPUs for Irregular Workloads	https://hparch.gatech.edu/papers/kim-asplos20.pdf	Indexed PDF; page faults, migrations and eviction.
+Memory	2022	Oversubscribing GPU Unified Virtual Memory: Implications and Suggestions	https://www.cs.sjtu.edu.cn/~lichao/publications/Oversubscribing_GPU_ICPE-2022-Shao.pdf	Indexed PDF; physical capacity and migration.
+Memory	2016	Zorua: A Holistic Approach to Resource Virtualization in GPUs	https://pdl.cmu.edu/ftp/associated/Zorua.pdf	Indexed PDF; on-chip resource allocation, not OS virtualization.
+Virtualization	2014	A Full GPU Virtualization Solution with Mediated Pass-Through (gVirt)	https://files.usenix.org/s3fs-public/cdn/atc14-paper-tian.pdf	PDF opened; page 3 checked. Intel GPU command buffers, page tables and isolation.
+Virtualization	2014	gVirt conference slides	https://files.usenix.org/s3fs-public/cdn/atc14_slides_tian.pdf	PDF opened.
+Virtualization	2016	USENIX ATC proceedings including gScale	https://www.usenix.org/sites/default/files/atc16_full_proceedings.pdf	Indexed PDF; gScale around page 591; full proceedings large.
+Validation	2017	Automated Testing of Graphics Shader Compilers	https://www.doc.ic.ac.uk/~afd/homepages/papers/pdfs/2017/OOPSLA.pdf	PDF opened; metamorphic testing and minimization.
+Validation	2019	Metamorphic Testing of Android Graphics Drivers	https://www.doc.ic.ac.uk/~afd/papers/2019/MET.pdf	Indexed PDF; GraphicsFuzz.
+Validation	2025	Moneta: Ex-Vivo GPU Driver Fuzzing by Recalling In-Vivo Execution States	https://people.cs.kuleuven.be/~stijn.volckaert/papers/2025_NDSS_Moneta.pdf	Indexed PDF; stateful testing and replay.
+Validation	2023	GPUHarbor: Testing GPU Memory Consistency at Large	https://reeselevine.github.io/assets/pdf/gpuharbor.pdf	Indexed PDF; CC BY 4.0; cross-device memory correctness.
+Validation	2015	GPU Concurrency: Weak Behaviours and Programming Assumptions	https://kar.kent.ac.uk/50272/1/gpuconcurrency.pdf	PDF opened; stress testing and memory ordering.
+Validation	2022	GPUReplay: A 50-KB GPU Stack for Client ML	https://arxiv.org/pdf/2105.05085	PDF endpoint derived from confirmed arXiv record; not separately opened.
+Validation	2021	Specifying and Testing GPU Workgroup Progress Models	https://spiral.imperial.ac.uk/bitstreams/b9737f59-0c83-4b17-b76a-e57da96d6b7d/download	Official repository PDF link; open failed; CC BY 4.0.
+Historical	2006	DRI Memory Management, X Developer Conference	https://nouveau.pages.freedesktop.org/wiki/IntroductoryCourse/xdevconf2006.pdf	Indexed PDF; origins of TTM and mapping policy.
+Historical	2010	Linux DRM Developer's Guide (mailing-list attachment)	https://lists.freedesktop.org/archives/dri-devel/attachments/20100420/f6dbb56d/attachment-0001.pdf	Indexed PDF; historical GEM/TTM and command execution.
+Historical	2012	A Deeper Look into GPUs and the Linux Graphics Stack	https://phd.mupuf.org/files/toulibre2012_deeper_look.pdf	Indexed PDF; DRM, GEM and TTM.
+Historical	unknown	Linux Graphics Demystified	https://keyj.emphy.de/files/linuxgraphics_en.pdf	Indexed PDF; memory managers and dma-buf.
+Thesis	2016	Fair Scheduling of GPU Computation Time in Virtualized Environments (MSc)	https://os.itec.kit.edu/downloads/MA_2016_Fleig_Tobias_Fair_Scheduling_of_GPU_Computation_Time_in_Virtualized_Environments.pdf	Indexed PDF; master's, not PhD.
+Thesis	2016	GPU performance modeling and optimization (PhD)	https://pure.tue.nl/ws/files/39759895/20161018_Li.pdf	Official institutional PDF link.
+Thesis	2016	GPU multitasking dissertation, University of Michigan	https://cccp.eecs.umich.edu/theses/jasonjk-thesis.pdf	Indexed PDF; Figure 4.4 preemptive multitasking; title not independently confirmed.
+Thesis	2018	Transparent Memory Extension for Shared GPUs (PhD)	https://os.itec.kit.edu/deutsch/3629_3663.php	Institutional record; PDF available via page.
+Thesis	2021	Automated testing for GPU kernels (PhD)	https://era.ed.ac.uk/items/16b53370-37ac-4f6d-91ce-0d52ef071805	Official thesis record; coverage, fuzzing, schedule replay.
+Thesis	2023	Capturing & Modifying GPU Binaries in User-mode (MSc)	https://escholarship.org/uc/item/9mq8b9s9	Institutional record; user-mode tracing and replay.
+Thesis	unknown	Validating GPU Memory Consistency and Safety at Scale	https://escholarship.org/uc/item/6m27w0pd	Indexed institutional record; open blocked by JS challenge.
+Thesis	2024	Testing Memory Models of Heterogeneous CPU-GPU Systems	https://escholarship.org/uc/item/5hm7q1jv	Institutional record; degree not checked.
+Thesis	2014	Improving the programmability of GPU architectures (PhD)	https://research.tue.nl/p/en/research-outputs/improving-the-programmability-of-gpu-architectures	Institutional record with PDF.
+Thesis	2026	Towards GPU program verification: instruction-level semantics, tensor core analysis, and bounds check optimization (PhD)	http://hdl.handle.net/1802/39038	Handle confirmed in institutional search result.
+Thesis	2021	Scheduling for MIG-Capable GPUs: Accelerator-Aware Operating System Scheduling (MSc)	https://www.research-collection.ethz.ch/items/f730c8d6-f712-43b6-ab6a-c7375281f5af	Official record; noncommercial-use terms.
+Virtualization	2008	GPU Virtualization on VMware's Hosted I/O Architecture	https://www.usenix.org/legacy/event/wiov08/tech/full_papers/dowty/dowty_html/	Original full-text HTML; not PDF.
+Virtualization	2016	GPUvm: GPU Virtualization at the Hypervisor	https://ieeexplore.ieee.org/abstract/document/7349172	Publisher record, download access not verified.
+Memory	2014	BAG: Managing GPU as Buffer Cache in Operating Systems	https://wrap.warwick.ac.uk/id/eprint/64422/	University repository; PDF link on page.
