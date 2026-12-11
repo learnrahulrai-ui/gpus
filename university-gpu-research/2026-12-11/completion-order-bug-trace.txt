@@ -1,0 +1,34 @@
+Public source: https://github.com/intel/compute-runtime/commit/c03f93896cdcd9611bb5f33cd800ff506821609b
+The change addresses host completion counters in dual-stream copy offload. The patch describes unordered host writes from different engines, allowing an older value to overwrite a newer one. The original code used one duplicated host counter address, via getBaseHostGpuAddress() in cmdlist_hw.inl. The host wait used getCounterValue() as the target in cmdlist_hw_immediate.inl. The change preserves shared device counter storage but tracks the host writer separately.
+
+The diagrams below are a minimal illustrative trace of the documented ordering defect. Numbers and operation data are selected for teaching, not an actual hardware capture or production addresses. No developer intent beyond the documented mechanism is asserted.
+
+[13,17,19] → [26,34,38]
+                  ↓
+            [26,34,38] → [26,34,38]
+                                 ↓
+                                 ✓
+
+[0] → [1] → [2]
+       ↓     ↓
+       1     2
+       ╰──┐  │
+          │  ↓
+[0] ──────│→ [2]
+          ↓   ↓
+             [1]
+               ↓
+             1 ≥ 2 → false
+
+GPU completion order alone does not establish the order in which independent engines update CPU-visible memory. A host wait can see a lower value after both operations finish, and there may be no future write. This is a progress defect, not necessarily an incorrect computation. The example uses 1 and 2 as consecutive counter values, not measured values. It is possible for the CPU to observe 2 before the older write; the failure schedule is the CPU polling only after the regression.
+
+Related technical reading:
+https://cdrdv2-public.intel.com/703062/intel-gfx-prm-osrc-tgl-vol-08-command-stream-programming.pdf
+https://learn.microsoft.com/en-us/windows-hardware/drivers/display/kernel-mode-testing-of-wddm-features
+https://learn.microsoft.com/en-us/windows-hardware/drivers/display/using-gpuview
+https://learn.microsoft.com/en-us/windows-hardware/drivers/display/generating-a-trace-for-gpuview
+https://learn.microsoft.com/en-us/windows-hardware/drivers/display/paging-video-memory-resources
+https://www.intel.com/content/dam/develop/external/us/en/documents/analyzing-and-optimizing-performance-of-windows-store-apps-using-vtune-e2-84-a2-and-gpuview-2.pdf
+https://pdxscholar.library.pdx.edu/open_access_etds/2333/
+Last link is the 2015 doctoral dissertation Post-silicon Functional Validation with Virtual Prototypes, not GPU-specific.
+No hardware reproduction performed. The upstream bug is in Intel's public Level Zero runtime, not proof of a WDDM kernel defect.
