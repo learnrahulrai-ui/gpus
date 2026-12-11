@@ -1,0 +1,57 @@
+Technical reference expansion. PDF source links, not downloaded binaries. Indexed means search metadata only; opened does not mean full read. Official Arc download endpoints returned access errors; mirrored manuals are identified as such. Do not assume Intel hardware details apply to every generation. No personal profile data.
+Category	Title	URL	Verification
+Intel Arc	GPU overview	https://kiwitree.net/~lina/intel-gfx-docs/prm/acm/intel-gfx-prm-osrc-acm-vol03-gpu_overview.pdf	Opened mirrored Intel manual; 10 pages
+Intel Arc	Memory views	https://kiwitree.net/~lina/intel-gfx-docs/prm/acm/intel-gfx-prm-osrc-acm-vol06-memory_views.pdf	Opened mirrored manual; 33 pages
+Intel Arc	Memory cache	https://kiwitree.net/~lina/intel-gfx-docs/prm/acm/intel-gfx-prm-osrc-acm-vol07-memory_cache.pdf	Opened mirrored manual; 9 pages
+Intel Arc	Command stream programming	https://kiwitree.net/~lina/intel-gfx-docs/prm/acm/intel-gfx-prm-osrc-acm-vol08-command_stream_programming.pdf	Opened mirrored manual; 64 pages
+Intel Arc	Copy engine	https://kiwitree.net/~lina/intel-gfx-docs/prm/acm/intel-gfx-prm-osrc-acm-vol10-copyengine.pdf	Opened mirrored manual; 48 pages
+Intel Arc	Software/hardware system interface	https://kiwitree.net/~lina/intel-gfx-docs/prm/acm/intel-gfx-prm-osrc-acm-vol13-swhwsysteminterface.pdf	Opened mirrored manual; 101 pages
+Tiger Lake	GPU overview	https://cdrdv2-public.intel.com/703052/intel-gfx-prm-osrc-tgl-vol-03-gpu-overview.pdf	Opened official PDF
+Tiger Lake	Memory views	https://cdrdv2-public.intel.com/703060/intel-gfx-prm-osrc-tgl-vol06-memory_views-rev2.pdf	Opened official PDF
+Tiger Lake	Memory cache	https://cdrdv2-public.intel.com/703061/intel-gfx-prm-osrc-tgl-vol-07-memory-cache.pdf	Opened official PDF
+Tiger Lake	Command stream programming	https://cdrdv2-public.intel.com/703062/intel-gfx-prm-osrc-tgl-vol-08-command-stream-programming.pdf	Opened official PDF; inspected printed page 2
+Tiger Lake	Copy engine	https://cdrdv2-public.intel.com/705824/intel-gfx-prm-osrc-tgl-vol-10-copy-engine.pdf	Opened official PDF; cover screenshot checked
+DG1	Command stream programming	https://cdrdv2-public.intel.com/682691/intel-gfx-prm-osrc-dg1-vol08-command-stream-programming.pdf	Opened official PDF; cover screenshot checked
+DG1	Display engine	https://cdrdv2-public.intel.com/682696/intel-gfx-prm-osrc-dg1-vol12-displayengine.pdf	Indexed PDF
+Tiger Lake	Preface	https://cdrdv2-public.intel.com/703034/intel-gfx-prm-osrc-tgl-vol-01-preface-2.pdf	Indexed PDF
+AMD	RDNA3 ISA reference	https://docs.amd.com/api/khub/documents/UkT_UPQL21KfKAMUBFnZTw/content	Indexed PDF endpoint
+Windows	Windows Hardware Compatibility Program 2015	https://download.microsoft.com/download/A/C/9/AC95E05C-3B35-43F1-86E5-E948A70454E5/Windows%20Hardware%20Compatibilty%20Program_151106.pdf	Indexed historical requirements; not current requirements
+Faults	Functional testing on GPUs: Software-based solutions for in-field fault detection (doctoral dissertation)	https://iris.polito.it/retrieve/e384c434-0311-d4b2-e053-9f05fe0a1d67/conv_thesis_dissertation.pdf	Indexed PDF
+Faults	Understanding the Effects of Permanent Faults in GPU Parallelism Management and Control Units	https://iris.polito.it/retrieve/99d50e20-4457-446e-953b-8a19dd6f485a/sc_2023_nvbitpermfi.pdf	Indexed PDF
+Faults	SASSIFI: Architecture-level fault injection	https://research.nvidia.com/sites/default/files/pubs/2017-04_SASSIFI%3A-An-Architecture-level/2017-ISPASS-SASSIFI.pdf	Indexed PDF
+Faults	NVBitFI: Dynamic Fault Injection for GPUs	https://d1qx31qr3h6wln.cloudfront.net/publications/DSN_2021_NVBitFI.pdf	Indexed PDF
+Faults	Combined register-transfer and software-level fault injection	https://iris.polito.it/retrieve/e384c433-66ac-d4b2-e053-9f05fe0a1d67/IPDPS_GPU_reliability.pdf	Indexed PDF
+Memory	Anatomy of GPU Memory System for Multi-Application Execution	https://research.nvidia.com/sites/default/files/publications/Anatomy_MemSys_Multi_App.pdf	Indexed PDF
+Memory	MASK: Redesigning the GPU Memory Hierarchy to Support Multi-Application Concurrency	https://ghose.cs.illinois.edu/papers/18asplos_mask.pdf	Indexed PDF
+Memory	USENIX ATC 2019 GPU virtual memory allocation and mapping research	https://www.usenix.org/system/files/atc19-brokhman.pdf	Indexed PDF; title not checked
+Memory	Testing and Exposing Weak Graphics Processing Unit Memory Models (MSc)	https://tyler-utah.github.io/files/msthesis.pdf	Indexed PDF
+Memory	Improving GPU Programming Models (thesis)	https://www.collectionscanada.gc.ca/obj/thesescanada/vol2/BVAU/TC-BVAU-44548.pdf	Indexed PDF
+Testing	Hunting CUDA Bugs at Scale with cuFuzz	https://arxiv.org/pdf/2603.12485	Indexed PDF; CUDA application testing, not WDDM
+Testing	Moneta official conference paper	https://www.ndss-symposium.org/wp-content/uploads/2025-218-paper.pdf	Alternate URL for existing paper, not distinct publication
+Intel	Official hardware specification index	https://www.intel.com/content/www/us/en/docs/graphics-for-linux/developer-reference/1-0/hardware-specs.html	Web reference; archive index may contain additional documents
+Intel	Alchemist and Arctic Sound-M all 18 attachments	https://www.intel.com/content/www/us/en/docs/graphics-for-linux/developer-reference/1-0/alchemist-arctic-sound-m.html	Web reference; archive index may contain additional documents
+Intel	Tiger Lake all 18 attachments	https://www.intel.com/content/www/us/en/docs/graphics-for-linux/developer-reference/1-0/tiger-lake.html	Web reference; archive index may contain additional documents
+Intel	DG1 all 18 attachments	https://www.intel.com/content/www/us/en/docs/graphics-for-linux/developer-reference/1-0/discrete-gpu.html	Web reference; archive index may contain additional documents
+Intel	Ice Lake manuals	https://www.intel.com/content/www/us/en/docs/graphics-for-linux/developer-reference/1-0/ice-lake.html	Web reference; archive index may contain additional documents
+Intel	Iron Lake historical manuals	https://www.intel.com/content/www/us/en/docs/graphics-for-linux/developer-reference/1-0/intel-core-processor-2010.html	Web reference; archive index may contain additional documents
+Intel	Haswell manuals	https://www.intel.com/content/www/us/en/docs/graphics-for-linux/developer-reference/1-0/intel-core-processor-2013.html	Web reference; archive index may contain additional documents
+Intel	Ivy Bridge manuals	https://www.intel.com/content/www/us/en/docs/graphics-for-linux/developer-reference/1-0/intel-core-processor-2012.html	Web reference; archive index may contain additional documents
+Intel	Xe-HPG architecture overview	https://www.intel.com/content/www/us/en/developer/articles/technical/introduction-to-the-xe-hpg-architecture.html	Web reference; archive index may contain additional documents
+AMD	GPU hardware specification index	https://rocmdocs.amd.com/en/latest/reference/gpu-arch/index.html	Web reference; archive index may contain additional documents
+Windows	WDDM operation flow	https://learn.microsoft.com/windows-hardware/drivers/display/windows-vista-and-later-display-driver-model-operation-flow	Web reference; archive index may contain additional documents
+Windows	GPU segments	https://learn.microsoft.com/en-us/windows-hardware/drivers/display/gpu-segments	Web reference; archive index may contain additional documents
+Windows	WDDM kernel testing infrastructure	https://learn.microsoft.com/en-us/windows-hardware/drivers/display/kernel-mode-testing-of-wddm-features	Web reference; archive index may contain additional documents
+Windows	HLK all graphics certification tests	https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/device-graphics-tests	Web reference; archive index may contain additional documents
+Windows	HLK TestEngineReset	https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/5b30d551-660c-4ff6-bf89-d71f6cba6537	Web reference; archive index may contain additional documents
+Windows	HLK TestPreemptionGranularity	https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/7772c094-51e5-4d6b-8064-3c15e246e9e4	Web reference; archive index may contain additional documents
+Windows	HLK WGF11 D3DWDDM	https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/88f5272c-253e-47ee-a30a-c0e4377f103a	Web reference; archive index may contain additional documents
+Windows	HLK prerequisites	https://learn.microsoft.com/en-us/windows-hardware/test/hlk/testref/graphic-adapter-or-chipset-testing-prerequisites	Web reference; archive index may contain additional documents
+Windows	HLK troubleshooting	https://learn.microsoft.com/en-us/windows-hardware/test/hlk/user/troubleshooting-windows-hlk-test-failures	Web reference; archive index may contain additional documents
+Linux	i915 memory management and submission	https://www.kernel.org/doc/html/v6.9/gpu/i915.html	Web reference; archive index may contain additional documents
+Debugging	Mesa GPU hangs and misrenderings	https://eric.pages.freedesktop.org/mesa/graphics-debugging/debugging-misrenderings-crashes.html	Web reference; archive index may contain additional documents
+Testing	Vulkan Errata driver bug records	https://github.com/google/Vulkan-Errata	Web reference; archive index may contain additional documents
+Testing	GPU verification doctoral thesis	https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemId=38588	Web reference; archive index may contain additional documents
+Testing	GPU memory divergence dissertation	https://auetd.auburn.edu/handle/10415/4688	Web reference; archive index may contain additional documents
+Faults	GPU-Trident error propagation	https://research.nvidia.com/publication/2020-11_gpu-trident-efficient-modeling-error-propagation-gpu-programs	Web reference; archive index may contain additional documents
+Faults	Demystifying GPU Reliability	https://research.nvidia.com/publication/2021-05_demystifying-gpu-reliability-comparing-and-combining-beam-experiments-fault	Web reference; archive index may contain additional documents
+Memory	Application-aware memory system	https://research.nvidia.com/publication/2014-03_application-aware-memory-system-fair-and-efficient-execution-concurrent-gpgpu	Web reference; archive index may contain additional documents
