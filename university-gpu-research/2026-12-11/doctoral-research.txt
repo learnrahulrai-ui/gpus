@@ -1,37 +1,30 @@
-GPU systems doctoral research catalog, 2026-12-11. Links to original PDFs or institutional download records, not redistributed binaries. Metadata checked for new entries; full dissertation bodies not systematically read.
-Konstantinos Menychtas | Rochester | 2015 | Fair, protected OS-level scheduling for fast computational accelerators | https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemVersionId=28875
-Jens Kehne | Karlsruhe Institute of Technology | Transparent Memory Extension for Shared GPUs | https://os.itec.kit.edu/deutsch/3629_3663.php
-Bennett Cooper | Clemson | A Comprehensive Study and Performance Optimization of Shared Virtual Memory | https://open.clemson.edu/all_dissertations/4344/
-Tyler Allen | Clemson | Holistic Performance Analysis and Optimization of Unified Virtual Memory | https://open.clemson.edu/all_dissertations/3092/
-Ryan Seamus Luley | Syracuse | GPU Resource Optimization and Scheduling for Shared Execution Environments | https://surface.syr.edu/etd/1243/
-Yidi Wang | UC Riverside | 2023 | Advancing Real-Time GPU Scheduling: Energy Efficiency and Preemption Strategies | https://escholarship.org/content/qt97z6k235/qt97z6k235_noSplash_461ff3cd06049a87b0e91401a7cfc02d.pdf
-Weibin Sun | Utah | 2014 | Harnessing GPU Computing in System-Level Software | https://www.flux.utah.edu/paper/sun-dissertation/
-Vignesh Trichy Ravi | Ohio State | 2012 | Runtime Systems and Scheduling Support for High-End CPU-GPU Architectures | https://rave.ohiolink.edu/etdc/view?acc_num=osu1338324367
-Kaibo Wang | Ohio State | 2015 | Algorithmic and Software System Support to Accelerate Data Processing in CPU-GPU Hybrid Computing Environments | https://etd.ohiolink.edu/acprod/odb_etd/r/etd/search/10?clear=10&p10_accession_num=osu1447685368
-Jason Neil Kennedy | Queen's University Belfast | 2024 | Virtualization of accelerators in cloud-edge computing | https://pure.qub.ac.uk/en/studentTheses/virtualization-of-accelerators-in-cloud-edge-computing/
-Saumay Kumar Dublish | Edinburgh | 2018 | Managing the memory hierarchy in GPUs | https://era.ed.ac.uk/items/9135ed85-07d4-4672-9a3e-447e3a3504b6 (corrected version also available)
-Debashis Ganguly | Pittsburgh | Adaptive Memory Management for CPU-GPU Heterogeneous Systems | https://d-scholarship.pitt.edu/39808/1/DebashisGanguly_PhD_Thesis.pdf
-Zachary Jones | Clemson | A Framework for Virtual Device Driver Development and Virtual Device-Based research (see exact title in record) | https://open.clemson.edu/all_dissertations/637/
-Previous IIT research (carried forward from prior conversation; not independently reverified in this pass):
-Siddharth Rai | IIT Kanpur | 2018 | Memory System Optimizations for CPU-GPU Heterogeneous Chip-multiprocessors | https://www.cse.iitk.ac.in/users/mainakc/theses/siddharth-rai.pdf
-Vishwesh Jatala | IIT Kanpur | 2018 | Hardware and Software Optimizations for GPU Resource Management | https://www.cse.iitk.ac.in/users/karkare/PhD/vishwesh2018gpu.pdf
-Vibha Patel | IIT Kanpur | 2015 | JolokiaC++ | https://www.cse.iitk.ac.in/users/karkare/PhD/vibha2015jolokia.pdf
-Tarun Beri | IIT Delhi | 2016 | Unicorn hybrid CPU-GPU runtime | https://sorav.compiler.ai/pubs/tarun_thesis.pdf
-Sandeep Chandran | IIT Delhi | 2017 | FlexDFD post-silicon validation | https://marg.iitd.ac.in/docs/SandeepChandran-thesis.pdf
-Piyus Kedia | IIT Delhi | 2017 | Dynamic Binary Translation for Deterministic Replay | https://sorav.compiler.ai/pubs/piyus_thesis.pdf
-Abhishek Rose | IIT Delhi | 2025 | Modeling Dynamic Allocations and Deallocations of Local Memory for Translation Validation | https://sorav.compiler.ai/pubs/abhishek_rose_thesis.pdf
-Omais Shafi | IIT Delhi | 2025 | System Software in Edge GPU Platforms | https://ir.iitd.ac.in/handle/123456789/7683
-IIT Kharagpur doctoral research leads (full theses not retrieved) Srijeeta Maity, Danny Jeron Pereira, Anirban Ghose | https://cse.iitkgp.ac.in/~soumya/students.html
-IIT Bombay doctoral research leads (completion not uniformly verified): Anshuj Garg https://www.cse.iitb.ac.in/~anshujgarg/ ; Avinash Kumar Chaurasia https://www.cse.iitb.ac.in/~avinashk/publications.html ; Omkar Vijaykumar Tuppe https://homepages.iitb.ac.in/~194050003/ ; Raghunandan K.K. and Varun Venkitaraman https://www.ee.iitb.ac.in/~viren/info/students.htm
-IIT Madras adjacent PhD research: Saurabh Kalikar (locking) https://www.cse.iitm.ac.in/~saurabhk/ ; Jyothi Krishna V.S. (heterogeneous systems) https://www.cse.iitm.ac.in/~rupesh/?mode=Mentoring ; Shouvick Mondal (regression testing) https://drive.google.com/file/d/1jlHcfC5mP-8nfeWQeXgsKHcE0NB1yboT/view ; Anju M.A. https://iitpkd.ac.in/people/anju ; Sheera Shamsu https://pace.cse.iitm.ac.in/alumni.php
-Masters only: Tobias Fleig KIT GPU scheduling virtualization https://os.itec.kit.edu/21_3316.php ; Abhishek Rose IIT Kanpur fully virtualized GPU scheduling https://www.cse.iitk.ac.in/users/mainakc/mtechalumni.html
-Priority: Kehne for oversubscription and eviction; Cooper for AMD SVM; Menychtas for protected scheduling; Wang for preemption; Allen for page faults and oversubscription; Dublish for architecture; Chandran for post-silicon validation. No exact WDDM PhD or dedicated WDDM exam verified. No exhaustive global coverage claimed.
-
-Additional doctoral research records:
-Glenn A. Elliott | UNC Chapel Hill | 2015 | Real-time GPU scheduling and resource sharing | https://www.cs.unc.edu/~anderson/diss/glenndiss.pdf
-Nathan M. Otterness | UNC Chapel Hill | 2022 | GPU sharing and real-time execution | https://www.cs.unc.edu/~anderson/diss/nathandiss.pdf
-Sergey Voronov | UNC Chapel Hill | 2023 | GPU execution of graph-structured workloads | https://www.cs.unc.edu/~anderson/diss/sergeydiss.pdf
-Rachata Ausavarungnirun | Carnegie Mellon | 2017 | Shared resource management in heterogeneous systems | https://research.ece.cmu.edu/safari/thesis/rausavarungnirun_dissertation.pdf
-Hansung Kim | UC Berkeley | 2026 | Architectural specialization | https://www2.eecs.berkeley.edu/Pubs/TechRpts/2026/EECS-2026-224.html
-Suhas Jayaram Subramanya | Carnegie Mellon | Adjacent cluster research: job-resource co-adaptivity | https://www.csd.cmu.edu/academics/doctoral/degrees-conferred/suhas-jayaram-subramanya
-Sudarsanan Rajasekaran | MIT | 2025 | Adjacent network resource interleaving research | https://dspace.mit.edu/entities/publication/20777caa-ddab-4592-8ca7-2e1a42078a0e
+Technical doctoral dissertations and institutional records only.
+Degree status and exact titles are as recorded in the source catalogs; repository records are not necessarily direct PDF downloads. Some titles are topic descriptions. Personal career histories and profile links are excluded. Original source URLs are preserved, including filenames.
+Rochester | 2015 | Fair, protected OS-level scheduling for fast computational accelerators | https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemVersionId=28875
+Karlsruhe Institute of Technology | Transparent Memory Extension for Shared GPUs | https://os.itec.kit.edu/deutsch/3629_3663.php
+Clemson | A Comprehensive Study and Performance Optimization of Shared Virtual Memory | https://open.clemson.edu/all_dissertations/4344/
+Clemson | Holistic Performance Analysis and Optimization of Unified Virtual Memory | https://open.clemson.edu/all_dissertations/3092/
+Syracuse | GPU Resource Optimization and Scheduling for Shared Execution Environments | https://surface.syr.edu/etd/1243/
+UC Riverside | 2023 | Advancing Real-Time GPU Scheduling: Energy Efficiency and Preemption Strategies | https://escholarship.org/content/qt97z6k235/qt97z6k235_noSplash_461ff3cd06049a87b0e91401a7cfc02d.pdf
+Utah | 2014 | Harnessing GPU Computing in System-Level Software | https://www.flux.utah.edu/paper/sun-dissertation/
+Ohio State | 2012 | Runtime Systems and Scheduling Support for High-End CPU-GPU Architectures | https://rave.ohiolink.edu/etdc/view?acc_num=osu1338324367
+Ohio State | 2015 | Algorithmic and Software System Support to Accelerate Data Processing in CPU-GPU Hybrid Computing Environments | https://etd.ohiolink.edu/acprod/odb_etd/r/etd/search/10?clear=10&p10_accession_num=osu1447685368
+Queen's University Belfast | 2024 | Virtualization of accelerators in cloud-edge computing | https://pure.qub.ac.uk/en/studentTheses/virtualization-of-accelerators-in-cloud-edge-computing/
+Edinburgh | 2018 | Managing the memory hierarchy in GPUs | https://era.ed.ac.uk/items/9135ed85-07d4-4672-9a3e-447e3a3504b6 (corrected version also available)
+Pittsburgh | Adaptive Memory Management for CPU-GPU Heterogeneous Systems | https://d-scholarship.pitt.edu/39808/1/DebashisGanguly_PhD_Thesis.pdf
+Clemson | A Framework for Virtual Device Driver Development and Virtual Device-Based research (see exact title in record) | https://open.clemson.edu/all_dissertations/637/
+IIT Kanpur | 2018 | Memory System Optimizations for CPU-GPU Heterogeneous Chip-multiprocessors | https://www.cse.iitk.ac.in/users/mainakc/theses/siddharth-rai.pdf
+IIT Kanpur | 2018 | Hardware and Software Optimizations for GPU Resource Management | https://www.cse.iitk.ac.in/users/karkare/PhD/vishwesh2018gpu.pdf
+IIT Kanpur | 2015 | JolokiaC++ | https://www.cse.iitk.ac.in/users/karkare/PhD/vibha2015jolokia.pdf
+IIT Delhi | 2016 | Unicorn hybrid CPU-GPU runtime | https://sorav.compiler.ai/pubs/tarun_thesis.pdf
+IIT Delhi | 2017 | FlexDFD post-silicon validation | https://marg.iitd.ac.in/docs/SandeepChandran-thesis.pdf
+IIT Delhi | 2017 | Dynamic Binary Translation for Deterministic Replay | https://sorav.compiler.ai/pubs/piyus_thesis.pdf
+IIT Delhi | 2025 | Modeling Dynamic Allocations and Deallocations of Local Memory for Translation Validation | https://sorav.compiler.ai/pubs/abhishek_rose_thesis.pdf
+IIT Delhi | 2025 | System Software in Edge GPU Platforms | https://ir.iitd.ac.in/handle/123456789/7683
+UNC Chapel Hill | 2015 | Real-time GPU scheduling and resource sharing | https://www.cs.unc.edu/~anderson/diss/glenndiss.pdf
+UNC Chapel Hill | 2022 | GPU sharing and real-time execution | https://www.cs.unc.edu/~anderson/diss/nathandiss.pdf
+UNC Chapel Hill | 2023 | GPU execution of graph-structured workloads | https://www.cs.unc.edu/~anderson/diss/sergeydiss.pdf
+Carnegie Mellon | 2017 | Shared resource management in heterogeneous systems | https://research.ece.cmu.edu/safari/thesis/rausavarungnirun_dissertation.pdf
+UC Berkeley | 2026 | Architectural specialization | https://www2.eecs.berkeley.edu/Pubs/TechRpts/2026/EECS-2026-224.html
+Carnegie Mellon | Adjacent cluster research: job-resource co-adaptivity | https://www.csd.cmu.edu/academics/doctoral/degrees-conferred/suhas-jayaram-subramanya
+MIT | 2025 | Adjacent network resource interleaving research | https://dspace.mit.edu/entities/publication/20777caa-ddab-4592-8ca7-2e1a42078a0e
