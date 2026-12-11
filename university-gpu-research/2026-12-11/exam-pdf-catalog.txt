@@ -1,42 +1,42 @@
 GPU / graphics / parallel architecture public exam catalog, 2026-12-11.
 47 PDF links: 45 actual exam documents (including one answer-marked paper and one single-question extract) and two practice exams. LSU papers were opened for availability; not every question or solution was reviewed. These are not WDDM examinations. No unlicensed binary copies redistributed; use original links.
-Louisiana State University | David M. Koppelman | EE4702 | 2026 | Midterm | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2026/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2025 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2025/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2025 | Final | 13 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2025/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2024 | Midterm | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2024/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2024 | Final | 11 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2024/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2023 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2023/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2023 | Final | 11 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2023/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2022 | Midterm | 8 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2022/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2022 | Final | 10 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2022/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2021 | Pre-final | 13 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2021/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2021 | Final | 10 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2021/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2020 | Pre-final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2020/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2020 | Final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2020/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2019 | Pre-final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2019/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2019 | Final | 12 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2019/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2018 | Pre-final | 11 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2018/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2018 | Final | 10 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2018/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2017 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2017/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2017 | Final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2017/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2016 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2016/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2016 | Final | 8 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2016/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2015 | Midterm | 8 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2015/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2015 | Final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2015/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2014 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2014/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2014 | Final | 10 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2014/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2013 | Pre-final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2013/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2013 | Final | 8 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2013/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2012 | Pre-final | 6 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2012/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2012 | Final | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2012/fe.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2011 | Pre-final | 6 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2011/mt.pdf
-Louisiana State University | David M. Koppelman | EE4702 | 2009 | Midterm | 5 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2009/mt.pdf
+Louisiana State University | EE4702 | 2026 | Midterm | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2026/mt.pdf
+Louisiana State University | EE4702 | 2025 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2025/mt.pdf
+Louisiana State University | EE4702 | 2025 | Final | 13 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2025/fe.pdf
+Louisiana State University | EE4702 | 2024 | Midterm | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2024/mt.pdf
+Louisiana State University | EE4702 | 2024 | Final | 11 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2024/fe.pdf
+Louisiana State University | EE4702 | 2023 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2023/mt.pdf
+Louisiana State University | EE4702 | 2023 | Final | 11 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2023/fe.pdf
+Louisiana State University | EE4702 | 2022 | Midterm | 8 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2022/mt.pdf
+Louisiana State University | EE4702 | 2022 | Final | 10 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2022/fe.pdf
+Louisiana State University | EE4702 | 2021 | Pre-final | 13 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2021/mt.pdf
+Louisiana State University | EE4702 | 2021 | Final | 10 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2021/fe.pdf
+Louisiana State University | EE4702 | 2020 | Pre-final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2020/mt.pdf
+Louisiana State University | EE4702 | 2020 | Final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2020/fe.pdf
+Louisiana State University | EE4702 | 2019 | Pre-final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2019/mt.pdf
+Louisiana State University | EE4702 | 2019 | Final | 12 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2019/fe.pdf
+Louisiana State University | EE4702 | 2018 | Pre-final | 11 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2018/mt.pdf
+Louisiana State University | EE4702 | 2018 | Final | 10 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2018/fe.pdf
+Louisiana State University | EE4702 | 2017 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2017/mt.pdf
+Louisiana State University | EE4702 | 2017 | Final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2017/fe.pdf
+Louisiana State University | EE4702 | 2016 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2016/mt.pdf
+Louisiana State University | EE4702 | 2016 | Final | 8 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2016/fe.pdf
+Louisiana State University | EE4702 | 2015 | Midterm | 8 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2015/mt.pdf
+Louisiana State University | EE4702 | 2015 | Final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2015/fe.pdf
+Louisiana State University | EE4702 | 2014 | Midterm | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2014/mt.pdf
+Louisiana State University | EE4702 | 2014 | Final | 10 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2014/fe.pdf
+Louisiana State University | EE4702 | 2013 | Pre-final | 9 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2013/mt.pdf
+Louisiana State University | EE4702 | 2013 | Final | 8 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2013/fe.pdf
+Louisiana State University | EE4702 | 2012 | Pre-final | 6 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2012/mt.pdf
+Louisiana State University | EE4702 | 2012 | Final | 7 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2012/fe.pdf
+Louisiana State University | EE4702 | 2011 | Pre-final | 6 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2011/mt.pdf
+Louisiana State University | EE4702 | 2009 | Midterm | 5 pages | opened PDF | https://www.ece.lsu.edu/koppel/gpup/2009/mt.pdf
 Carnegie Mellon | 15-418/618 | 2022 | Exam 1 | 24 pages | opened PDF | https://www.cs.cmu.edu/afs/cs/academic/class/15418-s22/www/exams/exam1-s22.pdf
 Carnegie Mellon | 15-418/618 | 2022 | Exam 2 | 23 pages | opened PDF | https://www.cs.cmu.edu/afs/cs/academic/class/15418-s22/www/exams/exam2-s22.pdf
 Carnegie Mellon | 15-418/618 | 2021 | Exam 1 | 19 pages | opened PDF | https://www.cs.cmu.edu/afs/cs/academic/class/15418-s22/www/exams/exam1-s21.pdf
 Carnegie Mellon | 15-418/618 | 2019 | Exam 2 | 14 pages | opened PDF | https://www.cs.cmu.edu/afs/cs/academic/class/15418-s22/www/exams/exam2-s19.pdf
 Carnegie Mellon | 15-418/618 | 2022 archive | Practice exam 1 (not actual exam) | 10 pages | opened PDF | https://www.cs.cmu.edu/afs/cs/academic/class/15418-s22/www/exams/exam1practice.pdf
-Colorado State | S. Rajopadhye | CS560 | Spring 2013 | Midterm | opened PDF; Part I GPU 25 points | https://www.cs.colostate.edu/~cs560/Spring2013/Exams/MT1.pdf
+Colorado State | CS560 | Spring 2013 | Midterm | opened PDF; Part I GPU 25 points | https://www.cs.colostate.edu/~cs560/Spring2013/Exams/MT1.pdf
 Michigan | EECS570 | Winter 2025 | End-term | opened text; screenshot unavailable | Q4 GPU, Q5 CUDA | https://www.eecs.umich.edu/courses/eecs570/exams/570EX2W25.pdf
 UC Berkeley | CS152 | Spring 2023 | Midterm 2 with answers | opened PDF text | Q2 GPU/CPU parallelism | https://www-inst.eecs.berkeley.edu/~cs152/sp23/assets/exam/mt2/sp23.pdf
 Anna University | CS6011 | Nov-Dec 2024 | End semester | opened PDF | https://library.annauniv.edu/qbank2/CS%206011_NOV_DEC%202024.pdf
@@ -45,16 +45,16 @@ Additional source archives (not counted as individual opened PDFs):
 LSU exams and solutions, 2009-2026 https://www.ece.lsu.edu/koppel/gpup/prev.html#exams
 CMU exams and solutions https://www.cs.cmu.edu/afs/cs/academic/class/15418-s22/www/exams.html
 MIT 6.828/6.1810 historical operating systems exam archive 2002-2025 (adjacent, not GPU) https://pdos.csail.mit.edu/6.1810/2025/quiz.html
-MIT 6.823 Fall 2005 five architecture quizzes, Joel Emer, Krste Asanovic, Arvind (adjacent) https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/exams/
+MIT 6.823 Fall 2005 five architecture quizzes (adjacent) https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/exams/
 IIT Kanpur CS623 2026 course, OS interactions and driver resources; no public exam link on inspected lecture page https://www.cse.iitk.ac.in/users/cs623/2026Autumn/lectures623.html
-IIT Madras CS6023 Rupesh Nasre, eight offerings 2017-2026; older links unavailable in this search; 2024 problem sets, no verified actual exam PDF https://cse.iitm.ac.in/~rupesh/?mode=Teaching
+IIT Madras CS6023, eight offerings 2017-2026; older links unavailable in this search; 2024 problem sets, no verified actual exam PDF https://cse.iitm.ac.in/~rupesh/?mode=Teaching
 IIT Madras 2024 problem set 1 (assignment, not exam) https://www.cse.iitm.ac.in/~rupesh/teaching/gpu/jan24/ps1.pdf
 IIT Kharagpur CS61064 course https://cse.iitkgp.ac.in/~soumya/hp3/hp3.html
 IIT Palakkad CS5658 course https://cse.iitpkd.ac.in/courses/cs5658-GPU-Programming/
 IISc DS295 course https://cds.iisc.ac.in/courses/ds-295-parallel-programming/
-Stanford CS149 Kayvon Fatahalian and Kunle Olukotun, Fall 2025 course https://gfxcourses.stanford.edu/cs149/fall25/
+Stanford CS149, Fall 2025 course https://gfxcourses.stanford.edu/cs149/fall25/
 Stanford written assignment (not exam) https://gfxcourses.stanford.edu/cs149/fall24content/static/pdfs/written_asst3.pdf
-UC Riverside Daniel Wong CS/EE147 2025; sample midterm x2 and final are linked to LMS, PDFs not verified https://teaching.danielwong.org/csee147/spring25
+UC Riverside CS/EE147 2025; sample midterm x2 and final are linked to LMS, PDFs not verified https://teaching.danielwong.org/csee147/spring25
 UConn CSE5304/ECE6095 2026 course https://cag-uconn.github.io/courses/parallelcomputing_s26/index.html
 Saarland GPU Programming 2020 https://graphics.cg.uni-saarland.de/courses/gpu-2020/index.html
 WDDM primary specification (not exam): https://learn.microsoft.com/en-us/windows-hardware/drivers/display/
@@ -64,8 +64,8 @@ Interview relevance: CSU Part I memory bank conflicts and mapping; Michigan Q4/5
 
 Additional verified PDF links:
 Cambridge | Computer Design | 2019 | Paper 5 Q3 extract | OpenCL memory and kernel dispatch, GPU architecture | https://www.cl.cam.ac.uk/teaching/exams/pastpapers/y2019p5q3.pdf
-University of Illinois / Zhejiang University joint institute | Steve Lumetta | ECE408 | Spring 2019 Exam 1 | 8 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-S19-ZJUI-EXAM1.pdf
-University of Illinois / Zhejiang University joint institute | Steve Lumetta | ECE408 | Spring 2019 Exam 2 | 9 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-S19-ZJUI-EXAM2.pdf
+University of Illinois / Zhejiang University joint institute | ECE408 | Spring 2019 Exam 1 | 8 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-S19-ZJUI-EXAM1.pdf
+University of Illinois / Zhejiang University joint institute | ECE408 | Spring 2019 Exam 2 | 9 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-S19-ZJUI-EXAM2.pdf
 University of Illinois | ECE408 | Fall 2016 Exam 1 | 10 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-F16-exam1.pdf
 University of Illinois | ECE408 | Fall 2017 Exam 1 | 15 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-F17-exam1.pdf
 University of Illinois | ECE408 | 2012 practice Exam 1 | 10 pages | https://lumetta.web.engr.illinois.edu/408-Sum26/ref/ECE408-2012-practice-exam1.pdf
@@ -73,11 +73,15 @@ Official UIUC archive includes three additional linked papers that did not open 
 Cambridge computer design archive: https://www.cl.cam.ac.uk/teaching/exams/pastpapers/t-ComputerDesign.html
 University of Kansas EECS739 archive links four exams, all inaccessible in this session: https://people.eecs.ku.edu/~s906s230/eecs_739_spring_2016.html
 Additional courses only, no public exam PDF verified:
-Oxford Mike Giles CUDA https://people.maths.ox.ac.uk/~gilesm/cuda/
+Oxford CUDA https://people.maths.ox.ac.uk/~gilesm/cuda/
 Georgia Tech GPU HW/SW https://omscs.gatech.edu/sites/default/files/documents/2024/Syllabi-CS%208803%20O21%202024-1.pdf
-Johns Hopkins Robert A. Dalrymple GPU/CPU programming 2014 https://www.ce.jhu.edu/dalrymple/classes/602/602index.html
+Johns Hopkins GPU/CPU programming 2014 https://www.ce.jhu.edu/dalrymple/classes/602/602index.html
 NJIT GPU Cluster Programming https://web.njit.edu/~sohna/cs698/syllabus.html
 EPFL CS471 https://parsa.epfl.ch/course-info/cs471/index.php?page=schedule.php
 UPC Graphic Cards and Accelerators https://www.fib.upc.edu/en/bachelors/bachelor-degree-informatics-engineering/curriculum/syllabus/TGA
 Mannheim GPU Programming (oral exam) https://www.wim.uni-mannheim.de/moerkotte/teaching/courses/gpu-programming/
 Amrita GPU Architecture and Programming https://www.amrita.edu/course/mtech-ai-gpu-architecture-and-programming/
+
+Doctoral qualifying examinations:
+Virginia Tech | Spring 2016 | Systems and Networking | GPU synchronization question, page 8 | https://people.cs.vt.edu/~dongyoon/qualifier/2016/SNC-Qualifying-Exam-Spring-2016.pdf
+University of Wisconsin-Madison | Fall 2020 | Computer Architecture | GPU question 3 | https://pages.cs.wisc.edu/~arch/web-data/qualifier/f20.ca.pdf
