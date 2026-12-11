@@ -1,0 +1,37 @@
+Historical technical discussions and official documentation (HTML except where identified in research catalog).
+2015 | Initial GPU scheduler merge for Linux 4.3 | https://lkml.iu.edu/1509.0/02857.html
+2020-05-12 | DMA fence lock dependency RFC discussion | https://lists.openwall.net/linux-kernel/2020/05/12/658
+2020-05-25 | DMA fence cross-driver lock ordering | https://lists.openwall.net/linux-kernel/2020/05/25/778
+2020-05-28 | DMA fence ABBA deadlock discussion | https://lists.openwall.net/linux-kernel/2020/05/28/957
+2020-06-04 | DMA fence basic lock dependency annotations patch | https://lists.openwall.net/linux-kernel/2020/06/04/283
+2020-06-04 | DMA fence prime lock dependency annotations patch | https://lists.openwall.net/linux-kernel/2020/06/04/282
+2020-06-05 | DMA fence basic lock dependency annotations patch revision | https://lists.openwall.net/linux-kernel/2020/06/05/576
+2020-06-05 | DMA fence lock dependency follow-up | https://lists.openwall.net/linux-kernel/2020/06/05/775
+2020-07-09 | DRI development daily archive, DMA fence cross-driver contract discussion | https://www.mail-archive.com/search?f=1&l=dri-devel%40lists.freedesktop.org&o=newest&q=date%3A20200709
+Historical archive indexes (attempted direct open, unavailable in research browser; not counted as read threads):
+https://lists.freedesktop.org/archives/dri-devel/2009-August/
+https://lists.freedesktop.org/archives/dri-devel/2014-June/
+https://lists.freedesktop.org/archives/dri-devel/2015-August/
+https://lists.freedesktop.org/archives/dri-devel/2017-July/
+Google Groups search did not yield relevant verifiable results in this pass.
+Official documentation:
+https://docs.kernel.org/gpu/drm-mm.html
+https://kernel.org/doc/html/v4.10/gpu/drm-mm.html
+https://www.kernel.org/doc/html/v5.18/driver-api/dma-buf.html
+https://learn.microsoft.com/en-us/windows-hardware/drivers/display/windows-vista-display-driver-model-design-guide
+https://learn.microsoft.com/en-us/windows-hardware/drivers/display/windows-vista-and-later-display-driver-model-architecture
+https://learn.microsoft.com/en-us/windows-hardware/drivers/display/debugging-tips-for-wddm-drivers
+https://learn.microsoft.com/en-us/windows-hardware/drivers/display/using-gpuview
+https://learn.microsoft.com/en-us/windows/pix/gpu-captures/gpu-captures-overview
+https://learn.microsoft.com/en-us/windows-hardware/drivers/display/wddm-driver-and-feature-caps
+Research code:
+https://github.com/google/graphicsfuzz
+https://github.com/bakhi/GPUReplay
+https://www.cs.rochester.edu/research/os/gpu/
+Design exercise connections (original study prompts; not claims about exact implementation in Windows):
+- Queue submission: specify lifetime ownership until completion; test premature resource destruction.
+- Residency: test allocation failure, eviction, remapping and retry without losing earlier references.
+- Fence dependencies: model wait/signal and lock ownership; test a two-queue cycle and reset recovery.
+- Preemption: bound response time for high-priority work while lower-priority work remains outstanding.
+- Correctness: generate a CPU reference or metamorphic invariant and compare GPU outputs.
+- Replay: capture inputs, dependencies and memory state sufficient to reproduce failure.
