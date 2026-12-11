@@ -1,0 +1,15 @@
+Technical papers, assignments, and specification references.
+TimeGraph: GPU scheduling for real-time multi-tasking environments | https://www.usenix.org/legacy/event/atc11/tech/final_files/Kato.pdf
+Portable inter-workgroup barrier synchronization on GPUs | https://research.csc.ncsu.edu/picture/publications/papers/micro15.pdf
+Design & Development of Automated Validation Framework for Graphics Display Driver (2014) | https://www.ijset.com/publication/v3/212.pdf
+MIT 6.826 (2002) concurrency material | https://ocw.mit.edu/courses/6-826-principles-of-computer-systems-spring-2002/aa89ed053b0883f07e056a1795aaa89b_1416.pdf
+MIT 6.828 (2012) lab 2 memory management | https://ocw.mit.edu/courses/6-828-operating-system-engineering-fall-2012/8b45a1db9e5023e608f959c66e319e30_MIT6_828F12_lab2.pdf
+MIT 6.828 historical quiz solutions | https://ocw.mit.edu/courses/6-828-operating-system-engineering-fall-2012/d3112ca6cba5cb4a41d24a9de34e3b55_MIT6_828F12_q05_2_sol.pdf
+Berkeley CS162 project 1 | https://people.eecs.berkeley.edu/~kubitron/courses/cs162-F15/fa15/static/projects/project1.pdf
+Microsoft kernel-mode testing of WDDM features | https://learn.microsoft.com/en-us/windows-hardware/drivers/display/kernel-mode-testing-of-wddm-features
+Microsoft driver residency | https://learn.microsoft.com/en-us/windows-hardware/drivers/display/driver-residency-in-wddm-2-0
+Microsoft GPU virtual memory | https://learn.microsoft.com/en-us/windows-hardware/drivers/display/gpu-virtual-memory-in-wddm-2-0
+Microsoft GPU preemption | https://learn.microsoft.com/en-us/windows-hardware/drivers/display/gpu-preemption
+Microsoft TDR | https://learn.microsoft.com/en-us/windows-hardware/drivers/display/timeout-detection-and-recovery
+DirectX resource heaps specification | https://github.com/microsoft/DirectX-Specs/blob/master/d3d/ResourceHeaps.md
+IGT GPU test categories | https://drm.pages.freedesktop.org/igt-gpu-tools/test_categories/
