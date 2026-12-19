@@ -1,0 +1,68 @@
+# Formal verification of the i915 display power-well protocol (TLA+)
+
+Starting point: a proposal to verify parts of the Linux `i915` driver, beginning with
+display power wells. The proposal contained a TLA+ module, `PowerWell`, that had not
+been run through a model checker. This directory runs it, and adds a second model.
+
+Run everything: `./run.sh` (Java 11+; downloads `tla2tools.jar` v1.8.0 on first run).
+
+## What is modelled
+
+A *power well* is a hardware power island. Driver code takes a reference
+(`intel_display_power_get()`), touches registers behind the well, then drops the
+reference (`intel_display_power_put()` or the deferred `intel_display_power_put_async()`).
+The well must be on whenever a register behind it is accessed.
+
+| File | Content |
+| --- | --- |
+| `power-well/PowerWell.tla` | The proposal's model, plus `TypeOK` (the "reference integrity" property, `users ∈ 0..MaxUsers`). |
+| `power-well/PowerDomains.tla` | Per-thread model: each thread is `idle`, `held` or `access`; register access has **no** power guard, so safety must come from the protocol; adds a deferred (async) put handled by a worker; `BUGGY` seeds a bug in the worker. |
+
+## Results (TLC, 3 references / 3 threads)
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | `PowerWell`: `TypeOK`, `SafeAccess`, `PowerConsistency`, no deadlock | Pass, 7 distinct states |
+| 2 | `PowerDomains`: `TypeOK`, `SafeAccess`, `PowerConsistency`, `RefcountExact`, no deadlock, liveness `DeferredDrains` | Pass, 108 distinct states |
+| 3 | `PowerDomains` with `BUGGY = TRUE` (worker switches the well off without looking at the count) | `SafeAccess` violated, 6-state trace below |
+| 4 | Does `PowerDomains` refine `PowerWell`? | **No**, trace below |
+
+### Check 3 counterexample (the seeded bug is found)
+
+1. t1 takes a reference → well on, refcount 1.
+2. t1 starts register access.
+3. t2 takes a reference → refcount 2.
+4. t2 does an async put → its reference moves to the worker (`deferred = 1`).
+5. Worker runs, drops one reference (refcount 1) **and switches the well off**.
+6. t1 is still accessing registers with the well off → `SafeAccess` fails.
+
+### Check 4 counterexample (a limitation of the original model)
+
+1. t2 takes a reference, 2. t1 takes a reference, 3. t1 starts register access,
+4. t2 does a synchronous put while t1 is still accessing. Refcount goes 2 → 1 and the well stays on.
+
+Step 4 is safe, yet `PowerWell`'s `Release` forbids it (`~accessing` is a global guard).
+So the original model is stricter than a concurrent driver: it rules out
+interleavings the real code allows, and proofs about it say nothing about them.
+`PowerWell` is also too small to show this alone: only 7 states, and its
+`SafeAccess` holds partly because `BeginAccess` is guarded by `power`.
+
+## What this does **not** establish
+
+- No correspondence to real i915 source has been checked. The kernel release is not
+  pinned yet; function names above describe the intended mapping only.
+- Not modelled: multiple wells per domain and their enable order, wakeref tracking,
+  runtime PM (the device-level reference underneath the display reference), DC states,
+  the hardware enable/ack latency, and cancellation of the async worker by a later get.
+- Results hold for 3 threads only (finite model checking, not a proof for all N).
+
+## Next steps
+
+1. Pin a kernel tag and map each action to a code path (`intel_display_power.c`,
+   `intel_display_power_well.c`).
+2. Add a well enable state `enabling` between off and on, with an ack, so that
+   "access before ack" becomes checkable.
+3. Model several wells with a dependency order (a domain enables its wells in order and
+   disables them in reverse).
+4. Replace `PowerWell` as the abstract spec with one whose `Release` has no global guard,
+   and check the refinement again.
