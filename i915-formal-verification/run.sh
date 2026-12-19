@@ -18,4 +18,7 @@ tlc -config PowerDomainsRefines.cfg PowerDomains | sed -n '/Error/,$p'
 cd ../xe-g2h-credits
 for c in Invariants Hang BugLarge; do echo "== xe G2H credits, $c (bug)          expect: violated"; tlc -config $c.cfg G2HCredits | grep -E "^Error: [A-Z]|No error"; done
 for c in Fixed FixedLarge; do echo "== xe G2H credits, $c (fix)          expect: no error"; tlc -config $c.cfg G2HCredits | grep -E "^Error: [A-Z]|No error"; done
+cd ../xe-rediscovered
+for c in L0Fences L0Errors L1Errors L1Live; do echo "== xe pending_disable, $c (historic bug)   expect: violated"; tlc -config $c.cfg PendingDisable | grep -E "^Error: [A-Z]|No error"; done
+for c in L1Fences L2 L2Large; do echo "== xe pending_disable, $c (fixed code)     expect: no error"; tlc -config $c.cfg PendingDisable | grep -E "^Error: [A-Z]|No error"; done
 rm -rf "$META"

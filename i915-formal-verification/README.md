@@ -6,6 +6,15 @@ been run through a model checker. This directory runs it, and adds a second mode
 
 Run everything: `./run.sh` (Java 11+; downloads `tla2tools.jar` v1.8.0 on first run).
 
+Other directories, on the xe driver's GuC interface:
+
+| Directory | Content |
+| --- | --- |
+| `xe-g2h-credits/` | New bug: G2H credits leak across VF post-migration recovery until a sender spins forever holding `ct->lock`. TLA+ model, fix and kernel patch. |
+| `antt-xe-proof/` | Same credit rule proved for every buffer size with the AnTT proof assistant; xe's stop path is rejected by the checker. |
+| `rattle-credits/` | Same rule as a Rattle program with a ghost invariant (not yet compiled). |
+| `xe-rediscovered/` | Two real, already-fixed xe races (ddb106d2120, 3ecbac2365b) found by TLC from a model of the code before each fix; current drm-xe-next passes. |
+
 ## What is modelled
 
 A *power well* is a hardware power island. Driver code takes a reference
