@@ -1,0 +1,12 @@
+from Prim.Native.Nat use suc, zero, ℕ
+from Rattle.credits.types use CAPACITY
+
+pub record State : Type 0 where
+  pub free : ℕ
+  pub owed : ℕ
+
+abbrev pub state : ℕ → ℕ → State
+state free owed = record { free = free; owed = owed }
+
+abbrev pub idle : State
+idle = state CAPACITY 0

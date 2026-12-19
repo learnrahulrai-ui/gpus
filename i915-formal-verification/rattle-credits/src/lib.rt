@@ -1,0 +1,91 @@
+//! Credit for replies on a fixed-size reply ring, as kept by the xe driver's
+//! GuC CT code (ctbs.g2h.info.space and g2h_outstanding in xe_guc_ct.c).
+//!
+//! xe lost credit when VF post-migration recovery stopped its channel: it
+//! cleared its count of owed replies but kept free credit lowered. Here, a rule
+//! of this type says that when nothing is owed, all credit is free. A `stop`
+//! written as xe wrote it breaks that rule, so this crate would not build.
+
+#![targets("x86_64-linux")]
+
+use core::marker::Model;
+
+/// All credit, as after guc_ct_ctb_g2h_init(): the ring minus its reserve.
+pub const CAPACITY: u32 = 16384;
+
+#[derive(Drop)]
+pub struct Credits {
+    /// Credit not set aside for any reply.
+    free: u32,
+    /// Replies sent for and not yet read.
+    owed: u32,
+    /// Each owed reply holds some credit, so owed replies never outnumber it.
+    ghost counted: { owed + free ≤ types.CAPACITY },
+    /// When no reply is owed, no credit is set aside.
+    ghost settled: { owed ≡ 0 → free ≡ types.CAPACITY },
+}
+
+impl Model for Credits {
+    ghost Value = { specs.State };
+    ghost Credits = { λ free owed. specs.state free owed };
+    ghost any = { specs.idle };
+}
+
+impl Credits {
+    #[total]
+    pub fn new() -> Credits
+        ensures { result ≡ specs.idle }
+    {
+        Credits { free: CAPACITY, owed: 0 }
+    }
+
+    /// Before sending a command that expects a reply: g2h_has_room() asks
+    /// for more free credit than the reply needs, then __g2h_reserve_space().
+    #[total]
+    pub fn reserve(&mut self, size: u32) -> bool
+        ensures taken { result ≡ true → self.new ≡ specs.state (self.old.free - size) (suc self.old.owed) }
+        ensures refused { result ≡ false → self.new ≡ self.old }
+    {
+        if 0 < size && size < self.free {
+            self.free -= size;
+            self.owed += 1;
+            true
+        } else {
+            false
+        }
+    }
+
+    /// A reply was read: __g2h_release_space(). A caller proves that this
+    /// reply's credit was set aside, and that a last reply returns all of it.
+    #[total]
+    pub fn release(&mut self, size: u32)
+        requires owed { 0 < self.old.owed }
+        requires fits { self.old.owed - 1 + (self.old.free + size) ≤ types.CAPACITY }
+        requires last { self.old.owed ≡ 1 → self.old.free + size ≡ types.CAPACITY }
+        ensures { self.new ≡ specs.state (self.old.free + size) (self.old.owed - 1) }
+    {
+        self.free += size;
+        self.owed -= 1;
+    }
+
+    /// Stopping a channel abandons every owed reply. xe clears its count here
+    /// (guc_ct_change_state); returning all credit too is our kernel fix.
+    #[total]
+    pub fn stop(&mut self)
+        ensures { self.new ≡ specs.idle }
+    {
+        self.owed = 0;
+        self.free = CAPACITY;
+    }
+
+    /// xe's retry loop (guc_ct_send_wait_for_retry) returns at once when
+    /// nothing is owed, so it spins forever if room is still short then.
+    /// This contract says that state can never arise.
+    #[total]
+    pub fn retry_would_spin(&self, size: u32) -> bool
+        requires { size < types.CAPACITY }
+        ensures { result ≡ false }
+    {
+        self.owed == 0 && !(size < self.free)
+    }
+}
