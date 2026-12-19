@@ -15,4 +15,7 @@ echo "== 3. PowerDomains BUGGY=TRUE                  expect: SafeAccess violated
 tlc -config PowerDomainsBuggy.cfg PowerDomains | sed -n '/Error/,$p'
 echo "== 4. PowerDomains refines PowerWell?          expect: violated (see README)"
 tlc -config PowerDomainsRefines.cfg PowerDomains | sed -n '/Error/,$p'
+cd ../xe-g2h-credits
+for c in Invariants Hang BugLarge; do echo "== xe G2H credits, $c (bug)          expect: violated"; tlc -config $c.cfg G2HCredits | grep -E "^Error: [A-Z]|No error"; done
+for c in Fixed FixedLarge; do echo "== xe G2H credits, $c (fix)          expect: no error"; tlc -config $c.cfg G2HCredits | grep -E "^Error: [A-Z]|No error"; done
 rm -rf "$META"
