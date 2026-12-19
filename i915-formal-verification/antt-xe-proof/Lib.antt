@@ -75,3 +75,49 @@ xe-trace c k some_room fits = ( grind only (fits)
                               , λ kept. omega only (some_room, fits, kept)
                               , grind
                               , grind only (some_room, fits) )
+
+-- ── Every history ───────────────────────────────────────────────────────────
+
+-- What can happen to a channel: a send sets room aside, a reply is read, or
+-- the channel is stopped. `stop` here is our fixed stop: all room comes back.
+pub data Op : Type 0 where
+  reserve : ℕ → Op
+  receive : Op
+  stop : Op
+
+abbrev pub recv : ℕ → List ℕ → St
+recv f [] = st f []
+recv f (x ∷ r) = st (f + x) r
+
+abbrev pub step : ℕ → Op → St → St
+step c (reserve n) s = cond (ltb n s.free) (st (s.free - n) (s.pending ++ [ n ])) s
+step c receive s = recv s.free s.pending
+step c stop _ = st c []
+
+abbrev pub run : ℕ → List Op → St → St
+run c [] s = s
+run c (o ∷ os) s = run c os (step c o s)
+
+recv-keeps : (c f : ℕ) (p : List ℕ) → f + sum p ≡ c → Conserved c (recv f p)
+recv-keeps c f [] keep = keep
+recv-keeps c f (x ∷ r) keep = omega only keep
+
+pub step-keeps : (c : ℕ) (o : Op) (s : St) → Conserved c s → Conserved c (step c o s)
+step-keeps c (reserve n) s keep =
+  let cases : (n < s.free) ⊎ (s.free ≤ n) = omega in
+  elim cases [ inl lt ↦ grind (lt, keep, sum-append s.pending [ n ])
+             | inr ge ↦ grind (ge, keep) ]
+step-keeps c receive s keep = recv-keeps c s.free s.pending keep
+step-keeps c stop _ _ = grind
+
+pub run-keeps : (c : ℕ) (os : List Op) (s : St) → Conserved c s → Conserved c (run c os s)
+run-keeps c [] s keep = keep
+run-keeps c (o ∷ os) s keep = run-keeps c os (step c o s) (step-keeps c o s keep)
+
+-- Our fix's whole guarantee: after any history from an idle channel, a send
+-- smaller than capacity ends.
+pub always-ends : (c n : ℕ) (os : List Op) → n < c →
+    send n (run c os (st c [])).free (run c os (st c [])).pending ≢ none
+always-ends c n os below =
+  send-ends c n (run c os (st c [])).free (run c os (st c [])).pending
+    (run-keeps c os (st c []) (grind)) below

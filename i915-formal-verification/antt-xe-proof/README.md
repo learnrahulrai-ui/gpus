@@ -1,7 +1,7 @@
 # Machine-checked theorems about xe's reply-room protocol (AnTT)
 
 **Status: checked.** `./check.sh /path/to/rattle-checkout` runs AnTT with no
-cache; all 9 declarations are admitted, exit status 0. AnTT is the proof
+cache; all 17 declarations are admitted, exit status 0. AnTT is the proof
 assistant that ships with Anthropic's Rattle (github.com/anthropics/rattle).
 
 TLC (`../xe-g2h-credits`) checked small capacities only. These theorems hold
@@ -29,11 +29,21 @@ each pending reply. `send n f p` follows xe's send path
   room set aside) breaks it; a send of `c - k` then spins forever; after a
   stop that returns all room (our kernel fix), that same send ends.
 
+- `step-keeps`, `run-keeps`: reserving, reading a reply, and our fixed stop
+  each keep that rule, so any history of them, of any length, keeps it.
+- `always-ends`: our fix's whole guarantee. After any history from an idle
+  channel, every send smaller than capacity ends.
+
 ## Checking that the checker can say no
 
 Two false claims were added in a copy and both were rejected: that xe's loop
 ends after xe's stop (which `xe-trace` proves false), and that the loop ends
 whatever state it starts in.
+
+`negative-xe-stop.antt.txt` adds xe's stop as a fourth operation. AnTT then
+rejects `step-keeps` at exactly that case ("the goal does not follow"), and
+so does not admit `run-keeps` or `always-ends`. To rerun it, copy it over
+`Lib.antt` in a scratch copy and run the same check.
 
 ## Limits
 
