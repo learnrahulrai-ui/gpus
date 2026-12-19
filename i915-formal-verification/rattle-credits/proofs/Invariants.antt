@@ -10,6 +10,6 @@ from Rattle.credits.types use CAPACITY
 -- so the next reserve succeeds. That is why it ends, and why xe's did not.
 abbrev pub impl-Channel-send {𝓁} : impl-Channel-send-given {𝓁, _}
 impl-Channel-send = record {
-  loop-retry = λ now. now.size < CAPACITY;
-  loop-retry-measure = λ now. length now.self.pending;
+  retry = λ now. now.size < CAPACITY;
+  retry-measure = λ now. length now.self.old.pending;
 }
