@@ -1,0 +1,49 @@
+Memory holds values; a program reads values from memory and writes values into memory.
+A processor is a device that runs a program.
+A computer may contain a graphics processor: a separate processor, with its own program, built for drawing and heavy arithmetic.
+Programs on a main processor and a program on a graphics processor cannot call each other's procedures, because they run on separate devices.
+So they communicate only by writing values into memory that both can reach, and by reading values that their partner wrote.
+A message is a group of values written by a side for its partner to read.
+A driver is a program on a main processor that sends work to a graphics processor.
+Firmware is a program inside a graphics processor that receives work from a driver and decides when that work runs.
+A request is a message from driver to firmware.
+Some requests ask firmware to answer; an answer is a message from firmware to driver, called a reply.
+Memory set aside for replies has a fixed size.
+If firmware writes a reply where no room remains, it overwrites a reply that driver has not yet read, and that unread reply is lost.
+So room for a reply must exist before that reply is written.
+Driver guarantees this by reserving room before it sends any request that asks for a reply.
+To reserve, driver keeps a stored value telling how much room for replies is free.
+Before sending such a request, driver takes its reply's size away from free room; if free room is smaller than that size, driver does not send.
+Driver also keeps a set of pending replies: replies already asked for and not yet read.
+Sending such a request puts its expected reply into pending set; reading a reply removes it from pending set and gives its size back to free room.
+So every reply entering pending set takes its size from free room, and every reply leaving pending set gives its size back.
+Hence free room, together with room held by pending replies, always equals all room set aside for replies.
+Hence, whenever pending set is empty, all room set aside for replies is free.
+Activities inside driver may run at a same moment; if they change free room at a same moment, a change can erase another change.
+A lock is a stored marker granting exclusive access: while an activity holds it, every other activity wanting it waits until its holder releases it.
+Driver guards free room, pending set and reading of replies with a lock, so their changes never collide.
+A sender holds that lock while it lacks room, so no other activity can read replies meanwhile; therefore a sender lacking room reads arriving replies itself.
+Its waiting rule: wait until a reply arrives or pending set is empty; read any arrived reply, which returns its room; try sending again.
+Since every pending reply returns its room when read, and an empty pending set means all room is free, this rule always ends with enough room.
+A virtual machine is a program imitating a whole computer, so an operating system runs inside it as if on real hardware.
+A graphics processor can be split into shares, each behaving as a whole graphics processor, each handed to a virtual machine.
+A driver inside such a virtual machine exchanges messages with firmware through its share.
+A running virtual machine can be moved to another physical computer: paused, its memory copied, and resumed there.
+Firmware on new hardware never saw requests sent before that move, so replies pending at that moment will never arrive.
+So after a move, driver runs recovery: it stops message exchange, discards pending replies, starts exchange again, and resends requests whose effect was never confirmed.
+When stopping, driver empties pending set but leaves free room unchanged.
+So room taken by discarded replies stays taken, while no pending reply remains to give it back.
+So after stopping, free room together with room held by pending replies is less than all room set aside for replies; equality derived above is broken.
+Starting exchange again keeps free room as it was, so missing room stays missing.
+Resent requests ask for replies again and take room again; this taking is correct, because their new replies are truly pending, but it draws from an already reduced free room.
+Every move during which replies were pending removes more room, permanently.
+After enough such moves, free room stays smaller than a reply's size even when pending set is empty.
+A sender then applies its waiting rule: pending set is already empty, so waiting ends immediately; no reply exists to read, so no room returns; sending fails again; waiting ends immediately again.
+This repeats with no pause and no deadline, forever.
+Throughout this endless repetition, sender keeps holding lock.
+Every other activity needing that lock waits forever: no message can be sent, no reply can be read, and reset, a procedure returning graphics processor to a known starting state, cannot run.
+So graphics work for that virtual machine stops for good, and driver cannot repair itself.
+Correction: when stopping empties pending set, also make all room set aside for replies free again.
+With that correction, equality holds after every stop, so every waiting sender again ends with enough room.
+This chain was read from driver source and confirmed by a program that tried every possible order of these steps, and a program that checks mathematical proofs accepted that correction keeps equality for every size of reply memory; it has not been seen on real hardware.
+If recovery never happens while replies are pending, no room is lost and nothing stalls; how often replies are pending at a move is unknown.
