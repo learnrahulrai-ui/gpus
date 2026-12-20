@@ -1,56 +1,95 @@
-Memory holds values; a program reads values from memory and writes values into memory.
+Memory holds data; a program reads data from memory and writes data into memory.
 A processor is a device that runs a program.
-A computer may contain a graphics processor: a separate processor, with its own program, built for drawing and heavy arithmetic.
-Programs on a main processor and a program on a graphics processor cannot call each other's procedures, because they run on separate devices.
-So they communicate only by writing values into memory that each can reach, and by reading values that their partner wrote.
-A message is a group of values written by a side for its partner to read.
-A driver is a program on a main processor that sends work to a graphics processor.
-Firmware is a program inside a graphics processor that receives work from a driver and decides when that work runs.
-A request is a message from driver to firmware.
-Some requests ask firmware to answer; an answer is a message from firmware to driver, called a reply.
-Memory set aside for replies has a fixed size.
-If firmware writes a reply where no room remains, it overwrites a reply that driver has not yet read, and that unread reply is lost.
-So room for a reply must exist before that reply is written.
-Driver guarantees this by reserving room before it sends any request that asks for a reply.
-To reserve, driver keeps a stored value telling how much room for replies is free.
-Before sending such a request, driver takes its reply's size away from free room; if free room is smaller than that size, driver does not send.
-Driver also keeps a set of pending replies: replies already asked for and not yet read.
-Sending such a request puts its expected reply into pending set; reading a reply removes it from pending set and gives its size back to free room.
-So every reply entering pending set takes its size from free room, and every reply leaving pending set gives its size back.
-Hence free room, together with room held by pending replies, always equals all room set aside for replies.
-Hence, whenever pending set is empty, all room set aside for replies is free.
-Activities inside driver may run at a same moment; if they change free room at a same moment, a change can erase another change.
-Reading a reply also changes shared values: a reader moves a shared read position forward, and gives room back; so readers running at a same moment could each take a same reply, skip a reply, or erase each other's change to free room.
-A lock is a stored marker granting exclusive access: while an activity holds it, every other activity wanting it waits until its holder releases it.
-When graphics processor signals that replies have arrived, a main processor pauses its current work and runs a short urgent procedure.
-An urgent procedure must not pause to wait, so any lock it needs is held by everyone only for moments, never across a wait.
-Driver keeps a small lock for short changes: reserving room, returning room, changing pending set, and taking a reply out of shared memory.
-Reserving and returning each happen entirely inside small lock, so free room and pending set always change together, and no activity ever sees a value changed without its partner.
-Urgent procedure takes small lock and reads certain kinds of replies itself.
-Driver keeps a big lock for long work: a sender holds it for its whole sending, including any waiting for room; a background reader, reading replies that urgent procedure leaves, holds it while reading and handling them, since handling a reply may send a new request and uses shared scratch memory.
-A sender lacking room holds big lock, so background reader cannot run meanwhile; therefore a sender lacking room reads arriving replies itself.
-Its waiting rule: wait until a reply arrives or pending set is empty; read any arrived reply, which returns its room; try sending again.
-Since every pending reply returns its room when read, and an empty pending set means all room is free, this rule always ends with enough room.
+A computer may contain a graphics processor: a separate processor, with its own program, built for drawing and bulk computation.
+A driver is a program on a main processor that gives work to a graphics processor.
+Firmware is a program inside a graphics processor; it accepts work from a driver and decides when that work runs.
+Driver and firmware run on separate devices, so driver cannot call a procedure of firmware, and firmware cannot call a procedure of driver.
+So they communicate only through memory that each can reach: a side writes a message, and its partner reads it.
+A request is a message from driver to firmware; a reply is a message from firmware to driver.
+Requests are written into a request region of shared memory, and replies into a reply region; each region has limited room.
+Room in request region frees up only when firmware reads requests out of it; room in reply region frees up only when driver reads replies out of it.
+Firmware writes a reply when its work on a request finishes, at a moment driver does not choose.
+If firmware had a reply to write while reply region had no room, firmware could only discard that reply or wait until driver reads.
+Discarding is fatal: whatever in driver waits for that reply waits forever.
+Waiting is fatal too: a waiting firmware reads no requests, so driver code waiting for request room now waits on firmware while firmware waits on driver; if that driver code is what would read replies, nothing moves again.
+So firmware must never find a reply without room.
+Driver cannot know when a reply will be written, but it knows when it asks for a reply: when it sends a request that expects a reply.
+So before sending such a request, driver claims room in reply region for that reply; claimed room cannot be claimed again until released.
+An expected reply is a reply whose request was sent and which driver has not yet read.
+Reading an expected reply releases its claim, so its room can be claimed again.
+Claims are made only when sending a request that expects a reply, and released only when that reply is read.
+Hence every claim belongs to an expected reply, and every expected reply holds a claim.
+Firmware also sends messages that no request asked for; no claim can be made for those in advance, so driver keeps part of reply region outside all claims, for unasked messages.
+Reply region is set up so that when nothing is claimed, a claim for any reply succeeds.
+Driver code sending a request is called a sender; if a claim cannot be made, a sender does not send, and waits until a claim is released.
+With claims, firmware always finds room for every reply it was asked for, so firmware never waits for driver, and keeps reading requests whatever driver is doing.
+When messages arrive, a graphics processor raises an interrupt: a hardware signal that makes a main processor pause its current work and immediately run a short procedure, called an interrupt procedure.
+Sleeping means giving up a processor until something wakes that code.
+An interrupt procedure is not a task that can be put aside and resumed later, so it must never sleep.
+Some messages unblock work that stays stalled until they are read, and an interrupt is earliest moment driver learns they arrived.
+So driver reads such urgent messages inside its interrupt procedure, and releases claims of urgent replies there.
+Acting on other replies may require sleeping, which an interrupt procedure cannot do, so a background reader, an ordinary task that may sleep, reads those replies and acts on them.
+So senders make claims, while an interrupt procedure and a background reader release them, possibly at a same moment on different processors.
+When activities change shared memory at a same moment, a change can erase another change.
+An erased claim or an erased release would make driver believe room is claimed when it is free, or free when it is claimed.
+So making a claim, releasing a claim, and taking a reply out of reply region each need exclusive access.
+A lock is a marker granting exclusive access: while an activity holds it, every other activity wanting it waits until its holder lets go.
+An interrupt procedure must take this lock, and an interrupt procedure cannot sleep, so waiting for this lock is done by spinning: checking again and again without giving up a processor.
+Call this lock small lock.
+If ordinary code held small lock when an interrupt arrived on its processor, interrupt procedure would spin forever, because that holder cannot continue until interrupt procedure finishes.
+So ordinary code switches off interrupts on its processor while holding small lock; an interrupt procedure needs no such step, because interrupts are already off while it runs.
+A processor with interrupts off delays every interrupt, so small lock is held only for moments, and nothing may wait while holding it.
+A reply can arrive very soon after firmware sees its request.
+If a reader could take a reply before its claim existed, a release would find no claim, and driver's belief about claimed room would be wrong.
+So a sender checks for room, makes its request visible to firmware, and claims room for its reply, all while holding small lock; readers need small lock too, so no reader can take that reply before its claim exists.
+A sender may find no room, in request region or for a claim; then it must wait, and waiting for firmware can take long.
+Waiting long is forbidden while holding small lock, so a waiting sender lets go of small lock and sleeps.
+Senders still need exclusive access across their whole sending, including while asleep, so that writes into request region never interleave.
+A sleeping lock is a lock whose waiters sleep and whose holder may sleep; driver keeps such a lock for senders, called big lock.
+Holding big lock while asleep also stops other senders from taking room as it frees up.
+Some work with firmware proceeds in stages, each stage requested only after firmware confirms its previous stage, so acting on a reply may require sending a new request.
+Sending requires big lock, so a background reader holds big lock while it reads and acts on replies.
+A sender waiting for a claim sleeps while holding big lock.
+Claimed room frees up only when replies are read, and a background reader cannot read without big lock.
+So a background reader waits for that sender, while that sender waits for replies that only a background reader would read, and nothing moves.
+Driver prevents this: a sender waiting for a claim reads replies itself, since it already holds big lock.
+Its waiting rule: sleep until a reply arrives or no reply is expected; read any arrived reply and act on it, which releases its claim; try to claim again.
+Waking when no reply is expected is right, because with no expected reply no claim exists, and with nothing claimed a claim succeeds.
+Whoever holds big lock can therefore always move replies forward.
+Waiting rule always finishes: a failed claim means something is claimed, since with nothing claimed a claim succeeds; whatever is claimed belongs to an expected reply; while firmware lives, an expected reply arrives; reading it releases its claim.
+If firmware dies, expected replies never arrive; waiting rule gives up after long silence and asks for a reset, a procedure that returns a graphics processor to a known starting state.
+So waiting rule needs no limit on retries; its finishing rests on firmware being alive and on every claim belonging to an expected reply.
+A sender waiting for request room cannot help itself, because only firmware frees request room, by reading requests.
+Firmware never waits for driver, so while alive it keeps reading requests, and this wait ends; driver limits it in time only to detect dead firmware, then asks for a reset.
+Acting on a reply happens inside reading; if acting needed a claim and that claim failed, waiting rule would read and act on more replies from inside acting on a reply, re-entering unfinished work without limit.
+So acting on a reply never makes a claim.
+Instead, a request that will lead to a follow-up request claims room for its follow-up's reply as well, when it is sent.
+A follow-up request then needs only request room, which firmware frees by itself.
+A release finding no matching claim is a wrong event, visible when it happens; driver checks every release, reports an error, and marks reply region broken.
+A claim with no expected reply is a missing event: no release ever comes for it, so nothing happens that could be checked.
+Such a claim shows only when driver knows no reply is expected yet finds room still claimed; driver looks for that only when a device goes idle, and only in builds made for debugging.
+
 A virtual machine is a program imitating a whole computer, so an operating system runs inside it as if on real hardware.
-A graphics processor can be split into shares, each behaving as a whole graphics processor, each handed to a virtual machine.
+A graphics processor can be split into shares, each behaving as a whole graphics processor, each given to a virtual machine.
 A driver inside such a virtual machine exchanges messages with firmware through its share.
 A running virtual machine can be moved to another physical computer: paused, its memory copied, and resumed there.
-Firmware on new hardware never saw requests sent before that move, so replies pending at that moment will never arrive.
-So after a move, driver runs recovery: it stops message exchange, discards pending replies, starts exchange again, and resends requests whose effect was never confirmed.
-When stopping, driver holds big lock and small lock together, empties pending set, but leaves free room unchanged.
-So room taken by discarded replies stays taken, while no pending reply remains to give it back.
-So after stopping, free room together with room held by pending replies is less than all room set aside for replies; equality derived above is broken.
-Starting exchange again keeps free room as it was, so missing room stays missing.
-Resent requests ask for replies again and take room again; this taking is correct, because their new replies are truly pending, but it draws from an already reduced free room.
-Every move during which replies were pending removes more room, permanently.
-After enough such moves, free room stays smaller than a reply's size even when pending set is empty.
-A sender then applies its waiting rule: pending set is already empty, so waiting ends immediately; no reply exists to read, so no room returns; sending fails again; waiting ends immediately again.
-This repeats with no pause and no deadline, forever.
-Throughout this endless repetition, sender keeps holding big lock, taking small lock only for moments on each attempt.
-Every other activity needing big lock waits forever: no other message can be sent, background reader cannot read replies, and reset, a procedure returning graphics processor to a known starting state, cannot run, since stopping exchange needs big lock.
-Urgent procedure still runs, needing only small lock, but with pending set empty no reply comes to return room.
-So graphics work for that virtual machine stops for good, and driver cannot repair itself.
-Correction: inside that same locked step that empties pending set, also make all room set aside for replies free again, so free room and pending set change together, as reserving and returning do.
-With that correction, equality holds after every stop, so every waiting sender again ends with enough room.
-This chain was read from driver source and confirmed by a program that tried every possible order of these steps, and a program that checks mathematical proofs accepted that correction keeps equality for every size of reply memory; it has not been seen on real hardware.
-If recovery never happens while replies are pending, no room is lost and nothing stalls; how often replies are pending at a move is unknown.
+Firmware on new hardware never saw requests sent before that move, so replies expected at that moment will never arrive.
+So after a move, driver runs recovery: it stops message exchange, forgets expected replies, starts message exchange again, and resends requests whose effect was never confirmed.
+When stopping, driver holds big lock and small lock, forgets every expected reply, and leaves their claims in place.
+Starting again keeps claims as they were.
+So claims now exist that belong to no expected reply; call them lost claims.
+Rule that every claim belongs to an expected reply, on which waiting rule's finishing rests, is now false.
+No reply will ever come for a lost claim, so nothing will ever release it.
+Resent requests claim again; those claims are correct, since their replies are truly expected, but lost claims still hold room beside them.
+Every move made while replies were expected creates new lost claims, and none ever goes away.
+After enough such moves, a claim fails even while no reply is expected, because lost claims hold room that nothing will free.
+A sender then follows waiting rule: no reply is expected, so it stops waiting immediately; no reply exists to read, so nothing is released; its claim fails again; it stops waiting immediately again.
+This repeats without sleep and without end, and throughout it that sender holds big lock.
+Every other activity needing big lock waits forever: no other request can be sent, background reader cannot read replies, and reset cannot run, since stopping message exchange needs big lock.
+Interrupt procedure still runs on small lock alone, but no reply comes, so nothing is released.
+Graphics work for that virtual machine stops for good, and driver cannot repair itself.
+No check notices in normal builds, because lost claims produce no wrong event, only missing ones.
+Correction: inside that same locked step that forgets expected replies, also release every claim, so every claim again belongs to an expected reply after every stop, and every waiting sender again finishes.
+This chain was read from driver source; a program that tried every possible order of these steps, within small settings, found this failure; a program that checks proofs accepted that, with that correction, waiting always finishes for every reply region and every reply, and refused that conclusion without it.
+It has not been seen on real hardware, and how often a move happens while replies are expected is unknown.
+If recovery never happens while replies are expected, no claim is lost and nothing stalls.
