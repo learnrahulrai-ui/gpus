@@ -1,4 +1,4 @@
-From 5131414f82f5140edd49188b191fde0297ed80b3 Mon Sep 17 00:00:00 2001
+From 2680b524eea8600ede254f0f5b18820bb4800467 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
 Date: Sat, 19 Dec 2026 14:44:32 +0000
 Subject: [PATCH] drm/xe/guc: Return G2H credits when the CT is stopped
@@ -42,7 +42,7 @@ change was built with W=1 and DRM_XE_DEBUG=y on x86_64 and passes
 checkpatch.pl --strict. It has not been run.
 
 The issue was found, and the model, this change and this message were
-drafted, with the help of an AI coding assistant (Claude Opus 5.5,
+drafted, with the help of an AI coding assistant (Claude Code,
 Anthropic), from a request to find a logic bug in the GuC CT code.
 
 Fixes: 16b6dd1a906f ("drm/xe/vf: Start CTs before resfix VF post migration recovery")
