@@ -172,6 +172,7 @@ One fault waits, one worker serves, one worker has nothing. `test/watch_pagefaul
 |---|---|
 | `0001-drm-xe-pagefault-Wake-a-worker-which-is-asleep-for-a.patch` | fix, author name left as placeholder, no sign-off (only a human may add it) |
 | `on-top-of-pending-series/` | same fix, for use after Matthew Auld's 6 pending patches are merged. Bug is still there with his patches, tested |
+| `AGENT-INSTRUCTIONS.txt` | give this to a coding agent on your laptop. It prepares patch and stops where you must sign and send |
 | `pf_wake_test.c` | source 1: test around driver's own file |
 | `FaultWake.tla` | source 2: model of wake-up logic, with `*.cfg` files |
 | `test/run.sh` | builds and runs test from a clean tree, about 2 minutes |

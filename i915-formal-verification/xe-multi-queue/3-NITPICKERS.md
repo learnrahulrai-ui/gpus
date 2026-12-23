@@ -141,9 +141,7 @@ This script was tested on copied text of that file, not on a GPU.
 ## Only you can do these
 
 1. Read `1-BUG-AND-FIX.md` until you can tell steps of section 4 without looking. Kernel rule: you must be able to defend it.
-2. Open Sashiko link in `2-FACT-CHECK.md`, part D, and look at patch 04/12.
-3. Decide on objection 28: plain bug or security.
-4. Look at list once more on day of sending. If Matthew Auld's 6 patches are merged by then, use patch from `on-top-of-pending-series/`, otherwise use main one.
-5. Put your name in patch and add your own `Signed-off-by`. No AI may do that.
-6. Ask kernel who gets it: `./scripts/get_maintainer.pl 0001-*.patch`.
-7. Send it. I sent nothing.
+2. Give `AGENT-INSTRUCTIONS.txt` to a coding agent on laptop you sent your earlier patches from. It does all preparing: gets source, picks right version of patch, applies, builds, runs test, checks style.
+3. It stops and asks you to look at 3 pages in a browser (2 list searches, 1 Sashiko review), and to decide on objection 28: plain bug or security.
+4. Sign. No AI may do that.
+5. Send. No AI may do that either. I sent nothing.
