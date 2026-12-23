@@ -14,6 +14,7 @@ Other directories, on the xe driver's GuC interface:
 | `antt-xe-proof/` | Same credit rule proved for every buffer size with the AnTT proof assistant; xe's stop path is rejected by the checker. |
 | `rattle-credits/` | Same rule as a Rattle program with a ghost invariant (not yet compiled). |
 | `xe-multi-queue/` | New bug: a GPU page fault waits behind an unrelated slow one while a page-fault worker is asleep, because xe wakes its workers by turn. TLA+ model, test of the driver's own file on a User Mode Linux kernel, kernel patch, fact check, photos. Not run on Intel hardware. Start with `1-BUG-AND-FIX.md`. |
+| `xe-page-reclaim/` | New bug: on Nova Lake P, xe tells the GPU cache to flush the wrong pages when an address is unmapped while an earlier map of it is still queued, so dirty data stays behind for memory which was already given back. TLA+ model, kernel patch, fact check, answers to likely objections. The driver's own bind code was run on a User Mode Linux kernel; that test is kept private, as kernel rules ask. Not run on Intel hardware. Start with `1-BUG-AND-FIX.md`. |
 | `xe-rediscovered/` | Two real, already-fixed xe races (ddb106d2120, 3ecbac2365b) found by TLC from a model of the code before each fix; current drm-xe-next passes. |
 
 ## What is modelled
