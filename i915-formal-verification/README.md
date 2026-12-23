@@ -13,6 +13,7 @@ Other directories, on the xe driver's GuC interface:
 | `xe-g2h-credits/` | New bug: G2H credits leak across VF post-migration recovery until a sender spins forever holding `ct->lock`. TLA+ model, fix and kernel patch. |
 | `antt-xe-proof/` | Same credit rule proved for every buffer size with the AnTT proof assistant; xe's stop path is rejected by the checker. |
 | `rattle-credits/` | Same rule as a Rattle program with a ghost invariant (not yet compiled). |
+| `xe-multi-queue/` | New bug: a GPU page fault waits behind an unrelated slow one while a page-fault worker is asleep, because xe wakes its workers by turn. TLA+ model, test of the driver's own file on a User Mode Linux kernel, kernel patch, fact check, photos. Not run on Intel hardware. Start with `1-BUG-AND-FIX.md`. |
 | `xe-rediscovered/` | Two real, already-fixed xe races (ddb106d2120, 3ecbac2365b) found by TLC from a model of the code before each fix; current drm-xe-next passes. |
 
 ## What is modelled

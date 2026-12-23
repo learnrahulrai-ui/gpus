@@ -1,0 +1,67 @@
+driver file under test is byte for byte tree's own
+    # Subtest: pf_driver_as_is
+    # default_pair_of_workers: before C: worker0 busy, worker1 asleep
+    # default_pair_of_workers: 50 ms after C: C WAITING, worker0 busy, worker1 asleep
+    # default_pair_of_workers: A slow 400646 us | B 363 us | C 370146 us
+    not ok 1 default_pair_of_workers
+    # closed_loop_thread: 2 workers:   1 faults answered while slow one ran, longest wait 406587 us
+    # closed_loop_thread: 3 workers:   2 faults answered while slow one ran, longest wait 405679 us
+    # closed_loop_thread: 4 workers:   3 faults answered while slow one ran, longest wait 405105 us
+    # closed_loop_thread: 5 workers:   4 faults answered while slow one ran, longest wait 404805 us
+    # closed_loop_thread: 6 workers:   5 faults answered while slow one ran, longest wait 403382 us
+    # closed_loop_thread: 7 workers:   6 faults answered while slow one ran, longest wait 402538 us
+    # closed_loop_thread: 8 workers:   7 faults answered while slow one ran, longest wait 401840 us
+    not ok 2 closed_loop_thread
+    # unrelated_fault_needs_no_help: A held open 3 s: C NEVER answered, worker1 found asleep in 300 of 300 looks
+    # unrelated_fault_needs_no_help: pagefault_info after 3 s: pagefault queue queued count: 1
+    # unrelated_fault_needs_no_help: pagefault_info after 3 s: pagefault queue active count: 1
+    # unrelated_fault_needs_no_help: pagefault_info after 3 s: pagefault work[0] cache valid
+    # unrelated_fault_needs_no_help: pagefault_info after 3 s: pagefault work[1] cache invalid
+    not ok 3 unrelated_fault_needs_no_help
+    # mixed_block_shares_work: 2 workers, 16 faults of 20 ms each: 322 ms, at most 1 served at once, parallel_pagefault_count 0
+    # mixed_block_shares_work: 4 workers, 16 faults of 20 ms each: 326 ms, at most 1 served at once, parallel_pagefault_count 0
+    # mixed_block_shares_work: 8 workers, 16 faults of 20 ms each: 322 ms, at most 1 served at once, parallel_pagefault_count 0
+    not ok 4 mixed_block_shares_work
+    # storm_every_fault_answered: 1 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 2 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 3 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 4 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 5 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 6 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 7 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 8 workers: 4096 faults, 0 not answered exactly one time
+    ok 5 storm_every_fault_answered
+not ok 1 pf_driver_as_is
+    # Subtest: pf_with_fix
+    # default_pair_of_workers: before C: worker0 busy, worker1 asleep
+    # default_pair_of_workers: 50 ms after C: C answered, worker0 busy, worker1 asleep
+    # default_pair_of_workers: A slow 407103 us | B 437 us | C 377 us
+    ok 1 default_pair_of_workers
+    # closed_loop_thread: 2 workers: 539 faults answered while slow one ran, longest wait    661 us
+    # closed_loop_thread: 3 workers: 530 faults answered while slow one ran, longest wait    777 us
+    # closed_loop_thread: 4 workers: 548 faults answered while slow one ran, longest wait    536 us
+    # closed_loop_thread: 5 workers: 528 faults answered while slow one ran, longest wait    618 us
+    # closed_loop_thread: 6 workers: 533 faults answered while slow one ran, longest wait    524 us
+    # closed_loop_thread: 7 workers: 533 faults answered while slow one ran, longest wait    603 us
+    # closed_loop_thread: 8 workers: 551 faults answered while slow one ran, longest wait    544 us
+    ok 2 closed_loop_thread
+    # unrelated_fault_needs_no_help: A held open 3 s: C answered, worker1 found asleep in 300 of 300 looks
+    # unrelated_fault_needs_no_help: pagefault_info after 3 s: pagefault queue queued count: 0
+    # unrelated_fault_needs_no_help: pagefault_info after 3 s: pagefault queue active count: 1
+    # unrelated_fault_needs_no_help: pagefault_info after 3 s: pagefault work[0] cache valid
+    # unrelated_fault_needs_no_help: pagefault_info after 3 s: pagefault work[1] cache invalid
+    ok 3 unrelated_fault_needs_no_help
+    # mixed_block_shares_work: 2 workers, 16 faults of 20 ms each: 184 ms, at most 2 served at once, parallel_pagefault_count 14
+    # mixed_block_shares_work: 4 workers, 16 faults of 20 ms each: 101 ms, at most 4 served at once, parallel_pagefault_count 14
+    # mixed_block_shares_work: 8 workers, 16 faults of 20 ms each: 62 ms, at most 8 served at once, parallel_pagefault_count 14
+    ok 4 mixed_block_shares_work
+    # storm_every_fault_answered: 1 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 2 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 3 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 4 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 5 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 6 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 7 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 8 workers: 4096 faults, 0 not answered exactly one time
+    ok 5 storm_every_fault_answered
+ok 1 pf_with_fix
