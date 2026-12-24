@@ -75,3 +75,8 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Of those, dp4a with a 16-bit immediate was a gap in my model (hardware expands such an immediate its own way; Intel's HWConformity makes it on purpose). Model now marks it uncertain, not wrong. Model carried to tools/gpu-core-model.
 - Rest are 1 to 3 lanes different, all at value -128 (most negative 8-bit number) after a negate, min, max or add-with-limit. These are corner cases; set aside per scope (not off-by-one / edge hunting).
 - Broad faults after repairs: none found.
+
+## 10:36 UTC repaired compiler: broad check
+- Random programs on repaired compiler, Battlemage, Panther Lake, Arc A-series, over 5000 more: zero broad wrong answers. Only a few lanes differ at value -128 (corner), and
+  dp4a with a nonzero 16-bit immediate, which is a limit of my model, not a fault.
+- So after repairs, large random testing finds no broad fault. Model carried to tools/gpu-core-model.

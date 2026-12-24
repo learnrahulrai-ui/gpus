@@ -118,7 +118,7 @@ struct Eu {
       if (o.file == GEN_IMM) {
          /* IGC HWConformity.cpp: "HW reads a bfe src2 imm16 as (imm16 << 16 | imm16)", "DP4A only supports a 16-bit immediate in src0" */
          if (si == 2 && I.opcode == GEN_OP_BFE && tsz(t) == 2) return (o.imm & 0xffff) * 0x10001ull;
-         if (I.opcode == GEN_OP_DP4A && tsz(t) < 4) fail("dp4a with a sub-dword immediate: HW expansion not modelled");
+         if (I.opcode == GEN_OP_DP4A && tsz(t) < 4 && o.imm != 0) fail("dp4a with a nonzero sub-dword immediate: HW expansion not modelled");
          if (t == GEN_TYPE_UV) return (o.imm >> (4 * (ch % 8))) & 0xf;
          if (t == GEN_TYPE_V) { int x = (o.imm >> (4 * (ch % 8))) & 0xf; if (x & 8) x -= 16; return (uint16_t)x; }
          if (t == GEN_TYPE_VF) { fail("VF imm"); return 0; }
