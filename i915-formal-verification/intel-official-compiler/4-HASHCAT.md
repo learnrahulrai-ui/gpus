@@ -40,6 +40,16 @@ found", and user believes it.
 
 That is bug 16 (byte swap inside an `if`), see part B of `1-BUG-AND-FIX.md`. Repair: `draft-fix/DRAFT-byte-swap.patch`.
 
+## More than MD5
+
+Rule for backwards uses shared code (`reverse_block`), so every "optimized" hash program that allows rules goes through it. A sweep of 60+ optimized programs shows
+this byte-swap shape in each. I confirmed same destroyed block in machine code (not only MD5) for:
+
+- **NTLM** (`m01000`, most used mode in real password work): in place, data lost, on Arc A-series, Alder Lake, Battlemage.
+- raw **SHA1** (`m00100`): same, on Arc A-series.
+
+Proven end to end (program finds or misses a password) so far: MD5. Others: machine code shows same fault; a per-mode run is left to do.
+
 ## Which chips
 
 Same four instructions are in machine code for Tiger Lake and Alder Lake (Ubuntu 24.04's normal package 1.0.15468, and 2.43.10), Arc A-series (all versions above and

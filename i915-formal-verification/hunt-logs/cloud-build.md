@@ -64,3 +64,8 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Same four destroyed instructions in machine code on Tiger Lake, Alder Lake, Battlemage, also Ubuntu 24.04's stock package. This is bug 16 (byte swap inside a branch).
 - Write-up intel-official-compiler/4-HASHCAT.md, with a line anyone can run on a real Intel chip to see "Exhausted" instead of "Cracked".
 - Web search: several people report hashcat missing passwords on Intel chips; nobody names this cause. Harness runner tools/intel-compiler-fuzzer/real/hcrun.py.
+
+## 10:29 UTC hashcat: wider than MD5
+- Rule "backwards" uses shared code (reverse_block), so every "optimized" hash program with rules goes through it. Sweep of 60+ such programs: byte-swap shape in each.
+- Confirmed same destroyed block in machine code for NTLM (m01000, most-used real mode) on Arc A-series, Alder Lake, Battlemage, and raw SHA1 (m00100) on Arc A-series.
+- Proven end to end (program misses password): MD5. Others have same machine code; per-mode run left to do.
