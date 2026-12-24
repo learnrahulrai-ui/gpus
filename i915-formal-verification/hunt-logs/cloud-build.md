@@ -105,3 +105,12 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Found the subtle part: range_present_and_invalidated_tile clears invalidated unconditionally, which looks wrong, but is right because notifier_lock is held across the pages_valid re-check (xe_pt_svm_userptr_pre_commit) through the clear, released late in xe_pt_update_ops_run.
 - Modeled it in TLA+ (xe-svm-stale-map/SvmBind.tla). TLC: current discipline upholds NoStaleMapping (no error); naive clear without the lock-span gives a 4-step counterexample (GPU reads stale data while mapping reads valid).
 - Honest outcome: current xe is correct here. Value is the formal proof of why the lock discipline is load-bearing, and the counterexample a "tidy-up" patch would hit.
+
+## 17:57 UTC deep check of the rotate bug against primary sources
+- Applied a deep-research pass to bug A (rotate). Primary evidence, not snippets:
+  - TornadoVM #1339 (UHD 770, IGC 1.0.16510): rotate of a negated value gives rotate of +x. Exactly bug A, on real silicon, found by fuzzing. Open, not reported to Intel.
+  - TornadoVM #1338: rotate by abs(a) lowered as rotate by a, same chip. Their fix spells abs as max(x,-x).
+  - Intel git (deepened clone): commit dcb92cc "Limit usage of abs srcMod" (Elvin Wang, 25 Nov) fixes the abs-in-ALU sibling but does NOT touch the rotate matcher. Rotate matcher still GetSource(true); never changed in 401 commits.
+  - Built from current master: rotate still drops the negation. Bug A is live and unreported to Intel.
+- Non-finding ruled out honestly: max(abs(x),2) "crash" was an ill-typed max(uint,int) in my test kernel, not a compiler bug.
+- Net: bug A is the most submission-ready find — live in today's source, confirmed on hardware by a third party, root cause + fix in hand, novel to Intel.

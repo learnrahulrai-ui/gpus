@@ -39,7 +39,7 @@ Only C (broadcast) could not be run in this build, a helper library of this mach
 |---|---|---|---|---|---|---|---|---|---|
 | visible in Intel's own machine code | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | real program found which is hit | yes, XMRig and relatives | yes, hashcat (see 4-HASHCAT.md) | not searched | search is running | search is running | search is running | search is running | search is running | search is running |
-| seen on a real chip | yes, its sister form (minus on number), by TornadoVM people | not yet | not yet | not yet | not yet | not yet | not yet | not yet | not yet |
+| seen on a real chip | yes, the rotate itself (rotate of -x, and rotate by abs) on UHD 770, TornadoVM #1339/#1338 | not yet | not yet | not yet | not yet | not yet | not yet | not yet | not yet |
 | chips | Ice Lake (2019) and newer | all since Skylake (2015) | newest ones and data center | all since Skylake (2015) | all since Skylake (2015) | all, with newer compiler versions | newest ones and data center | Skylake (2015) to Meteor Lake, Arc A-series | Tiger Lake (2020) and newer |
 | repair | very small | small | small | very small | very small | small | small | very small | very small |
 
@@ -75,7 +75,7 @@ What comes out: rotate LEFT by y. Also `rotate(-x, 7)` gives `rotate(x, 7)`: min
 - Fourth one happens to have no such rotate. It is right. Same program, same compiler: only this rotate makes a difference.
 - Honest: these miners name AMD and Nvidia as their cards, not Intel. XMRig's code does know a setting "INTEL".
 
-**A real chip has shown a relative of it**: TornadoVM (runs Java on graphics chips), issue 1339, Intel UHD 770: `rotate(-x, k)` loses its minus. They did not know why.
+**A real chip shows this bug itself** (not a relative): TornadoVM, issue #1339 and PR #1338, Intel UHD 770, compiler 1.0.16510. `rotate(-x, k)` loses its minus, and `rotate(x, abs(a))` loses the abs. Found by their maintainer by fuzzing. Still open, not reported to Intel. Intel repaired a sibling (abs as source modifier, commit dcb92cc, 25 Nov) but not the rotate matcher, so it is live in today's source. See 2-FACT-CHECK.md for the full trail.
 
 **Who is hit**: every chip from Ice Lake (2019) on.
 - `rotate(-x, k)`, `rotate(abs(x), k)`: all versions I have, old and new.
