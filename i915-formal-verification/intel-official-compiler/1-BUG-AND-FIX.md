@@ -261,7 +261,7 @@ Same belief as in B (byte swap), but another function: `EmitRepack4i8()`. Its ne
 different numbers) has it too. Example: `x = as_uint((uchar4)(q.x, p.x, q.y, p.y))` where `p` are bytes of old `x`.
 
 **Who is hit**: Ubuntu graphics archive (2.43.10), Arch (2.44.5), Debian (2.40.14). Alder Lake, Meteor Lake, Arc A-series, Ponte Vecchio, Battlemage,
-Panther Lake. Right: Ubuntu 24.04's normal old package, and conda's build (older public compiler kit inside).
+Panther Lake. Right: Ubuntu 24.04's normal old package, conda's build (older public compiler kit inside), and a build from current master (re-checked on Battlemage and Panther Lake — this form is fixed there; versions 2.43.10 and 2.44.5 still show it). The repair below still matters for those released versions.
 
 **Repair**: if input and result share a register, read from a copy. `draft-fix/DRAFT-pieces-in-place.patch`. It repairs F and G together.
 
