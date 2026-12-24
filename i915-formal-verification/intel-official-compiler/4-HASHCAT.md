@@ -45,10 +45,12 @@ That is bug 16 (byte swap inside an `if`), see part B of `1-BUG-AND-FIX.md`. Rep
 Rule for backwards uses shared code (`reverse_block`), so every "optimized" hash program that allows rules goes through it. A sweep of 60+ optimized programs shows
 this byte-swap shape in each. I confirmed same destroyed block in machine code (not only MD5) for:
 
-- **NTLM** (`m01000`, most used mode in real password work): in place, data lost, on Arc A-series, Alder Lake, Battlemage.
-- raw **SHA1** (`m00100`): same, on Arc A-series.
+- **NTLM** (`m01000`, most used mode in real password work): **proven end to end**. On Arc A-series, with 2.43.10 and 2.44.5, no rule finds all 32, rule "backwards" finds 21 of 32
+  and misses every reversed password of 17 letters or more. With repairs: 32 of 32. (NTLM stores a letter in 2 bytes, so its block edge sits a little later than MD5's; same fault, same shape.)
+  Machine code also shows same destroyed block on Alder Lake and Battlemage.
+- raw **SHA1** (`m00100`): same destroyed block in machine code, on Arc A-series.
 
-Proven end to end (program finds or misses a password) so far: MD5. Others: machine code shows same fault; a per-mode run is left to do.
+So two real hash modes are proven end to end now: MD5 and NTLM. NTLM is what most real password work uses.
 
 ## Which chips
 

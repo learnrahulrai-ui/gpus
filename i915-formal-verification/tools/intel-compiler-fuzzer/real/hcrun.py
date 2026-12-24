@@ -1,14 +1,17 @@
 """hcrun.py VERSION DEVICE RULES [file]: hashcat's real, unchanged MD5 kernel m00000_s04 (words + rules, one hash), compiled by VERSION, executed in the chip model.
 For each word: its MD5 after the rule is given as the hash to find.  Does hashcat's program find it?"""
 import sys, os, struct, subprocess, tempfile, hashlib
+from importlib.machinery import SourceFileLoader as _S
+MD4 = _S('md4', '$R/md4.py').load_module().md4
+HASH = os.environ.get('HASH', 'md5')
 I = '$I'; sys.path.insert(0, I); os.chdir(I); import fuzz, zebin
 from importlib.machinery import SourceFileLoader
 R = SourceFileLoader('rule', '$R/rule.py').load_module(); W, RULE = R.W, R.RULE
-if os.environ.get('LEN'): W = [('correcthorsebatterystaplewarrior'[:n] if n else 'x') for n in range(32)]
-H = '$R/cl/hashcat/OpenCL/'; ver, dev, rules = sys.argv[1], sys.argv[2], sys.argv[3].split(','); f = sys.argv[4] if len(sys.argv) > 4 else 'm00000_a0-optimized.cl'; KN = 'm00000_s04'
+if os.environ.get('LEN'): W = [('correcthorsebatterystaplewar'[:n] if n else 'x') for n in range(min(28, 32))]
+H = '$R/cl/hashcat/OpenCL/'; ver, dev, rules = sys.argv[1], sys.argv[2], sys.argv[3].split(','); f = sys.argv[4] if len(sys.argv) > 4 else ('m01000_a0-optimized.cl' if HASH == 'ntlm' else 'm00000_a0-optimized.cl'); KN = ('m01000_s04' if HASH == 'ntlm' else 'm00000_s04')
 os.environ['IGC'] = ver; os.environ['OCT'] = '110'; BASE = 0x300000000
 opt = subprocess.run([sys.executable, '$R/opt.py'], env=dict(os.environ, F=H + f), capture_output=True, text=True).stdout.strip()
-C = '$R/tmp/hcrun-%s-%s' % (ver, dev); os.makedirs(C, exist_ok=True)
+C = '$R/tmp/hcrun-%s-%s-%s' % (ver, dev, KN); os.makedirs(C, exist_ok=True)
 if not os.path.exists(C + '/k.bin') or os.environ.get('NEW'):
     p = subprocess.run([I + '/ocl.sh', dev, H + f, C + '/o', '-options', '-w -cl-intel-greater-than-4GB-buffer-required ' + opt], capture_output=True, text=True); b = [x for x in os.listdir(C + '/o') if x.endswith('.bin')] if os.path.isdir(C + '/o') else []
     if not b: sys.exit('no build ' + p.stdout[-300:])
@@ -33,11 +36,13 @@ for a in k['args']:
     else: unk.add(t + a.get('addrmode', ''))
 inl = k['inline']; rem = max(0, (end - inl + 31) // 32 * 32); ind = bytes(ct[inl:inl + rem])
 for t in range(32 // k['simd']): ind += b''.join(struct.pack('<H', t * k['simd'] + i) for i in range(k['simd'])).ljust(int(k['pt'][0]['size']), b'\0')
-code = bytearray(k['code']); M = lambda x: struct.pack('<I', len(x)) + x; IV = (0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476)
+code = bytearray(k['code']); M = lambda x: struct.pack('<I', len(x)) + x
+IV = (0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476)  # MD5 and MD4 share these four init words
+dgst = (lambda q: MD4(q.encode('utf-16-le'))) if HASH == 'ntlm' else (lambda q: hashlib.md5(q.encode()).digest())
 def ask(word, ri):                                                             # returns list of (word index, rule index) the program reports
     r = rules[ri]; q = word
     for c in r: q = RULE[c](q)
-    d = [(x - y) & 0xffffffff for x, y in zip(struct.unpack('<4I', hashlib.md5(q.encode()).digest()), IV)]; m = bytearray(mem); m[at['digest']:at['digest'] + 16] = struct.pack('<4I', *d)
+    d = [(x - y) & 0xffffffff for x, y in zip(struct.unpack('<4I', dgst(q)), IV)]; m = bytearray(mem); m[at['digest']:at['digest'] + 16] = struct.pack('<4I', *d)
     return q, M(KN.encode()) + struct.pack('<II', k['simd'], k['grf']) + M(bytes(code)) + M(bytes(ct[:inl])) + M(ind + bytes(64)) + M(bytes(4096)) + M(bytes(m)) + M(bytes(m))
 print('%s %s, %d lanes%s' % (ver, dev, k['simd'], ' UNKNOWN ARGS %s' % unk if unk else ''))
 for ri, r in enumerate(rules):

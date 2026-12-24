@@ -80,3 +80,8 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Random programs on repaired compiler, Battlemage, Panther Lake, Arc A-series, over 5000 more: zero broad wrong answers. Only a few lanes differ at value -128 (corner), and
   dp4a with a nonzero 16-bit immediate, which is a limit of my model, not a fault.
 - So after repairs, large random testing finds no broad fault. Model carried to tools/gpu-core-model.
+
+## 10:40 UTC NTLM proven end to end
+- Wrote a small MD4 (tools/intel-compiler-fuzzer/real/md4.py) so hashcat's NTLM program can be run in my model.
+- hashcat's unchanged NTLM program (m01000_s04), Arc A-series, 2.43.10 and 2.44.5: no rule finds all 32; rule "backwards" finds 21 of 32, misses every reversed password of 17 letters
+  or more. With repairs: 32 of 32. NTLM is what most real password work uses.
