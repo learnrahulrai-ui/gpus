@@ -27,6 +27,10 @@ static u64 e_rol(const u64 *X, const u64 *Y, int i, int g) { return rol32((u32)X
 static u64 e_xor(const u64 *X, const u64 *Y, int i, int g) { return X[i] ^ X[g]; }
 static u64 e_and(const u64 *X, const u64 *Y, int i, int g) { return X[i] & (u64)(u32)Y[g]; }
 static u64 e_add(const u64 *X, const u64 *Y, int i, int g) { return X[i] + X[g]; }
+static u64 e_min(const u64 *X, const u64 *Y, int i, int g) { return Y[i] & 1 ? (u32)-(int32_t)(int16_t)X[i] : (u32)X[i]; }
+static u64 e_msub(const u64 *X, const u64 *Y, int i, int g) { return Y[i] & 1 ? (u32)Y[i] - (u32)(int32_t)(int16_t)X[i] : (u32)X[i]; }
+static u64 e_clu(const u64 *X, const u64 *Y, int i, int g) { int j = i ^ 1; return !(Y[i] & 1) ? (u32)X[i] : (u32)X[i] ^ (Y[j] & 1 ? (u32)X[j] : 0); }
+static u64 e_cluc(const u64 *X, const u64 *Y, int i, int g) { return (u32)X[i] ^ (u32)X[i ^ 1]; }
 static u64 e_asat(const u64 *X, const u64 *Y, int i, int g) { int64_t v = (int64_t)X[i], r; return __builtin_add_overflow(v, v, &r) ? (v > 0 ? (u64)INT64_MAX : (u64)INT64_MIN) : (u64)r; }
 /* a text which starts with '{' is a list of statements (it sets R[i] itself), all others are one expression */
 #define SWAP_OF(v) "(" v " << 24) | ((" v " << 8) & 0xff0000u) | ((" v " >> 8) & 0xff00u) | (" v " >> 24)"
@@ -46,6 +50,11 @@ static const struct { const char *name, *what, *expr; u64 (*f)(const u64 *, cons
    {"B1", "x ^ (x of first lane), 64 bit", "x ^ sub_group_broadcast(x, 0u)", e_xor, 1},
    {"B2", "x & (mask of first lane), 64 bit", "x & (ulong)sub_group_broadcast((uint)y, 0u)", e_and, 1},
    {"B-control", "x + (x of first lane), 64 bit", "x + sub_group_broadcast(x, 0u)", e_add, 1},
+   {"M1", "minus of a 16-bit number, used in two places inside 'if'", "{ int v = ((global const int *)X)[i * 2]; if (y & 1) { short q = (short)v; v = -q; R[i + 1024] = (ulong)(uint)(1 - q); } R[i] = (ulong)(uint)v; }", e_min, 0},
+   {"M2", "same, 16-bit number is subtracted from another", "{ int v = ((global const int *)X)[i * 2]; if (y & 1) { short q = (short)v; v = (int)y - q; R[i + 1024] = (ulong)(uint)(100 - q); } R[i] = (ulong)(uint)v; }", e_msub, 0},
+   {"M-control", "same as M1 without 'if'", "{ int v = (int)(y & 1 ? x : -(x & 0)); short q = (short)x; v = -q; R[i] = (ulong)(uint)(y & 1 ? v : (int)x); }", e_min, 0},
+   {"C1", "xor over pairs of lanes, only some lanes enter the 'if'", "{ uint v = (uint)x; if (y & 1) v = sub_group_clustered_reduce_xor(v, 2u); R[i] = v; }", e_clu, 1},
+   {"C-control", "same without 'if'", "{ uint v = (uint)x; v = sub_group_clustered_reduce_xor(v, 2u); R[i] = v; }", e_cluc, 1},
    {"A1", "add with limit, a number to itself", "(ulong)add_sat((long)x, (long)x)", e_asat, 0},
 };
 static char *info(cl_device_id d, cl_device_info k) { static char b[4][8192]; static int n; char *p = b[n++ & 3]; p[0] = 0; clGetDeviceInfo(d, k, 8192, p, NULL); return p; }

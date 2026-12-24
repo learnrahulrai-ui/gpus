@@ -1,4 +1,4 @@
-# All 38 bugs in Intel GPU software found from 19 to 24 December 2026
+# All 44 bugs in Intel GPU software found from 19 to 24 December 2026
 
 State of 2026-12-24. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
 formal model, by the driver's own code on a test kernel, or in machine code. Found and written with help
@@ -36,6 +36,8 @@ them private and to hand them to maintainers who ask.
 | 18 | `add_sat(x, x)`, 64 bit, wrong for negative numbers | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 19 | `mad_sat(negative, 0, z)`, 64 bit | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | - |
 | 20 | Dot product of widened 16-bit numbers loses its sign | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | - |
+| 43 | **Minus sign gets lost**: `v = -q; s = 1 - q;` with 16-bit numbers inside an `if`. Every chip, every version | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (D) | [draft patch](intel-official-compiler/draft-fix/DRAFT-lost-minus.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 44 | **Clustered reduction destroys values of sleeping lanes** inside an `if`. Every chip, every version | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (E) | [draft patch](intel-official-compiler/draft-fix/DRAFT-clustered-reduction.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 
 ## Mesa, old Intel shader compiler (brw)
 
@@ -66,10 +68,13 @@ Trial repairs which show the causes: [shader-compiler/new-compiler-trial-repairs
 | 36 | Yes / no value as input of some instructions gives illegal machine code | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (8) | - | - |
 | 37 | Shuffle of a small value overwrites its neighbour | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (9) | - | - |
 | 38 | Lower part of a value is read where the upper part is needed (least checked) | not reported | [explanation](hunt-logs/shader-compiler.md) (22:57 UTC) | - | - |
+| 39 | A constant "yes" counts for a single lane only | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (12) | [patch](shader-compiler/new-compiler-trial-repairs/0011-wip-12-1-bit-true-read-as-lane-mask.patch) for study | - |
+| 40 | Comparison for all lanes runs for a single lane only | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (14) | [patch](shader-compiler/new-compiler-trial-repairs/0013-wip-14-per-lane-cmp-must-not-merge-into-scalar-def.patch) for study | - |
+| 41 | Constant as third input of a dot product (only read in the code) | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (15) | [patch](shader-compiler/new-compiler-trial-repairs/0014-wip-15-no-dp4a-src2-bfe-src2-immediates.patch) for study | - |
+| 42 | Absolute value of a constant (only read in the code) | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (16) | [patch](shader-compiler/new-compiler-trial-repairs/0015-wip-16-no-immediates-into-abs-sources.patch) for study | - |
 
 ## Not counted
 
-- Four more small finds in Mesa's new compiler, missed in the count above: entries 12, 14, 15 and 16 in [BUGS.md](tools/shader-compiler-fuzzer/BUGS.md). Failing random programs back 12 and 14. Entries 15 and 16 were only read in the code.
 - Patch 2/2 of the TLB series (signal fences only after a GT reset): on hold, an automatic reviewer found holes in it.
 - Bugs which Intel had already fixed or somebody else had already reported (some are listed in `hunt-logs/`).
 - `xe-rediscovered/`: two known bugs which a model found again.

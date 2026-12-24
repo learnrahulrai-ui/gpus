@@ -115,7 +115,40 @@ Kernel: `r[i] = a[i] ^ sub_group_broadcast(a[i], 0u);` with 64-bit numbers, 32 l
 
 Source, today's master: `if (needsSplit && part > 0 && !src[i]->IsUniform())` followed by `SetSrcSubReg(i, base + 16)`, in EmitBitwiseI64Halves, EmitPackI64, EmitPackI64Not, EmitPackPair, EmitPackBfnI64. First two are proven hit, other three only have same line.
 
+## D. Lost minus
+
+Kernel: `check/minus.cl`. Intel's own in-between text (Arch 2.44.5, Battlemage) still has both signs, final machine code has none:
+
+    mov (M1, 32) V0074(0,0)<1> (-)V0083(0,0)<1;1,0>              mov (32|M0)  r11.0<1>:d  r29.0<1;1,0>:w
+    add (M1, 32) V0084(0,0)<1> 0x1:w (-)V0083(0,0)<1;1,0>        add (32|M0)  r19.0<1>:d  r29.0<1;1,0>:w  1:w
+
+- No minus in machine code: Ubuntu stock on Skylake, Ice Lake, Tiger Lake, Alder Lake, Arc Alchemist; Ubuntu graphics archive on Alder Lake,
+  Meteor Lake; conda on Arc Alchemist; Debian on Ponte Vecchio; Arch on Lunar Lake, Battlemage.
+- With option `-nocopyprop` for last stage (`IGC_VISAOptions`) both signs are there again.
+- Source, today's master, `propagateType()`: `Builder.createSrcRegRegion(NewDcl, Opnd->getRegion())`. That short form calls long form with
+  `Mod_src_undef`, "no sign" (`visa/BuildIRImpl.cpp`). Same line in 2.5.6, 2.16.0, 2.28.4, 2.40.14, 2.43.10, 2.44.6.
+- My model: wrong numbers for Battlemage and Panther Lake with four builds, 16 and 32 lanes. Controls right.
+
+## E. Clustered reduction
+
+Kernel: `check/clustered.cl`. Machine code, Ubuntu stock, Tiger Lake. `(W)` means: written in all lanes, asleep or not. r5 is `x`:
+
+    (~f0.0) if (16|M0)
+    (W)     mov (16|M0)   r11.0<1>:f    0.0:f
+            mov (16|M0)   r11.0<1>:f    r5.0<8;8,1>:f
+    (W)     xor (16|M0)   r5.0<1>:d     r11.0<2;2,0>:ud   r11.1<2;2,0>:ud
+            endif (16|M0)
+
+- Same `(W)` on last instruction: Ubuntu stock on Skylake, Ice Lake, Tiger Lake, Alder Lake, Arc Alchemist; Ubuntu graphics archive on Alder
+  Lake, Meteor Lake; Debian on Ponte Vecchio; Arch on Lunar Lake, Battlemage. Groups of 2, 4 and 8 lanes. Groups of 16 in a subgroup of 16: right.
+- My model: wrong for Battlemage and Panther Lake with four builds. Without `if`: right.
+- Source: `m_encoder->SetNoMask()` before `GenericAlu(op, dst, src, src)` in `ReductionClusteredExpandHelper()`; same in 2.5.6 to 2.44.6 and master.
+- OpenCL text: `OpenCL_C.adoc`, "Built-in Sub-Group Clustered Reduction Functions".
+
 ## Known already? (searched on 2026-12-24)
+
+- D and E: Intel's issue list searched for clustered, propagateType, negate, minus, "source modifier", short wrong result, inactive lanes, copy
+  propagation, subgroup reduce wrong. Nothing about them.
 
 - Intel's issue list searched for: rotate, rol, rotr, bswap, byteswap, endian, as_uchar4, swap, DeSSA, broadcast, xor, SIMD32 wrong, EmitBitwiseI64Halves. No entry about any of three faults. List of compute-runtime searched for bswap, endian, rotate: none.
 - Nearest: issue 414 (closed July 2026) was about 64-bit byte swap with 16 lanes, another fault. Issue 451 (open) is about shuffle.

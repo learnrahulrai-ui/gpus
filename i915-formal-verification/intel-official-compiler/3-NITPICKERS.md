@@ -56,3 +56,15 @@ Yes, with a random tester built for it. Every claim can be repeated with command
 
 **17. "Is it a security problem?"**
 Not claimed. It is wrong arithmetic. Somebody who uses such code for encryption gets wrong output, not a secret leaked.
+
+**18. "Lost minus: who writes such code?"**
+Anybody who works with 16-bit numbers and updates them in place: `v = -q`, `v = y - q`, with a second use of `q`. No tricks in it.
+
+**19. "Lost minus: is -(-32768) your problem?"**
+No. Nearly every number comes out wrong, not only special ones.
+
+**20. "Clustered reduction: result of an inactive lane is undefined."**
+Nobody reads result of an inactive lane here. Old value of `x` in that lane is destroyed. That value is defined.
+
+**21. "Clustered reduction inside control flow is not allowed."**
+It is: "need not be encountered by all work items in a sub-group executing the kernel".

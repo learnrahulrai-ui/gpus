@@ -1,0 +1,21 @@
+DRAFT. NOT COMPILED YET.
+Made with help of an AI. Read it, understand it, build it and test it before
+you offer it. Write commit text yourself. Add your own Signed-off-by, project
+asks for it (CONTRIBUTING.md). Made against today's master branch
+(f690610e1848, 2026-12-24).
+
+Title:  Don't narrow a mov whose uses have source modifiers
+Text:   (write this yourself)
+
+--- a/visa/Optimizer.cpp
++++ b/visa/Optimizer.cpp
+@@ -2888,6 +2888,9 @@ static bool propagateType(IR_Builder &Builder, G4_BB *BB, G4_INST *Mov,
+       return false;
+     if (Opnd->asSrcRegRegion()->isIndirect())
+       return false;
++    // The operand is rebuilt below without its source modifier.
++    if (Opnd->asSrcRegRegion()->hasModifier())
++      return false;
+     G4_Type PropType = Use->getPropType(OpndNum, MT, Mov);
+     if (PropType == Type_UNDEF)
+       return false;

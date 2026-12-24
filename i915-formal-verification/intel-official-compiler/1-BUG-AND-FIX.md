@@ -22,15 +22,17 @@ About 40 kernels per half second, so many thousand tries per minute.
 
 ---
 
+**New on 24 December, 09:30 UTC: D and E.** Both are in every version since at least 2023 and in today's source.
+
 ## Which is strongest?
 
-| | A. rotate | B. byte swap | C. broadcast |
-|---|---|---|---|
-| visible in Intel's own machine code | yes | yes | yes |
-| real program found which is hit | yes, XMRig and relatives | no, about 120 files tried | not searched |
-| seen on a real chip | yes, its sister form (minus on number), by TornadoVM people | not yet | not yet |
-| chips | Ice Lake (2019) and newer | all since Skylake (2015) | newest ones and data center |
-| repair | very small | small | small |
+| | A. rotate | B. byte swap | C. broadcast | D. lost minus | E. clustered reduction |
+|---|---|---|---|---|---|
+| visible in Intel's own machine code | yes | yes | yes | yes | yes |
+| real program found which is hit | yes, XMRig and relatives | no, about 120 files tried | not searched | search is running | search is running |
+| seen on a real chip | yes, its sister form (minus on number), by TornadoVM people | not yet | not yet | not yet | not yet |
+| chips | Ice Lake (2019) and newer | all since Skylake (2015) | newest ones and data center | all since Skylake (2015) | all since Skylake (2015) |
+| repair | very small | small | small | very small | very small |
 
 ---
 
@@ -150,6 +152,80 @@ What comes out with 32 lanes: lanes 0 to 15 are right. Lanes 16 to 31 take value
 **Who is hit**: chips with wide registers: Ponte Vecchio (data centers), Lunar Lake, Battlemage, Panther Lake. 64-bit `and`, `or`, `xor` with a broadcast value. All versions I have which know these chips.
 
 **Real programs**: I know none which does this.
+
+---
+
+# D. Minus sign gets lost
+
+What a programmer writes (small numbers, like sound samples or color differences):
+
+    if (c) {
+        short q = (short)v;     // q is a 16-bit number
+        v = -q;
+        s = 1 - q;
+    }
+
+What comes out: `v = q` and `s = 1 + q`. **Both minus signs are gone.** No warning, no crash.
+
+**Why, step by step**
+
+1. Compiler's last stage makes `q` wider, puts it into a helper register, and uses that helper two times, each time with a
+   minus sign on it. A minus sign on an input is free on these chips.
+2. A cleanup step wants to remove that helper and read `v` directly. It cannot: `v` gets its new value in between.
+3. So it does something smaller: "then I at least make that helper narrower". A small function rebuilds both inputs
+   with a smaller number type.
+4. It copies register and pattern of input. It does not copy minus sign.
+
+**What was in engineer's head**
+
+- Writer of this function believed: "I only change type of an input. Register and pattern is all there is."
+- Everybody else believed: "minus sign lives on input, whoever touches an input takes care of it". Code right next to it does
+  that with a special function (`mergeModifier`).
+
+**Where**: `propagateType()` in `visa/Optimizer.cpp`, called from `localCopyPropagation()`. `visa` is last stage for everything this
+compiler makes, also for graphics.
+
+**Repair**: leave such a helper alone when a sign sits on it. One question more, see `draft-fix/DRAFT-lost-minus.patch`.
+
+**When it strikes** (measured): 16-bit signed number, used in two places with a minus, inside an `if` that stays a real jump, and
+old value sits in same place as new one. Also `y - q` instead of `-q`. Right: same thing without `if`, with 8-bit numbers, with
+unsigned ones, with `abs`.
+
+---
+
+# E. Clustered reduction destroys values of sleeping lanes
+
+**Clustered reduction**: lanes form little groups (2, 4 or 8), and each group adds up its values, or takes maximum, or xor.
+
+    uint x = a[i];
+    if (c[i] & 1)
+        x = sub_group_clustered_reduce_xor(x, 2);
+    r[i] = x;
+
+Lanes which do not enter that `if` are asleep. Their `x` must stay as it is.
+
+What comes out: **their `x` is overwritten too**, with result of their group.
+
+**Why, step by step**
+
+1. Old `x` and new `x` share a register. That saves space, and is fine as long as an instruction only writes lanes which are awake.
+2. Inside a reduction compiler works with all lanes on purpose, sleeping ones included ("no mask"). It fills them with a harmless
+   value before. A comment says so: "This guarantees to produce correct result even if not all lanes are active."
+3. Its very last instruction writes final result, and it also has "no mask". So it writes into sleeping lanes.
+
+**What was in engineer's head**
+
+- Writer of reduction believed: "result of a sleeping lane is never read, so I may write anything there".
+- Writer of register sharing believed: "sleeping lanes keep what they have".
+- Same function has a second way for some number types, and that one does it right. New code for next chips
+  (Xe3P, Nova Lake P) has same mistake again.
+
+**Where**: `ReductionClusteredExpandHelper()` and `emitReductionClusteredInPlace()` in `EmitVISAPass.cpp`.
+
+**Repair**: last instruction writes only lanes which are awake. See `draft-fix/DRAFT-clustered-reduction.patch`.
+
+**Is it allowed to use it inside an `if`?** Yes. OpenCL: "These functions need not be encountered by all work items in a sub-group
+executing the kernel", and result is taken over "all active work items". Other subgroup functions inside an `if` are right (15 tried).
 
 ---
 
