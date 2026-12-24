@@ -34,3 +34,13 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Draft repair for both written (not compiled yet), new tests P1, H1, H2 in check program. In my model: wrong with several builds, controls right.
 - Build: two small things had to be changed in local copy because Ubuntu's LLVM 17 and SPIR-V translator differ from Intel's: one option about
   error messages left out, one missing header line added. About two thirds of steps are done.
+
+## 09:49 UTC
+- My chip model now also runs machine code for Arc A-series (32-byte registers, no 64-bit arithmetic). First 12 basic operations agree on all lane counts.
+- Bugs 16, 43 and 45 confirmed there too with three builds. Bug 46 does not exist there (that code is only for chips with 64-byte registers).
+- Random kernels on Arc A-series, first 2600: known faults again, and two things which Intel has already repaired in newest source, so they are not counted:
+  - `mul_hi(a, (ulong)n)` with 32-bit `n` crashes compilers built with LLVM 22 (2.43.10, 2.44.5) on every chip.
+  - `a * b + (ushort)(-y)`: cut to 16 bits is forgotten (2.40.14 to 2.44.5).
+- Read and dropped: "same value" step (LVN) may put a minus on a constant used by a logic operation, where minus means "flip bits". I found no program
+  which gets there, because constants of logic operations are never kept in registers.
+- Build: about 1330 of 1558 steps.
