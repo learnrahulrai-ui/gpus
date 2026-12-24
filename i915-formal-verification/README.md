@@ -24,6 +24,7 @@ Other directories, on Intel's kernel driver xe and on Intel's compilers:
 | `shader-compiler/` | Wrong results from Intel's shader compilers in Mesa, found by random testing against a software model of an Intel GPU core. Explanation, shaders, fact check, a page (`gpu-check.html`) which tests a real GPU in a browser. |
 | `intel-official-compiler/` | Wrong results from Intel's own compiler (IGC: OpenCL, SYCL, oneAPI): rotate, byte swap, broadcast, lost minus, clustered reduction, red and blue, 64-bit halves, byte product sign, dot product. Explanation, fact check, check program for a real GPU, draft fixes (all built and tested), and two write-ups: 4-HASHCAT.md (a real program, hashcat, misses passwords) and 5-BUILD-AND-TEST.md (build IGC from source, untouched and repaired, and reproduce). |
 | `tools/`, `hunt-logs/` | Random testers for both compilers, software model of an Intel GPU core, logs of the hunt. `tools/get-downloads.sh` fetches kernel source, Mesa and compiler builds again in the same versions. |
+| `xe-svm-stale-map/` | Formal check (TLA+/TLC) that xe's SVM bind upholds no-stale-GPU-mapping, and why: one notifier_lock is held across the pages_valid re-check and the unconditional clear. Current code: no error. A naive clear without that span: TLC counterexample. Not a bug; the engineers' reasoning made explicit. |
 | `xe-rediscovered/` | Two real, already-fixed xe races (ddb106d2120, 3ecbac2365b) found by TLC from a model of the code before each fix; current drm-xe-next passes. |
 
 ## What is modelled

@@ -99,3 +99,9 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Wrote intel-official-compiler/5-BUILD-AND-TEST.md: full recipe to build IGC from today's source, untouched and repaired, and run checks. Was only in shell history before.
 - Checked: model in tools/gpu-core-model is my latest (Arc A-series + dp4a limit); real-program harness (hcrun, rule, md4, run, hc, inpl) is in tools/intel-compiler-fuzzer/real.
 - Not put in repo on purpose: triaged corner-case kernels (noise, not findings), private kernel tests, mail drafts, personal data.
+
+## 17:36 UTC TLA+: xe SVM bind, verified safe + why
+- Hunted a steady-state collision in xe SVM (no reset/teardown): bind sets present+clears invalidated; MMU notifier sets invalidated; validity = present AND NOT invalidated.
+- Found the subtle part: range_present_and_invalidated_tile clears invalidated unconditionally, which looks wrong, but is right because notifier_lock is held across the pages_valid re-check (xe_pt_svm_userptr_pre_commit) through the clear, released late in xe_pt_update_ops_run.
+- Modeled it in TLA+ (xe-svm-stale-map/SvmBind.tla). TLC: current discipline upholds NoStaleMapping (no error); naive clear without the lock-span gives a 4-step counterexample (GPU reads stale data while mapping reads valid).
+- Honest outcome: current xe is correct here. Value is the formal proof of why the lock discipline is load-bearing, and the counterexample a "tidy-up" patch would hit.

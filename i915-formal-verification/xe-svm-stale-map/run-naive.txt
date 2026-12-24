@@ -1,0 +1,23 @@
+# TLC, naive clear (SafeDiscipline=FALSE) — counterexample
+Error: Invariant NoStaleMapping is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ invalidated = FALSE
+/\ gpuData = 0
+/\ present = FALSE
+/\ cpuData = 1
+State 2: <BindCollect line 64, col 3 to line 68, col 68 of module SvmBind>
+/\ invalidated = FALSE
+/\ gpuData = 0
+/\ present = FALSE
+/\ cpuData = 1
+State 3: <Notify line 94, col 3 to line 98, col 77 of module SvmBind>
+/\ invalidated = FALSE
+/\ gpuData = 0
+/\ present = FALSE
+/\ cpuData = 2
+State 4: <BindCommit line 75, col 3 to line 88, col 79 of module SvmBind>
+/\ invalidated = FALSE
+/\ gpuData = 1
+/\ present = TRUE
+/\ cpuData = 2
