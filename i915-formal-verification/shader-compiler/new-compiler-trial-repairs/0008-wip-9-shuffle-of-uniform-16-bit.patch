@@ -1,0 +1,29 @@
+From 254bb0fe05c9617a3b65250a033c1ebc9835574f Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:42:49 +0000
+Subject: [TRIAL] wip 9: shuffle of uniform 16 bit
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_from_nir.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/intel/compiler/jay/jay_from_nir.c b/src/intel/compiler/jay/jay_from_nir.c
+index fb11727..30784f4 100644
+--- a/src/intel/compiler/jay/jay_from_nir.c
++++ b/src/intel/compiler/jay/jay_from_nir.c
+@@ -3025,7 +3025,7 @@ jay_emit_intrinsic(struct nir_to_jay_state *nj, nir_intrinsic_instr *intr)
+ 
+       if (jay_is_uniform(data)) {
+          /* Trivial case */
+-         jay_MOV(b, dst, data);
++         jay_MOV(b, dst, data)->type = T;
+       } else if (nir_src_is_const(intr->src[1])) {
+          /* Broadcast takes a lane index, with only 32-bit registers */
+          jay_BROADCAST_IMM(b, T, dst, data, nir_src_as_uint(intr->src[1]) / 4);
+-- 
+2.43.0
+

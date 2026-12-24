@@ -23,7 +23,7 @@ Other directories, on Intel's kernel driver xe and on Intel's compilers:
 | `dmem-protection/` | Three new bugs: Linux breaks its promise about protected video memory (cgroup dmem and TTM, all drivers with video memory). Three kernel patches, two TLA+ models, fact check, answers to likely objections. |
 | `shader-compiler/` | Wrong results from Intel's shader compilers in Mesa, found by random testing against a software model of an Intel GPU core. Explanation, shaders, fact check, a page (`gpu-check.html`) which tests a real GPU in a browser. |
 | `intel-official-compiler/` | Wrong results from Intel's own compiler (IGC: OpenCL, SYCL, oneAPI): rotate, byte swap, broadcast. Explanation, fact check, check program for a real GPU, draft fixes. |
-| `tools/`, `hunt-logs/` | Random testers for both compilers, software model of an Intel GPU core, logs of the hunt. |
+| `tools/`, `hunt-logs/` | Random testers for both compilers, software model of an Intel GPU core, logs of the hunt. `tools/get-downloads.sh` fetches kernel source, Mesa and compiler builds again in the same versions. |
 | `xe-rediscovered/` | Two real, already-fixed xe races (ddb106d2120, 3ecbac2365b) found by TLC from a model of the code before each fix; current drm-xe-next passes. |
 
 ## What is modelled

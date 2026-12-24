@@ -1,0 +1,30 @@
+From b2a723bb1d3687aa0f1f58e89176d754870289e2 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 23:03:31 +0000
+Subject: [TRIAL] wip 16: no immediates into abs sources
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_opt_propagate.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/intel/compiler/jay/jay_opt_propagate.c b/src/intel/compiler/jay/jay_opt_propagate.c
+index 609530a..8cb5902 100644
+--- a/src/intel/compiler/jay/jay_opt_propagate.c
++++ b/src/intel/compiler/jay/jay_opt_propagate.c
+@@ -290,7 +290,8 @@ propagate_forwards(jay_function *f)
+                  !(def->src[0].file == J_ARF && s != 0) &&
+                  !(jay_is_flag(def->src[0]) && jay_num_isa_srcs(I) == 3) &&
+                  !(I->op == JAY_OPCODE_UNPACK) &&
+-                 !(jay_is_imm(def->src[0]) && I->src[s].negate) &&
++                 !(jay_is_imm(def->src[0]) &&
++                   (I->src[s].negate || I->src[s].abs)) &&
+                  (jay_num_values(I->src[s]) == jay_num_values(def->src[0]) ||
+                   I->src[s].file != GPR ||
+                   def->src[0].file != UGPR) &&
+-- 
+2.43.0
+

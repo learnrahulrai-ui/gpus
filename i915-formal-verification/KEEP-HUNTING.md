@@ -67,6 +67,9 @@
 
 Everything was built on Ubuntu 24.04, 4 cores, 15 GB. No GPU needed.
 
+**Everything big, fetched again in the same versions**: `tools/get-downloads.sh FOLDER PART...` gets Intel's kernel tree,
+Mesa, five builds of Intel's compiler (with checksums), Intel's test suite, Rattle, TLC and the mailing list.
+
 **Random tester for Intel's official compiler** (`tools/intel-compiler-fuzzer/`)
 - `gen.py` makes kernels and right answers, `fuzz.py` compiles and compares, `shrink.py` makes a
   failing kernel small, `camp.py` runs for a long time, `zebin.py` reads Intel's binary format,

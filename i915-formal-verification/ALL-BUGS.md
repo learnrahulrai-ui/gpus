@@ -47,7 +47,9 @@ them private and to hand them to maintainers who ask.
 | 24 | Shuffle inside an `if` overwrites its own source | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (D) | [draft patch](shader-compiler/old-compiler-draft-fixes/0005-DRAFT-brw-shuffle-in-place-needs-its-own-register.patch) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
 | 25 | A parked value gets destroyed (rare) | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (E) | [draft patch](shader-compiler/old-compiler-draft-fixes/0006-DRAFT-brw-SUB_SAT-of-any-size-can-write-accumulator.patch) | - |
 
-## Mesa, new Intel shader compiler (Jay). No code here on purpose: Mesa does not accept AI changes in that folder
+## Mesa, new Intel shader compiler (Jay)
+
+Trial repairs which show the causes: [shader-compiler/new-compiler-trial-repairs/](shader-compiler/new-compiler-trial-repairs/README.md). For study only, not for submission; its README says what Mesa allows.
 
 | nr | bug | state | explanation | patch or small program | steps |
 |---|---|---|---|---|---|

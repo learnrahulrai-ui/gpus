@@ -98,4 +98,4 @@ Not at all in what I have: 623 compute listings and 7236 listings from open game
 
 ## Something you should know
 
-Mesa has a file `AGENTS.md`: AI tools must not make changes in `src/intel/compiler/jay`. I read it only after I had already tried changes there in my private copy, to prove causes. I stopped then. Those trial changes are not in this package and must not be sent. Draft fixes in `old-compiler-draft-fixes` are only for old compiler, where that rule does not apply.
+Mesa has a file `AGENTS.md`: it asks AI agents not to change `src/intel/compiler/jay`, and points to the policy of that folder. That policy allows LLMs for finding bugs and checking patches, and says no to "vibecoding". I read this only after I had already tried changes there in my private copy, to prove causes. I stopped then. Those trial changes are in `new-compiler-trial-repairs/`, for study only. They must not be sent to Mesa. Draft fixes in `old-compiler-draft-fixes` are only for old compiler, where that rule does not apply.

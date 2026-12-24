@@ -1,0 +1,27 @@
+From: REPLACE ME <replace@me.invalid>
+Subject: [TRIAL] wip 5c: vector select of uniform sources
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+diff --git a/src/intel/compiler/jay/jay_from_nir.c b/src/intel/compiler/jay/jay_from_nir.c
+index 30784f4..48dbf16 100644
+--- a/src/intel/compiler/jay/jay_from_nir.c
++++ b/src/intel/compiler/jay/jay_from_nir.c
+@@ -814,8 +814,12 @@ jay_emit_alu(struct nir_to_jay_state *nj, nir_alu_instr *alu)
+        */
+       if (alu->def.num_components > 1) {
+          for (unsigned c = 0; c < alu->def.num_components; ++c) {
+-            jay_SEL(b, type, jay_extract(dst, c), jay_extract(src[1], c),
+-                    jay_extract(src[2], c), src[0]);
++            /* Uniform sources with the same value everywhere are scalars */
++            jay_def x = jay_num_values(src[1]) == 1 ? src[1] :
++                                                      jay_extract(src[1], c);
++            jay_def y = jay_num_values(src[2]) == 1 ? src[2] :
++                                                      jay_extract(src[2], c);
++            jay_SEL(b, type, jay_extract(dst, c), x, y, src[0]);
+          }
+          break;
+       }

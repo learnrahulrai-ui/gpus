@@ -1,0 +1,33 @@
+From 3c4882b6465a410dbbe5cf526dd56b3e700d3325 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:37:51 +0000
+Subject: [TRIAL] wip 3: ballot of uniform
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_from_nir.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/intel/compiler/jay/jay_from_nir.c b/src/intel/compiler/jay/jay_from_nir.c
+index 95e6830..8b26200 100644
+--- a/src/intel/compiler/jay/jay_from_nir.c
++++ b/src/intel/compiler/jay/jay_from_nir.c
+@@ -390,6 +390,12 @@ lower_bf(jay_builder *b, jay_inst *I)
+ static inline void
+ optimize_ballot(struct nir_to_jay_state *nj, jay_inst *I, nir_def *def)
+ {
++   /* A uniform flag is broadcast to all lanes, including the inactive ones, so
++    * the ballot still has to mask it.
++    */
++   if (I->cond_flag.file == UFLAG)
++      return;
++
+    nir_foreach_use(src, def) {
+       nir_instr *use = nir_src_use_instr(src);
+       if (use->type == nir_instr_type_intrinsic &&
+-- 
+2.43.0
+

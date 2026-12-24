@@ -18,5 +18,5 @@
 | 15 | constant as third input of a dot product or bit field extract, which the hardware takes in another way | jay_lower_pre_ra.c, lower_immediates() | only read in the code | - |
 | 16 | "absolute value" of a constant goes wrong when the constant is put into the instruction | jay_opt_propagate.c, propagate_forwards() | only read in the code | - |
 
-Entries 12 to 16 were noted later. "wip" in the last column was private trial work to find causes. It is not published: Mesa does
-not accept AI changes in this folder.
+Entries 12 to 16 were noted later. "wip" in the last column is trial work to find causes. It is in
+`shader-compiler/new-compiler-trial-repairs/`, for study only, not for submission.
