@@ -17,6 +17,8 @@ The main list (`../ALL-BUGS.md`, `1-BUG-AND-FIX.md`) spans Intel compiler releas
 
 The detailed docs claim some of these on more chips (for example byte swap on every chip). This table lists only what was re-verified on 24 Dec; the wider chip claims live in `1-BUG-AND-FIX.md` and are model/disassembly findings, not silicon runs.
 
+**Broadcast (and/xor with `sub_group_broadcast`) at 32 lanes** is also wrong, but on a different footing: confirmed on 2.44.5 (arch, the newest packaged release) and conda, at 32 lanes on Battlemage and Panther Lake, right at 16 lanes (B1, B2). My from-source master build cannot link the SPIR-V broadcast builtin, so current master itself is unconfirmed; 2.44.5 is the newest packaged release and nothing in the history suggests a change. Fix: `draft-fix/DRAFT-broadcast.patch`.
+
 ## Fixed since, or not on these chips — do not report as current where noted
 
 | form | status on current master |
@@ -24,7 +26,6 @@ The detailed docs claim some of these on more chips (for example byte swap on ev
 | rotate of an absolute value `rotate(abs(x),k)` | **fixed on current master** by Intel commit `dcb92cc` (25 Nov 2026); wrong through 2.44.5 |
 | red/blue pixel swap inside `if` | **right on current master** (Battlemage, Panther Lake); wrong on 2.43.10 and 2.44.5, right on conda 2.43.11 |
 | 8-bit product sign `q = x*3; q/4` | right on Battlemage/Panther Lake; the bug is on Skylake … Meteor Lake and Arc A-series (older chips), consistent with its stated scope |
-| broadcast inside `if` | **not re-verified tonight**: the check kernel needs a SPIR-V builtin this build's helper library does not provide; status on current master is open |
 
 ## Reproduce
 
