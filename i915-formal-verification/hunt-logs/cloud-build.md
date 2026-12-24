@@ -94,3 +94,8 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Built Intel's compiler with repairs and tested: done (8 new bugs 43..48, each repair compiled and tested against today's master).
 - Every other technical thing in cloud: chip model grown to Arc A-series; hashcat proven hit on MD5 and NTLM end to end; large random testing on repaired build finds no broad fault; Mesa fixes re-checked.
 - Pushed to GitHub many times through the window. Nothing to send out; you raise and sign later.
+
+## 17:01 UTC completeness
+- Wrote intel-official-compiler/5-BUILD-AND-TEST.md: full recipe to build IGC from today's source, untouched and repaired, and run checks. Was only in shell history before.
+- Checked: model in tools/gpu-core-model is my latest (Arc A-series + dp4a limit); real-program harness (hcrun, rule, md4, run, hc, inpl) is in tools/intel-compiler-fuzzer/real.
+- Not put in repo on purpose: triaged corner-case kernels (noise, not findings), private kernel tests, mail drafts, personal data.
