@@ -69,3 +69,9 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Rule "backwards" uses shared code (reverse_block), so every "optimized" hash program with rules goes through it. Sweep of 60+ such programs: byte-swap shape in each.
 - Confirmed same destroyed block in machine code for NTLM (m01000, most-used real mode) on Arc A-series, Alder Lake, Battlemage, and raw SHA1 (m00100) on Arc A-series.
 - Proven end to end (program misses password): MD5. Others have same machine code; per-mode run left to do.
+
+## 10:32 UTC triage of candidates from repaired compiler
+- Random programs on repaired compiler, around 1000: after repairs, survivors fall to a handful.
+- Of those, dp4a with a 16-bit immediate was a gap in my model (hardware expands such an immediate its own way; Intel's HWConformity makes it on purpose). Model now marks it uncertain, not wrong. Model carried to tools/gpu-core-model.
+- Rest are 1 to 3 lanes different, all at value -128 (most negative 8-bit number) after a negate, min, max or add-with-limit. These are corner cases; set aside per scope (not off-by-one / edge hunting).
+- Broad faults after repairs: none found.

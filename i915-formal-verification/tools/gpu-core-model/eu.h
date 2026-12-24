@@ -1,4 +1,4 @@
-/* Functional model of an Xe2/Xe3 EU thread. Executes decoded machine code. */
+/* Functional model of an Xe2/Xe3 EU thread, and of Xe-HPG (Arc A-series) with 32-byte registers. Executes decoded machine code. */
 #pragma once
 #include <math.h>
 #include <fenv.h>
@@ -46,6 +46,7 @@ struct Eu {
    uint64_t steps = 0;
    bool ended = false;
    unsigned max_grf = 128;
+   unsigned G = 64; /* bytes in a register */
    bool grf_init[256 * 64];
    Haz *hz = nullptr; std::vector<std::pair<int, uint8_t>> rd, wrt; bool rec = false;
 
@@ -55,7 +56,7 @@ struct Eu {
       err = b; err_ip = pc;
    }
    void init(const intel_device_info *d, unsigned w, uint32_t disp) {
-      di = d; width = w; dispatch = disp;
+      di = d; width = w; dispatch = disp; G = d->ver >= 20 ? 64 : 32;
       for (unsigned i = 0; i < sizeof grf; i++) grf[i] = 0xa5 ^ (i * 7);
       memset(acc, 0x5a, sizeof acc); memset(wide, 0x33, sizeof wide);
       memset(flag, 0x96, sizeof flag); memset(a0, 0x77, sizeof a0); memset(s0, 0x77, sizeof s0); memset(cr0, 0, sizeof cr0);
@@ -75,15 +76,15 @@ struct Eu {
    uint8_t *regptr(gen_file file, unsigned nr, unsigned off, unsigned n, bool w = false) {
       if (rec) { int ix = Haz::index(file, nr, off); if (ix >= 0) (w ? wrt : rd).push_back({ix, (uint8_t)n}); }
       if (file == GEN_GRF) {
-         unsigned a = nr * 64 + off;
-         if (a + n > max_grf * 64) { fail("GRF access out of range r%u.%u", nr, off); return grf; }
+         unsigned a = nr * G + off;
+         if (a + n > max_grf * G) { fail("GRF access out of range r%u.%u", nr, off); return grf; }
          return grf + a;
       }
       unsigned k = nr & 0xf0, i = nr & 0xf;
       static uint8_t junk[4096];
       switch (k) {
       case GEN_ARF_NULL: return junk;
-      case GEN_ARF_ACCUMULATOR: if (i * 64 + off + n > sizeof acc) { fail("acc out of range"); return junk; } return acc + i * 64 + off;
+      case GEN_ARF_ACCUMULATOR: if (i * G + off + n > sizeof acc) { fail("acc out of range"); return junk; } return acc + i * G + off;
       case GEN_ARF_FLAG: if (i * 4 + off + n > sizeof flag) { fail("flag out of range"); return junk; } return flag + i * 4 + off;
       case GEN_ARF_ADDRESS: if (off + n > sizeof a0) { fail("a0 out of range"); return junk; } return a0 + off;
       case GEN_ARF_SCALAR: if (off + n > sizeof s0) { fail("s0 out of range"); return junk; } return s0 + off;
@@ -117,7 +118,7 @@ struct Eu {
       if (o.file == GEN_IMM) {
          /* IGC HWConformity.cpp: "HW reads a bfe src2 imm16 as (imm16 << 16 | imm16)", "DP4A only supports a 16-bit immediate in src0" */
          if (si == 2 && I.opcode == GEN_OP_BFE && tsz(t) == 2) return (o.imm & 0xffff) * 0x10001ull;
-         if (si == 2 && I.opcode == GEN_OP_DP4A) fail("dp4a with an immediate in src2");
+         if (I.opcode == GEN_OP_DP4A && tsz(t) < 4) fail("dp4a with a sub-dword immediate: HW expansion not modelled");
          if (t == GEN_TYPE_UV) return (o.imm >> (4 * (ch % 8))) & 0xf;
          if (t == GEN_TYPE_V) { int x = (o.imm >> (4 * (ch % 8))) & 0xf; if (x & 8) x -= 16; return (uint16_t)x; }
          if (t == GEN_TYPE_VF) { fail("VF imm"); return 0; }
@@ -133,7 +134,7 @@ struct Eu {
          } else { memcpy(&a, a0 + 2 * (o.subnr & 15), 2); off = ((ch / w) * o.region.vstride + (ch % w) * o.region.hstride) * n; }
          base = a + o.addr_imm;
          int A = base + off; uint64_t r = 0;
-         if (A < 0 || A + n > max_grf * 64) { fail("indirect GRF access out of range: %d", A); return 0; }
+         if (A < 0 || A + n > max_grf * G) { fail("indirect GRF access out of range: %d", A); return 0; }
          if (rec) { rd.push_back({A, (uint8_t)n}); rd.push_back({Haz::index(GEN_ARF, GEN_ARF_ADDRESS, 2 * (o.subnr & 15)), 2}); }
          memcpy(&r, grf + A, n); return r;
       }
@@ -155,7 +156,7 @@ struct Eu {
       } else {
          bool logic = I.opcode == GEN_OP_AND || I.opcode == GEN_OP_OR || I.opcode == GEN_OP_XOR || I.opcode == GEN_OP_NOT || I.opcode == GEN_OP_BFN;
          if (logic) { if (o.negate) v.i = ~v.i; }
-         else if (o.file == GEN_ARF && (o.nr & 0xf0) == GEN_ARF_ACCUMULATOR) { /* accumulators have extra bits, see brw_lower_sub_sat */ if (o.abs && v.i < 0) v.i = -v.i; if (o.negate) v.i = -v.i; } else if (tsint(t)) { /* signed: done at the bit width of the source, so INT_MIN stays (see brw_lower_sub_sat) */ if (o.abs && v.i < 0) v = decode((uint64_t)-v.i, t); if (o.negate) v = decode((uint64_t)-v.i, t); } else { if (o.negate) v.i = -v.i; }
+         else if (o.file == GEN_ARF && (o.nr & 0xf0) == GEN_ARF_ACCUMULATOR) { /* accumulators have extra bits, see brw_lower_sub_sat */ if (o.abs && v.i < 0) v.i = -v.i; if (o.negate) v.i = -v.i; } else if (tsint(t)) { /* signed: a source is widened to the execution type first (IGC, MixedIntSource::addNeg), so INT_MIN only stays if it has that width (see brw_lower_sub_sat) */ unsigned ew = 2; for (unsigned k = 0; k < gen_inst_num_sources(di, &I); k++) if (I.src[k].file != GEN_BAD_FILE && !tflt(immt(I.src[k].type))) ew = ew > tsz(immt(I.src[k].type)) ? ew : tsz(immt(I.src[k].type)); if (ew > tsz(t)) { if (o.abs && v.i < 0) v.i = -v.i; if (o.negate) v.i = -v.i; } else { if (o.abs && v.i < 0) v = decode((uint64_t)-v.i, t); if (o.negate) v = decode((uint64_t)-v.i, t); } } else { if (o.negate) v.i = -v.i; }
       }
       return v;
    }
@@ -219,6 +220,10 @@ struct Eu {
       if (I.pred_control == GEN_PREDICATE_NONE) return ~0u;
       unsigned n = I.exec_size;
       if (I.pred_control == GEN_PREDICATE_NORMAL) { for (unsigned c = 0; c < n; c++) if (flagbit(I.flag_nr, I.flag_subnr, I.chan_offset + c) != I.pred_inv) m |= 1u << c; return m; }
+      if (di->ver < 20 && I.pred_control >= GEN_PREDICATE_ANY2H && I.pred_control <= GEN_PREDICATE_ALL32H) {
+         unsigned g = 2u << ((I.pred_control - GEN_PREDICATE_ANY2H) / 2); bool isall = (I.pred_control - GEN_PREDICATE_ANY2H) & 1;
+         for (unsigned c = 0; c < n; c++) { unsigned f = (I.chan_offset + c) / g * g; bool an = false, al = true; for (unsigned k = f; k < f + g; k++) { bool x = flagbit(I.flag_nr, I.flag_subnr, k) != I.pred_inv; an |= x; al &= x; } if (isall ? al : an) m |= 1u << c; }
+         return m; }
       bool any = false, all = true;
       for (unsigned c = 0; c < n; c++) { bool x = flagbit(I.flag_nr, I.flag_subnr, I.chan_offset + c) != I.pred_inv; any |= x; all &= x; }
       if (I.pred_control == GEN_PREDICATE_XE2_ANY) return any ? ~0u : 0;
@@ -270,9 +275,17 @@ inline void Eu::send(const gen_inst &I, uint32_t en)
    std::vector<uint8_t> pay; std::vector<int> preg; bool rec0 = rec; rec = false; const unsigned L0 = gen_inst_send_src0_len(&I), L1 = I.send.ex_desc_is_reg ? I.send.src1_len : gen_inst_send_src1_len(di, &I);
    if (I.src[0].file == GEN_ARF && (I.src[0].nr & 0xf0) == GEN_ARF_SCALAR) {
       for (unsigned i = 0; i < L0; i++) { if (rec0) rd.push_back({Haz::index(GEN_ARF, GEN_ARF_SCALAR, I.src[0].subnr + i), 1}); unsigned r = s0[I.src[0].subnr + i]; if (r >= max_grf) { fail("gather send register %u", r); return; } pay.insert(pay.end(), grf + r * 64, grf + r * 64 + 64); preg.push_back(r); }
-   } else for (unsigned i = 0; i < L0; i++) { uint8_t *q = regptr(GEN_GRF, I.src[0].nr + i, 0, 64); pay.insert(pay.end(), q, q + 64); preg.push_back(I.src[0].nr + i); }
-   for (unsigned i = 0; i < L1; i++) { uint8_t *q = regptr(GEN_GRF, I.src[1].nr + i, 0, 64); pay.insert(pay.end(), q, q + 64); preg.push_back(I.src[1].nr + i); }
+   } else for (unsigned i = 0; i < L0; i++) { uint8_t *q = regptr(GEN_GRF, I.src[0].nr + i, 0, G); pay.insert(pay.end(), q, q + G); preg.push_back(I.src[0].nr + i); }
+   for (unsigned i = 0; i < L1; i++) { uint8_t *q = regptr(GEN_GRF, I.src[1].nr + i, 0, G); pay.insert(pay.end(), q, q + G); preg.push_back(I.src[1].nr + i); }
    rec = rec0;
+   if (I.send.sfid == GEN_SFID_HDC0 && di->ver < 20) { /* aligned oword block read through the stateless binding: arguments and local ids */
+      if (I.send.desc_imm >> 18 & 1) { /* scratch block: 1, 2, 4 or 8 registers, offset counts registers */
+         uint32_t e = I.send.desc_imm, at = (e & 0xfff) * 32, n = (1u << (e >> 12 & 3)) * 32; if (at + n > scratch.size()) { fail("scratch out of range"); return; }
+         if (e >> 17 & 1) { if (pay.size() < G + n) { fail("payload too short"); return; } for (unsigned k = 0; k < n; k++) if (I.no_mask || (en >> ((k % 32) / 4) & 1) || true) scratch[at + k] = pay[G + k]; }
+         else memcpy(regptr(GEN_GRF, I.dst.nr, 0, n, true), &scratch[at], n);
+         return; }
+      uint32_t ds = I.send.desc_imm, mt = ds >> 14 & 0x1f, ctl = ds >> 8 & 7, bti = ds & 0xff; static const unsigned ow[] = {16, 16, 32, 64, 128}; if (mt != 1 || ctl > 4 || bti < 0xfd || ind.empty()) { fail("data port message 0x%x", ds); return; }
+      uint32_t a; memcpy(&a, &pay[8], 4); a -= ind_base; if (a + ow[ctl] > ind.size()) { fail("argument data out of range"); return; } memcpy(regptr(GEN_GRF, I.dst.nr, 0, ow[ctl], true), &ind[a], ow[ctl]); return; }
    if (I.send.sfid != GEN_SFID_UGM && I.send.sfid != GEN_SFID_SLM) { fail("send to sfid %d", I.send.sfid); return; }
    gen_lsc_desc d = gen_lsc_desc_decode(di, I.send.desc_imm);
    if (d.op == LSC_OP_FENCE) return;
@@ -289,15 +302,15 @@ inline void Eu::send(const gen_inst &I, uint32_t en)
    bool store = d.op == LSC_OP_STORE || d.op == LSC_OP_STORE_CMASK;
    bool atomic = d.op >= LSC_OP_ATOMIC_INC && d.op <= LSC_OP_ATOMIC_XOR;
    if (!store && !atomic && d.op != LSC_OP_LOAD && d.op != LSC_OP_LOAD_CMASK) { fail("LSC op %d", d.op); return; }
-   unsigned sw = I.exec_size < 16 ? 16 : I.exec_size;
-   unsigned aregs = d.transpose ? 1 : (sw * asz + 63) / 64;
+   unsigned sw = I.exec_size < G / 4 ? G / 4 : I.exec_size;
+   unsigned aregs = d.transpose ? 1 : (sw * asz + G - 1) / G;
    auto P = [&](unsigned off, unsigned len) -> uint8_t * { if (off + len > pay.size()) { fail("payload too short"); static uint8_t z[64]; return z; } if (rec) for (unsigned k = 0; k < len; k++) rd.push_back({preg[(off + k) / 64] * 64 + (int)((off + k) % 64), 1}); return &pay[off]; };
    auto M = [&](uint64_t a, unsigned len, bool w) -> uint8_t * {
       if (I.send.sfid == GEN_SFID_SLM) { if (a + len > slm.size()) { fail("SLM out of range"); return nullptr; } return &slm[a]; }
       if (d.addr_type == LSC_ADDR_SURFTYPE_BTI && !ind.empty()) { a -= ind_base; if (w || a + len > ind.size()) { fail("argument data out of range"); return nullptr; } return &ind[a]; }
       if (d.addr_type != LSC_ADDR_SURFTYPE_FLAT) { a &= 0xffffffff; if (a + len > scratch.size()) { fail("scratch out of range 0x%llx", (unsigned long long)a); return nullptr; } return &scratch[a]; }
       return memptr(a, len, w); };
-   unsigned creg = d.transpose ? 0 : (sw * r + 63) / 64;
+   unsigned creg = d.transpose ? 0 : (sw * r + G - 1) / G;
    std::vector<std::pair<unsigned, std::vector<uint8_t>>> out;
    for (unsigned c = 0; c < (d.transpose ? 1u : I.exec_size); c++) {
       if (!((en >> c) & 1)) continue;
@@ -307,8 +320,8 @@ inline void Eu::send(const gen_inst &I, uint32_t en)
          uint8_t *q = M(a, m, true); if (!q) return;
          uint64_t old = 0, s1 = 0, s2 = 0; memcpy(&old, q, m);
          unsigned nd = d.op == LSC_OP_ATOMIC_CMPXCHG ? 2 : (d.op == LSC_OP_ATOMIC_INC || d.op == LSC_OP_ATOMIC_DEC || d.op == LSC_OP_ATOMIC_LOAD) ? 0 : 1;
-         if (nd > 0) memcpy(&s1, P(aregs * 64 + c * r, r), r);
-         if (nd > 1) memcpy(&s2, P((aregs + creg) * 64 + c * r, r), r);
+         if (nd > 0) memcpy(&s1, P(aregs * G + c * r, r), r);
+         if (nd > 1) memcpy(&s2, P((aregs + creg) * G + c * r, r), r);
          uint64_t msk = m == 8 ? ~0ull : (1ull << (m * 8)) - 1; s1 &= msk; s2 &= msk;
          auto sx = [&](uint64_t v) { return m == 8 ? (int64_t)v : (int64_t)(v << (64 - m * 8)) >> (64 - m * 8); };
          uint64_t nv = old;
@@ -324,9 +337,9 @@ inline void Eu::send(const gen_inst &I, uint32_t en)
       }
       for (unsigned k = 0; k < n; k++) {
          if (lsc_opcode_has_cmask(d.op) && !((d.cmask >> k) & 1)) continue;
-         unsigned ro = d.transpose ? k * r : slot * creg * 64 + c * r; slot++;
+         unsigned ro = d.transpose ? k * r : slot * creg * G + c * r; slot++;
          uint8_t *q = M(a + (uint64_t)k * m, m, store); if (!q) return;
-         if (store) memcpy(q, P(aregs * 64 + ro, m), m);
+         if (store) memcpy(q, P(aregs * G + ro, m), m);
          else { std::vector<uint8_t> v(r, 0); memcpy(v.data(), q, m); out.push_back({ro, v}); }
       }
    }
@@ -350,7 +363,7 @@ inline void Eu::alu(const gen_inst &I, uint32_t en)
       switch (I.opcode) {
       case GEN_OP_MOV: r = src(I, 0, c); break;
       case GEN_OP_MOVI: { uint16_t ad; memcpy(&ad, a0 + 2 * (I.src[0].subnr & 15) + 2 * c, 2); unsigned bs = I.src[1].imm & 0xffff; unsigned A = (bs & ~63u) + (((bs & 63) + ad) & 63);
-         if (A + 4 > max_grf * 64) { fail("movi range"); return; } if (rec) { rd.push_back({(int)A, 4}); rd.push_back({Haz::index(GEN_ARF, GEN_ARF_ADDRESS, 2 * ((I.src[0].subnr & 15) + c)), 2}); } uint32_t v; memcpy(&v, grf + A, 4); r.i = v; break; }
+         if (A + 4 > max_grf * G) { fail("movi range"); return; } if (rec) { rd.push_back({(int)A, 4}); rd.push_back({Haz::index(GEN_ARF, GEN_ARF_ADDRESS, 2 * ((I.src[0].subnr & 15) + c)), 2}); } uint32_t v; memcpy(&v, grf + A, 4); r.i = v; break; }
       case GEN_OP_NOT: r = src(I, 0, c); r.i = ~r.i; break; /* widened first: Intel's compiler writes ~(uint)ushort as 'not :d :uw' */
       case GEN_OP_AND: a = src(I, 0, c); b = src(I, 1, c); r.i = a.i & b.i; break;
       case GEN_OP_OR: a = src(I, 0, c); b = src(I, 1, c); r.i = a.i | b.i; break;
@@ -366,7 +379,7 @@ inline void Eu::alu(const gen_inst &I, uint32_t en)
          else { r.i = a.i * b.i; if (I.dst.file == GEN_ARF && (I.dst.nr & 0xf0) == GEN_ARF_ACCUMULATOR) { haswide = true; wd[c] = r.i; } }
          break; }
       case GEN_OP_MACL: case GEN_OP_MACH: { a = src(I, 0, c); b = src(I, 1, c); i128 A = wide[0][c]; if (rec) rd.push_back({Haz::index(GEN_ARF, GEN_ARF_ACCUMULATOR, c * 4), 4}); i128 hi = b.i >> 16; i128 t = A + ((a.i * hi) << 16);
-         r.i = I.opcode == GEN_OP_MACL ? (t & 0xffffffff) : (t >> 32); break; }
+         r.i = I.opcode == GEN_OP_MACL || (di->ver < 20 && !I.acc_wr_control) ? (t & 0xffffffff) : (t >> 32); /* before Xe2 macl is mach without acc write */ if (I.acc_wr_control) { haswide = true; wd[c] = t; uint32_t lo = (uint32_t)t; memcpy(acc + 4 * c, &lo, 4); } break; }
       case GEN_OP_MULLH: a = src(I, 0, c); b = src(I, 1, c); r.i = (a.i * b.i) >> 32; break;
       case GEN_OP_MAD: a = src(I, 0, c); b = src(I, 1, c); x = src(I, 2, c); if (a.flt || b.flt || x.flt) { r.flt = true; if (ds == 8) r.f = fma(b.f, x.f, a.f); else r.f = madodd(b.f, x.f, a.f); } else r.i = a.i + b.i * x.i; break;
       case GEN_OP_MAC: { a = src(I, 0, c); b = src(I, 1, c); uint32_t u; memcpy(&u, acc + 4 * c, 4); if (rec) rd.push_back({Haz::index(GEN_ARF, GEN_ARF_ACCUMULATOR, c * 4), 4}); Val z = decode(u, GEN_TYPE_F); z.f = flush(z.f, 32); r.flt = true; r.f = madodd(a.f, b.f, z.f); break; }
@@ -402,7 +415,7 @@ inline void Eu::alu(const gen_inst &I, uint32_t en)
       if (usecond && I.cmod != GEN_CONDITION_NONE) { Val z = {}; z.flt = cond.flt; fl[c] = cmpz(I.cmod, cond, z); haveflag = true; }
    }
    for (unsigned c = 0; c < n; c++) if (wr[c]) {
-      if (I.dst.indirect) { uint16_t ad; memcpy(&ad, a0 + 2 * (I.dst.subnr & 15), 2); int A = ad + I.dst.addr_imm + c * I.dst.region.hstride * ds; if (A < 0 || A + ds > max_grf * 64) { fail("indirect write out of range: %d", A); return; }
+      if (I.dst.indirect) { uint16_t ad; memcpy(&ad, a0 + 2 * (I.dst.subnr & 15), 2); int A = ad + I.dst.addr_imm + c * I.dst.region.hstride * ds; if (A < 0 || A + ds > max_grf * G) { fail("indirect write out of range: %d", A); return; }
          if (rec) { wrt.push_back({A, (uint8_t)ds}); rd.push_back({Haz::index(GEN_ARF, GEN_ARF_ADDRESS, 2 * (I.dst.subnr & 15)), 2}); } memcpy(grf + A, &res[c], ds); if (haveflag && I.cmod != GEN_CONDITION_NONE && I.opcode != GEN_OP_SEL && I.opcode != GEN_OP_CSEL) setflag(I.flag_nr, I.flag_subnr, I.chan_offset + c, fl[c]); continue; }
       if (!(I.dst.file == GEN_ARF && I.dst.nr == GEN_ARF_NULL)) memcpy(regptr(I.dst.file, I.dst.nr, I.dst.subnr + c * I.dst.region.hstride * ds, ds, true), &res[c], ds);
       if (haswide) wide[I.opcode == GEN_OP_ADDC || I.opcode == GEN_OP_SUBB ? 0 : I.dst.nr & 15][c] = wd[c];
