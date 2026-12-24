@@ -67,6 +67,7 @@ them private and to hand them to maintainers who ask.
 
 ## Not counted
 
+- Four more small finds in Mesa's new compiler, missed in the count above: entries 12, 14, 15 and 16 in [BUGS.md](tools/shader-compiler-fuzzer/BUGS.md). Failing random programs back 12 and 14. Entries 15 and 16 were only read in the code.
 - Patch 2/2 of the TLB series (signal fences only after a GT reset): on hold, an automatic reviewer found holes in it.
 - Bugs which Intel had already fixed or somebody else had already reported (some are listed in `hunt-logs/`).
 - `xe-rediscovered/`: two known bugs which a model found again.

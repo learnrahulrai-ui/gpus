@@ -12,3 +12,11 @@
 | 9 | shuffle of a uniform 16-bit value copies 32 bits, overwrites neighbour | jay_from_nir.c | -g 2418 | wip 9 |
 | 10 | RACE: waits forgotten at loop exit / after uniform if, because jay_opt_predicate removed the jump | jay_lower_scoreboard.c | -h 1234, 848 | wip 10 |
 | 11 | RACE: a skipped (shot down) send does not wait for old owner of its token | jay_lower_scoreboard.c | fuzz/t0.cpp, -H 965 | wip 11 |
+| 12 | a constant "yes" is put where a mask for all lanes is expected, so a single lane counts | jay_opt_propagate.c, propagate_forwards() | -6 -g 57738 | - |
+| 13 | upper half of a value in an accumulator is taken for unused although it is still read | jay_assign_accumulators.c, source_killed() | -g -i 60 -V 20 50334, 22489, 22571 | - |
+| 14 | a comparison for all lanes is merged into a calculation which runs for a single lane | jay_opt_propagate.c, propagate_cmod() | 22491, -g 22491 | - |
+| 15 | constant as third input of a dot product or bit field extract, which the hardware takes in another way | jay_lower_pre_ra.c, lower_immediates() | only read in the code | - |
+| 16 | "absolute value" of a constant goes wrong when the constant is put into the instruction | jay_opt_propagate.c, propagate_forwards() | only read in the code | - |
+
+Entries 12 to 16 were noted later. "wip" in the last column was private trial work to find causes. It is not published: Mesa does
+not accept AI changes in this folder.
