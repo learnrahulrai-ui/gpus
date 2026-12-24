@@ -85,3 +85,12 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Wrote a small MD4 (tools/intel-compiler-fuzzer/real/md4.py) so hashcat's NTLM program can be run in my model.
 - hashcat's unchanged NTLM program (m01000_s04), Arc A-series, 2.43.10 and 2.44.5: no rule finds all 32; rule "backwards" finds 21 of 32, misses every reversed password of 17 letters
   or more. With repairs: 32 of 32. NTLM is what most real password work uses.
+
+## 10:42 UTC Mesa re-check
+- Mesa main is at f725b21 (23 Dec). All draft fixes still apply to it: 6 of 6 brw fixes in sequence, 16 of 16 jay trial repairs in sequence. Nothing bit-rotted.
+- Mesa rules forbid me submitting there; these stay study-only, you report in your own words.
+
+## 10:42 UTC cloud task list: done
+- Built Intel's compiler with repairs and tested: done (8 new bugs 43..48, each repair compiled and tested against today's master).
+- Every other technical thing in cloud: chip model grown to Arc A-series; hashcat proven hit on MD5 and NTLM end to end; large random testing on repaired build finds no broad fault; Mesa fixes re-checked.
+- Pushed to GitHub many times through the window. Nothing to send out; you raise and sign later.
