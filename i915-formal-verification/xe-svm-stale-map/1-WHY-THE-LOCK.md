@@ -54,3 +54,15 @@ TLC result (`run-safe.txt`, `run-naive.txt`):
 
       java -cp tla2tools.jar tlc2.TLC -config SvmBind_safe.cfg  SvmBind.tla   # no error
       java -cp tla2tools.jar tlc2.TLC -config SvmBind_naive.cfg SvmBind.tla   # counterexample
+
+## Model faithful to source — checked line by line (24 December 2026)
+
+Every behavior `SvmBind.tla` models was read from drm-xe-next, not assumed. Files under `drivers/gpu/drm/xe`:
+
+- **Clear is unconditional.** `range_present_and_invalidated_tile` (`xe_pt.c:2658`) runs `WRITE_ONCE(range->tile_invalidated, range->tile_invalidated & ~tile_mask)` at `xe_pt.c:2667`, no guard ahead of it. Model: commit clears invalidated with no condition.
+- **Notify marks invalidated only when already present.** `xe_svm_range_notifier_event_begin` (`xe_svm.c:163`) returns at `xe_svm.c:178` — `if (range->base.flags.unmapped || !range->tile_present) return 0;` — ahead of its `tile_invalidated |= BIT(id)` at `xe_svm.c:199`. So a notify that lands before a bind sets present writes no invalidated mark. Model matches: invalidated turns on only under present. This is what the 4-step counterexample rides on.
+- **Seqno moves anyway.** That early return is xe's own callback; Linux's mmu-interval machinery moves its sequence around every unmap regardless, and a bind re-reads it through `mmu_interval_read_retry` (`xe_pt.c:1574`). So seqno sees a notify that invalidated-bit alone misses. Model matches: notify bumps seq every time, marks invalidated only under present.
+- **Re-check sits under notifier_lock held write.** `down_write(&vm->svm.gpusvm.notifier_lock)` (`xe_pt.c:1514`), `xe_svm_range_pages_valid` re-check under it (`xe_pt.c:835`, `1619`, `1636`), lock documented as "full protection against page table changes" (`xe_pt.c:1097`). Model: commit runs only while lock = bind, re-check and clear in one hold.
+- **Valid means present and not invalidated.** `(range->tile_present & ~range->tile_invalidated & tile_mask) == tile_mask` (`xe_svm.c:1074`). Model: `NoStaleMapping` antecedent is `present /\ ~invalidated`.
+
+An Intel engineer opens each line and confirms model against source in minutes, no GPU.
