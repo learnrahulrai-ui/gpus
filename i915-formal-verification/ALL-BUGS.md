@@ -1,4 +1,4 @@
-# All 44 bugs in Intel GPU software found from 19 to 24 December 2026
+# All 46 bugs in Intel GPU software found from 19 to 24 December 2026
 
 State of 2026-12-24. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
 formal model, by the driver's own code on a test kernel, or in machine code. Found and written with help
@@ -38,6 +38,8 @@ them private and to hand them to maintainers who ask.
 | 20 | Dot product of widened 16-bit numbers loses its sign | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | - |
 | 43 | **Minus sign gets lost**: `v = -q; s = 1 - q;` with 16-bit numbers inside an `if`. Every chip, every version | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (D) | [draft patch](intel-official-compiler/draft-fix/DRAFT-lost-minus.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 44 | **Clustered reduction destroys values of sleeping lanes** inside an `if`. Every chip, every version | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (E) | [draft patch](intel-official-compiler/draft-fix/DRAFT-clustered-reduction.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 45 | **Swap red and blue of a pixel destroys colors** inside an `if`: bytes are moved inside same register, piece by piece. Newer versions, nearly every chip | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (F) | [draft patch](intel-official-compiler/draft-fix/DRAFT-pieces-in-place.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 46 | **Halves of a 64-bit number get mixed up** inside an `if` or a loop, for example `x = (x << 32) \| next`. Newer versions, newest chips and data center | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (G) | same patch as 45 | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 
 ## Mesa, old Intel shader compiler (brw)
 

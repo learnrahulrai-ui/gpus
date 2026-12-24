@@ -31,6 +31,10 @@ static u64 e_min(const u64 *X, const u64 *Y, int i, int g) { return Y[i] & 1 ? (
 static u64 e_msub(const u64 *X, const u64 *Y, int i, int g) { return Y[i] & 1 ? (u32)Y[i] - (u32)(int32_t)(int16_t)X[i] : (u32)X[i]; }
 static u64 e_clu(const u64 *X, const u64 *Y, int i, int g) { int j = i ^ 1; return !(Y[i] & 1) ? (u32)X[i] : (u32)X[i] ^ (Y[j] & 1 ? (u32)X[j] : 0); }
 static u64 e_cluc(const u64 *X, const u64 *Y, int i, int g) { return (u32)X[i] ^ (u32)X[i ^ 1]; }
+static u64 rb(u64 v) { return (v & 0xff00ff00u) | ((v >> 16) & 0xff) | ((v & 0xff) << 16); }
+static u64 e_rb(const u64 *X, const u64 *Y, int i, int g) { return Y[i] & 1 ? rb((u32)X[i]) : (u32)X[i]; }
+static u64 e_hx(const u64 *X, const u64 *Y, int i, int g) { return Y[i] & 1 ? ((X[i] >> 32) | (X[i] << 32)) ^ Y[i] : X[i]; }
+static u64 e_refill(const u64 *X, const u64 *Y, int i, int g) { u64 v = X[i]; for (u32 n = 0; n < (u32)(Y[i] & 3); n++) v = (v << 32) | (u32)(Y[i] >> (n + 2)); return v; }
 static u64 e_asat(const u64 *X, const u64 *Y, int i, int g) { int64_t v = (int64_t)X[i], r; return __builtin_add_overflow(v, v, &r) ? (v > 0 ? (u64)INT64_MAX : (u64)INT64_MIN) : (u64)r; }
 /* a text which starts with '{' is a list of statements (it sets R[i] itself), all others are one expression */
 #define SWAP_OF(v) "(" v " << 24) | ((" v " << 8) & 0xff0000u) | ((" v " >> 8) & 0xff00u) | (" v " >> 24)"
@@ -55,6 +59,11 @@ static const struct { const char *name, *what, *expr; u64 (*f)(const u64 *, cons
    {"M-control", "same as M1 without 'if'", "{ int v = (int)(y & 1 ? x : -(x & 0)); short q = (short)x; v = -q; R[i] = (ulong)(uint)(y & 1 ? v : (int)x); }", e_min, 0},
    {"C1", "xor over pairs of lanes, only some lanes enter the 'if'", "{ uint v = (uint)x; if (y & 1) v = sub_group_clustered_reduce_xor(v, 2u); R[i] = v; }", e_clu, 1},
    {"C-control", "same without 'if'", "{ uint v = (uint)x; v = sub_group_clustered_reduce_xor(v, 2u); R[i] = v; }", e_cluc, 1},
+   {"P1", "swap red and blue of a pixel inside 'if'", "{ uint v = ((global const uint *)X)[i * 2]; if (y & 1) { v = as_uint(as_uchar4(v).zyxw); R[i + 1024] = y; } R[i] = v; }", e_rb, 0},
+   {"P-control", "same without 'if'", "{ uint v = (uint)x, w = as_uint(as_uchar4(v).zyxw); R[i] = y & 1 ? w : v; }", e_rb, 0},
+   {"H1", "swap halves of a 64-bit number and xor, inside 'if'", "{ ulong v = x; if (y & 1) { v = as_ulong(as_uint2(v).yx ^ as_uint2(y)); R[i + 1024] = y; } R[i] = v; }", e_hx, 0},
+   {"H2", "shift in 32 bits, in a loop", "{ ulong v = x; for (uint n = 0; n < (uint)(y & 3); n++) v = (v << 32) | (uint)(y >> (n + 2)); R[i] = v; }", e_refill, 0},
+   {"H-control", "same as H1 without 'if'", "{ ulong v = as_ulong(as_uint2(x).yx ^ as_uint2(y)); R[i] = y & 1 ? v : x; }", e_hx, 0},
    {"A1", "add with limit, a number to itself", "(ulong)add_sat((long)x, (long)x)", e_asat, 0},
 };
 static char *info(cl_device_id d, cl_device_info k) { static char b[4][8192]; static int n; char *p = b[n++ & 3]; p[0] = 0; clGetDeviceInfo(d, k, 8192, p, NULL); return p; }

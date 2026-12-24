@@ -6,7 +6,7 @@ been run through a model checker. This directory runs it, and adds a second mode
 
 Run everything: `./run.sh` (Java 11+; downloads `tla2tools.jar` v1.8.0 on first run).
 
-**[ALL-BUGS.md](ALL-BUGS.md) lists all 44 bugs with their state. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads.**
+**[ALL-BUGS.md](ALL-BUGS.md) lists all 46 bugs with their state. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads.**
 
 Other directories, on Intel's kernel driver xe and on Intel's compilers:
 

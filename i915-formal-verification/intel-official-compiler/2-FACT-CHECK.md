@@ -145,6 +145,24 @@ Kernel: `check/clustered.cl`. Machine code, Ubuntu stock, Tiger Lake. `(W)` mean
 - Source: `m_encoder->SetNoMask()` before `GenericAlu(op, dst, src, src)` in `ReductionClusteredExpandHelper()`; same in 2.5.6 to 2.44.6 and master.
 - OpenCL text: `OpenCL_C.adoc`, "Built-in Sub-Group Clustered Reduction Functions".
 
+## F. Red and blue
+
+Kernel: `check/redblue.cl`. Two machine code lines above are from Arch 2.44.5, Battlemage. Same shape: Ubuntu graphics archive on Alder Lake and Meteor Lake
+(`r34.0 <- r34.2`, `r34.2 <- r34.0`), Arch on Arc Alchemist and Ponte Vecchio. Ubuntu 24.04's stock package copies into a spare register first.
+
+- My model, `.zyxw .wxyz .yxwz` and bytes from two numbers mixed: wrong with 2.40.14, 2.43.10, 2.44.5, for 16 and 32 lanes. Same without `if`: right.
+- Function `EmitRepack4i8` is in 2.16.0, not in 2.10.8.
+- Whether it strikes depends on public compiler kit (LLVM) inside: conda's 2.43.11 (LLVM 16) is right for `.zyxw`, wrong for bytes of two numbers mixed.
+
+## G. Halves
+
+Kernels: `check/halves.cl`, `check/refill.cl`.
+
+- `halves`: in-place xor in machine code with Debian 2.40.14, Ubuntu graphics archive 2.43.10, Arch 2.44.5 on Battlemage, Debian on Ponte Vecchio. conda: right here.
+- `refill`: Arch 2.44.5 on Ponte Vecchio, Battlemage, Panther Lake: `mov r11.0<2>:ud r25` then `mov r11.1<2>:ud r11.0<2;1,0>:ud`. 2.43.10 and older: right.
+- My model: wrong in all those cases, controls right. Also `~` of swapped halves, and `and`/`or`/three inputs.
+- Source: functions absent in 2.32.7, present in 2.34.4. `EmitPackPair` absent in 2.43.11, present in 2.44.5. All in today's master.
+
 ## Known already? (searched on 2026-12-24)
 
 - D and E: Intel's issue list searched for clustered, propagateType, negate, minus, "source modifier", short wrong result, inactive lanes, copy

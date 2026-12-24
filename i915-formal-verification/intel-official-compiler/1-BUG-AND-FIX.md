@@ -22,17 +22,17 @@ About 40 kernels per half second, so many thousand tries per minute.
 
 ---
 
-**New on 24 December, 09:30 UTC: D and E.** Both are in every version since at least 2023 and in today's source.
+**New on 24 December, from 09:30 UTC on: D, E, F, G.** D and E are in every version since at least 2023. All four are in today's source.
 
 ## Which is strongest?
 
-| | A. rotate | B. byte swap | C. broadcast | D. lost minus | E. clustered reduction |
-|---|---|---|---|---|---|
-| visible in Intel's own machine code | yes | yes | yes | yes | yes |
-| real program found which is hit | yes, XMRig and relatives | no, about 120 files tried | not searched | search is running | search is running |
-| seen on a real chip | yes, its sister form (minus on number), by TornadoVM people | not yet | not yet | not yet | not yet |
-| chips | Ice Lake (2019) and newer | all since Skylake (2015) | newest ones and data center | all since Skylake (2015) | all since Skylake (2015) |
-| repair | very small | small | small | very small | very small |
+| | A. rotate | B. byte swap | C. broadcast | D. lost minus | E. clustered reduction | F. red and blue | G. halves |
+|---|---|---|---|---|---|---|---|
+| visible in Intel's own machine code | yes | yes | yes | yes | yes | yes | yes |
+| real program found which is hit | yes, XMRig and relatives | no, about 120 files tried | not searched | search is running | search is running | search is running | search is running |
+| seen on a real chip | yes, its sister form (minus on number), by TornadoVM people | not yet | not yet | not yet | not yet | not yet | not yet |
+| chips | Ice Lake (2019) and newer | all since Skylake (2015) | newest ones and data center | all since Skylake (2015) | all since Skylake (2015) | all, with newer compiler versions | newest ones and data center |
+| repair | very small | small | small | very small | very small | small | small |
 
 ---
 
@@ -226,6 +226,53 @@ What comes out: **their `x` is overwritten too**, with result of their group.
 
 **Is it allowed to use it inside an `if`?** Yes. OpenCL: "These functions need not be encountered by all work items in a sub-group
 executing the kernel", and result is taken over "all active work items". Other subgroup functions inside an `if` are right (15 tried).
+
+---
+
+# F. Swap red and blue of a pixel: colors get destroyed
+
+A pixel often is a 32-bit number made of four bytes: red, green, blue, and how transparent it is. Some programs store red first, others blue
+first. So "swap red and blue" is needed all the time.
+
+    if (flag) {
+        px = as_uint(as_uchar4(px).zyxw);    // swap red and blue
+        count = 1;
+    }
+
+What comes out: blue is in both places, **red is lost**.
+
+    mov  r11.0<4>:ub  r11.2<4;1,0>:ub        blue goes to where red was
+    mov  r11.2<4>:ub  r11.0<4;1,0>:ub        "red" goes to where blue was, but blue is there now
+
+**What was in engineer's head**: "an instruction reads its inputs before it writes its result, so input and result may share a register". True for one
+instruction. This step makes several instructions, piece by piece.
+
+Same belief as in B (byte swap), but another function: `EmitRepack4i8()`. Its neighbour `EmitPack4i8()` (makes a number from bytes of
+different numbers) has it too. Example: `x = as_uint((uchar4)(q.x, p.x, q.y, p.y))` where `p` are bytes of old `x`.
+
+**Who is hit**: Ubuntu graphics archive (2.43.10), Arch (2.44.5), Debian (2.40.14). Alder Lake, Meteor Lake, Arc A-series, Ponte Vecchio, Battlemage,
+Panther Lake. Right: Ubuntu 24.04's normal old package, and conda's build (older public compiler kit inside).
+
+**Repair**: if input and result share a register, read from a copy. `draft-fix/DRAFT-pieces-in-place.patch`. It repairs F and G together.
+
+---
+
+# G. Halves of a 64-bit number get mixed up
+
+Same belief again, in newer code for big chips (64-byte registers).
+
+    if (c) x = as_ulong(as_uint2(x).yx ^ as_uint2(key));     // swap halves, then xor with a key
+
+    xor  r11.0<2>:d  r11.1<2;1,0>:d  r25        low half is written
+    xor  r11.1<2>:d  r11.0<2;1,0>:d  r27        high half needs OLD low half, but gets new one
+
+And in newest version (2.44) also this, which is how decompressors and random number generators take in new bits:
+
+    for (...) x = (x << 32) | next;       comes out as      x = (next << 32) | next
+
+**Where**: `EmitPackI64()`, `EmitPackI64Not()`, `EmitPackBfnI64()` (since 2.34), `EmitPackPair()` (since 2.44).
+
+**Who is hit**: Ponte Vecchio, Battlemage, Panther Lake. Right: same thing without `if` or loop.
 
 ---
 

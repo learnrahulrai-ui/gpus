@@ -26,3 +26,11 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 ## 09:29 UTC
 - Build runs: about half of steps done. Repairs for both new faults are written, not compiled yet.
 - Check program for a real chip has new tests M1, M2, C1. Verified: wrong with four builds on two chips in my model, controls right.
+
+## 09:37 UTC
+- Two more faults of same family found, "result is written piece by piece into its own input":
+  - red and blue of a pixel swapped inside an "if": red is lost (Bug 45). Function `EmitRepack4i8`, also `EmitPack4i8`.
+  - halves of a 64-bit number: `x = swapped halves of x, xor key` inside an "if", and in newest version `x = (x << 32) | next` in a loop (Bug 46).
+- Draft repair for both written (not compiled yet), new tests P1, H1, H2 in check program. In my model: wrong with several builds, controls right.
+- Build: two small things had to be changed in local copy because Ubuntu's LLVM 17 and SPIR-V translator differ from Intel's: one option about
+  error messages left out, one missing header line added. About two thirds of steps are done.
