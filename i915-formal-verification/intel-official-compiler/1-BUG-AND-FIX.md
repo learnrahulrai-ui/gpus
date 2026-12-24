@@ -75,10 +75,11 @@ What comes out: rotate LEFT by y. Also `rotate(-x, 7)` gives `rotate(x, 7)`: min
 - Fourth one happens to have no such rotate. It is right. Same program, same compiler: only this rotate makes a difference.
 - Honest: these miners name AMD and Nvidia as their cards, not Intel. XMRig's code does know a setting "INTEL".
 
-**A real chip shows this bug itself** (not a relative): TornadoVM, issue #1339 and PR #1338, Intel UHD 770, compiler 1.0.16510. `rotate(-x, k)` loses its minus, and `rotate(x, abs(a))` loses the abs. Found by their maintainer by fuzzing. Still open, not reported to Intel. Intel repaired a sibling (abs as source modifier, commit dcb92cc, 25 Nov) but not the rotate matcher, so it is live in today's source. See 2-FACT-CHECK.md for the full trail.
+**A real chip shows this bug itself** (not a relative): TornadoVM, issue #1339 and PR #1338, Intel UHD 770, compiler 1.0.16510. `rotate(-x, k)` loses its minus, and `rotate(x, abs(a))` loses the abs. Found by their maintainer by fuzzing. Still open, not reported to Intel. Intel repaired a sibling (abs as source modifier, commit dcb92cc, 25 Nov). That gate also fixes `rotate(abs(x), k)` on current master as a side effect, but it does not touch the rotate matcher or the negate case, so `rotate(-x, k)` stays wrong in today's source. See 2-FACT-CHECK.md for the full trail.
 
-**Who is hit**: every chip from Ice Lake (2019) on.
-- `rotate(-x, k)`, `rotate(abs(x), k)`: all versions I have, old and new.
+**Who is hit**: every chip from Ice Lake (2019) on. Verified in my own builds on Battlemage and Panther Lake, across packaged compilers 2.43.10, 2.43.11, 2.44.5, and a build from current master.
+- `rotate(-x, k)` (negated value, 32 and 64 bit): wrong on every version, old packages and a build from current master (post-dcb92cc tip). My fix repairs it.
+- `rotate(abs(x), k)` (absolute value): wrong up through 2.44.5; right on current master, where Intel's dcb92cc (25 Nov) gates abs-as-modifier. My fix also repairs it on older builds and keeps master right.
 - `rotate(x, 32 - y)`: Ubuntu 24.04 package, Debian, conda. Newest Linux builds are right there by luck: they are built with a newer LLVM (a big public compiler kit inside), which rewrites this form before Intel's step sees it.
 
 ---

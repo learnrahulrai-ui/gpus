@@ -80,7 +80,8 @@ What is predicted (from machine code, before any chip was tried):
 |---|---|---|
 | S1 S2 S3 S4 | byte swap inside "if" (S4: four numbers, most natural form) | WRONG on every Intel chip, every version |
 | S-control | byte swap without "if" | right |
-| R3 R4 | rotate a negated or absolute value, 32 bit | WRONG, Ice Lake (2019) and newer |
+| R3 | rotate a negated value, 32 bit | WRONG on every version, incl a build from current master |
+| R4 | rotate an absolute value, 32 bit | WRONG up through 2.44.5; right on current master (Intel's dcb92cc, 25 Nov, gates abs) |
 | R5 | rotate a negated value, 64 bit | WRONG only on Lunar Lake, Battlemage, Panther Lake; right elsewhere |
 | R1 R2 | rotate right by y (R1 is written like in XMRig, a well-known program) | WRONG with Ubuntu 24.04 stock package; right with package from "kobuk" archive |
 | R-control | plain rotate | right |

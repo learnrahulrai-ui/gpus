@@ -210,16 +210,16 @@ Independent confirmation on **real Intel silicon**, found by another team by fuz
 
 What Intel has and has not fixed, from their own git (deepened clone of intel/intel-graphics-compiler, master up to 7f64d48):
 
-- Commit **`dcb92cc` "Limit usage of `abs` srcMod"** (Elvin Wang, Intel, 25 Nov 2026) adds `canFoldIntAbsAsModifier()` and abs-int-min legalization. It limits folding **abs** as a source modifier in general ALU — the #1338 abs case. It does **not** touch the rotate matcher (no funnel/rotate lines in the diff).
+- Commit **`dcb92cc` "Limit usage of `abs` srcMod"** (Elvin Wang, Intel, 25 Nov 2026) adds `canFoldIntAbsAsModifier()` and abs-int-min legalization. It limits folding **abs** as a source modifier in general ALU — the #1338 abs case. It does **not** touch the rotate matcher (no funnel/rotate lines in the diff). Measured side effect: because abs is no longer folded onto a rotate, `rotate(abs(x), k)` becomes correct on current master. The negate path has no such gate, so `rotate(-x, k)` is unaffected by it.
 - The rotate matcher `MatchFunnelShiftRotate()` still calls `GetSource(A, true, ...)` and `GetSource(Amt, true, ...)` (allow source modifier) in current master. Searched 401 commits of history: those two lines were never changed.
-- Built from current master (`f690610`, after `dcb92cc`): rotate of a negated value still emits `rol`/`ror` with the negation dropped. Bug A survives.
+- Built from current master (`f690610`, after `dcb92cc`) and run through an EU model on Battlemage and Panther Lake: `rotate(-x, k)` (32 and 64 bit), `rotate(x, 32 - y)`, and `rotate(x, -y)` give wrong answers; `rotate(abs(x), k)` and plain `rotate(x, y)` are correct. Older packages 2.43.10, 2.43.11 and 2.44.5 get `rotate(abs(x), k)` wrong as well, which pins dcb92cc (it postdates 2.44.5) as what fixed the abs form. Applying `draft-fix/DRAFT-rotate.patch` (source modifier `true`→`false`) makes every rotate form correct and keeps the controls correct. The negate case survives on current master.
 
-Status: the rotate case is present in today's source, confirmed on real hardware by a third party, and **not reported to intel/intel-graphics-compiler** (TornadoVM filed only on their own tracker). Reporting the compiler-side root cause and fix (`draft-fix/DRAFT-rotate.patch`) to Intel, citing TornadoVM #1339 as the hardware reproducer, would be novel.
+Status: the rotate-of-negate case is present in today's source, confirmed on real hardware by a third party, and **not reported to intel/intel-graphics-compiler** (TornadoVM filed only on their own tracker). Reporting the compiler-side root cause and fix (`draft-fix/DRAFT-rotate.patch`) to Intel, citing TornadoVM #1339 as the hardware reproducer, would be novel.
 
 ### Crawl ledger (sources actually opened)
 1. TornadoVM #1339 (issue body + state) — primary, hardware reproducer, OPEN 20 Nov 2026.
 2. TornadoVM #1338 (PR body) — primary, rotate-by-abs + abs-always-nonneg on UHD 770, OPEN.
 3. TornadoVM #1337 (PR body) — NVIDIA ptxas NaN fold; not Intel; listed to rule out.
-4. intel/intel-graphics-compiler git, commit `dcb92cc` diff — primary, abs srcMod limit, does not cover rotate.
+4. intel/intel-graphics-compiler git, commit `dcb92cc` diff — primary, abs srcMod limit; its gate fixes rotate-of-abs as a side effect but not rotate-of-negate, and does not touch the rotate matcher.
 5. intel/intel-graphics-compiler master `PatternMatchPass.cpp` lines 5373–5374 + 401-commit `git log -S` — primary, rotate modifier unchanged.
 6. Local build of master: rotate miscompiles; `max(abs(x),2u)` builds (the earlier "crash" was an ill-typed `max(uint,int)` in a test kernel, not a compiler bug).
