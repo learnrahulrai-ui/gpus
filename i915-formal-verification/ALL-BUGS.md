@@ -31,8 +31,8 @@ them private and to hand them to maintainers who ask.
 | nr | bug | state | explanation | patch or small program | steps |
 |---|---|---|---|---|---|
 | 15 | Rotate goes in the wrong direction | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (A) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-rotate.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
-| 16 | Byte swap inside an `if` destroys data | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (B) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-byte-swap.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
-| 17 | Broadcast: some lanes take a value from a wrong lane | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (C) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-broadcast.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 16 | Byte swap inside an `if` destroys data; **a real program is hit: hashcat misses passwords** | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (B) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-byte-swap.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 17 | Broadcast: some lanes take a value from a wrong lane | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (C) | [patch, compiled, test could not run here](intel-official-compiler/draft-fix/DRAFT-broadcast.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 18 | `add_sat(x, x)`, 64 bit, wrong for negative numbers | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 19 | `mad_sat(negative, 0, z)`, 64 bit | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | - |
 | 20 | Dot product of widened 16-bit numbers loses its sign | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | - |

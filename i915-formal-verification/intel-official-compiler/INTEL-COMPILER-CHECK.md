@@ -108,7 +108,7 @@ wrong: STOP, show it, then something else is going on.
 
     for c in tgllp adlp dg2; do for k in swap swap4 rotate minus clustered redblue halves bytesign dot; do
       mkdir -p dump-$c-$k
-      IGC_ShaderDumpEnable=1 IGC_DumpToCustomDir=$PWD/dump-$c-$k ocloc compile -file $k.cl -device $c -out_dir out-$c-$k
+      IGC_ShaderDumpEnable=1 IGC_DumpToCustomDir=$PWD/dump-$c-$k ocloc compile -file $k.cl -device $c -options -cl-std=CL3.0 -out_dir out-$c-$k
     done; done
     grep -hE ':ub +r[0-9.]+<4;1,0>:ub' dump-*-swap*/*.asm
     grep -hE 'rol ' dump-*-rotate/*.visaasm dump-*-rotate/*.asm
@@ -118,10 +118,13 @@ First grep: lines like  mov r16.3 <- r16.0  and then  mov r16.0 <- r16.3 , same
 register number on both sides: data is lost.
     grep -hE '1:w +\(-\)V' dump-*-minus/*.visaasm; grep -hE 'add .* 1:w' dump-*-minus/*.asm
     grep -hE '^\(W\) +xor .*<2;2,0>' dump-*-clustered/*.asm
+    grep -hE 'mul .*\(lt\)f' dump-*-bytesign/*.asm; grep -hE 'dp4a' dump-*-dot/*.asm
 Second grep (stock package): in-between text has "(-)" in front of last name,
 final machine code has no minus.
 Third grep: same thing for "1 - q": "(-)" in in-between text, no minus in final code.
-Last grep: "(W)" means "written in all lanes, also sleeping ones". It must not be there.
+Fourth: "(W)" means "written in all lanes, also sleeping ones". It must not be there.
+Fifth: "(lt)" is question "is it negative?". It must not sit on a multiplication with a 16-bit (":w") result when program means 8 bits.
+Last: third input of "dp4a" must be ":d" or ":ud". ":uw" is not allowed there (Intel: documentation/visa/instructions/DP4A.md).
 
 ### STEP 6. Write RESULT.md
 

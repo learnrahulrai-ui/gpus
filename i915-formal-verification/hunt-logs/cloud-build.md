@@ -56,3 +56,11 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - One suspicion dropped: "subtract with limit" was a mistake of my chip model (minus of smallest 16-bit number). Model corrected.
 - Broadcast tests do not run in this build: Ubuntu's SPIR-V translator writes names of that function in an older way.
 - Real programs with "this case happened" messages in repaired compiler: darktable (37 files), GEGL (46), part of OpenCV (39), ArrayFire (8), pocl's tests: none hit so far.
+
+## 10:25 UTC a real program is hit
+- hashcat (password recovery, Ubuntu's own 6.2.6): its unchanged MD5 program, rule "backwards". I gave it 32 passwords, each already in its word list, and asked for each
+  after a checksum of its reversed form.
+- Every version on Arc A-series, and my build of today's source untouched: 17 of 32 found, every reversed password longer than 16 letters missed. With repairs: 32 of 32.
+- Same four destroyed instructions in machine code on Tiger Lake, Alder Lake, Battlemage, also Ubuntu 24.04's stock package. This is bug 16 (byte swap inside a branch).
+- Write-up intel-official-compiler/4-HASHCAT.md, with a line anyone can run on a real Intel chip to see "Exhausted" instead of "Cracked".
+- Web search: several people report hashcat missing passwords on Intel chips; nobody names this cause. Harness runner tools/intel-compiler-fuzzer/real/hcrun.py.

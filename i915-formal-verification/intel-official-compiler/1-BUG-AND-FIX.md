@@ -38,7 +38,7 @@ Only C (broadcast) could not be run in this build, a helper library of this mach
 | | A. rotate | B. byte swap | C. broadcast | D. lost minus | E. clustered reduction | F. red and blue | G. halves | H. sign of byte product | I. dot product |
 |---|---|---|---|---|---|---|---|---|---|
 | visible in Intel's own machine code | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| real program found which is hit | yes, XMRig and relatives | no, about 120 files tried | not searched | search is running | search is running | search is running | search is running | search is running | search is running |
+| real program found which is hit | yes, XMRig and relatives | yes, hashcat (see 4-HASHCAT.md) | not searched | search is running | search is running | search is running | search is running | search is running | search is running |
 | seen on a real chip | yes, its sister form (minus on number), by TornadoVM people | not yet | not yet | not yet | not yet | not yet | not yet | not yet | not yet |
 | chips | Ice Lake (2019) and newer | all since Skylake (2015) | newest ones and data center | all since Skylake (2015) | all since Skylake (2015) | all, with newer compiler versions | newest ones and data center | Skylake (2015) to Meteor Lake, Arc A-series | Tiger Lake (2020) and newer |
 | repair | very small | small | small | very small | very small | small | small | very small | very small |
