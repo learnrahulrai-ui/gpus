@@ -1,0 +1,22 @@
+#version 460
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+#extension GL_KHR_shader_subgroup_quad : require
+layout(local_size_x = 32) in;
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer In { uint v[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer Out { uint v[]; };
+In  data = In(0x100000000ul);
+Out res  = Out(0x300000000ul);
+void main() {
+   uint id = gl_LocalInvocationIndex;
+   uint x = data.v[id] + 100u;
+   if (data.v[1000] != 0u)
+      x = subgroupBroadcast(x, 3u) ^ id;
+   else
+      res.v[id + 64u] = 1u;
+   res.v[id] = x;
+}

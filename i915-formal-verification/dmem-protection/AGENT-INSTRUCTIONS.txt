@@ -1,0 +1,496 @@
+INSTRUCTIONS FOR AN AI AGENT: PREPARE A SERIES OF THREE LINUX KERNEL PATCHES
+FOR SUBMISSION
+(cgroup/dmem, drm/ttm: Fix the protection of cgroups against each other)
+
+You are helping a human submit THREE patches, as one series, to the Linux
+mailing lists for graphics (dri-devel@lists.freedesktop.org), cgroups
+(cgroups@vger.kernel.org) and memory management (linux-mm@kvack.org). You
+prepare and check everything. The human signs and sends. Follow every step
+in order. Do not skip steps. Do not improvise.
+
+The patches and the text of the cover letter are inside this file, as a
+block of base64 text at the very end (the "bundle").
+
+
+WHAT THE HUMAN WILL DO (so you know where you stop)
+---------------------------------------------------
+At CHECKPOINT A the human reads the patches and runs one command that adds
+their Signed-off-by line to each. At CHECKPOINT B the human runs every
+"b4" command, including the one that sends. You never do any of these.
+
+
+HARD RULES (break none of these, ever)
+--------------------------------------
+R1. Never add a Signed-off-by line. Never run "git commit -s",
+    "git commit --signoff", "git am -s", "git rebase --signoff" or
+    "git format-patch -s". Linux kernel rules
+    (Documentation/process/coding-assistants.rst) forbid AI agents from
+    adding Signed-off-by; only the human may certify it.
+R2. Never send email by any means. Those same kernel rules say that an
+    assistant must never send anything itself. Never run "b4" ("b4 prep"
+    writes a cover letter in the name of the human, "b4 send" sends),
+    "git send-email", "mail" or "sendmail". Only "b4 --version" is
+    allowed.
+R3. Never change the code or the commit message of a patch. Never resolve
+    a conflict by hand. Never run "git rebase".
+R4. Never push, post or upload anything anywhere.
+R5. Work only inside the folder ~/dmem-protection. The only exception is
+    STEP 3, which may read an older kernel folder and add a work tree to
+    it.
+R6. Never use "sudo". If a tool or package is missing, STOP and tell the
+    human what is missing.
+R7. Never print a password. When you list git settings, filter out every
+    line that contains "pass".
+R8. After every command, show the human the full output.
+R9. When a step says STOP, stop immediately, tell the human exactly what
+    happened (paste the output), and wait for their reply. If anything
+    differs from what a step says to expect, STOP.
+R10. Shell variables may not survive between your commands, so always
+    use the full paths written below.
+R11. The human may have a file named
+    PRIVATE-pretend-card-only-if-maintainers-ask.patch. It triggers the
+    bugs. Linux kernel rules (Documentation/process/security-bugs.rst) say
+    that such a test for a bug found with AI help stays private until a
+    maintainer asks for it. Never commit it, never attach it, never quote
+    it.
+
+
+STEP 1. Check the machine
+-------------------------
+Run:
+    uname -sm
+Expected: "Linux x86_64". If not, STOP.
+
+Run:
+    for t in git make gcc flex bison bc perl python3 sha256sum base64 tar gzip sed patch; do command -v "$t" >/dev/null || echo "MISSING: $t"; done
+Expected: no output. If anything prints MISSING, STOP.
+
+Run:
+    git config user.name
+    git config user.email
+Write down the name and the email. They must be the ones the human used
+for their earlier kernel patches. You will ask at CHECKPOINT A. If either
+is empty, STOP.
+
+Run:
+    command -v b4 && b4 --version
+If b4 is not installed, STOP and tell the human: "b4 is missing here. Use
+the machine you sent your earlier kernel patches from."
+
+
+STEP 2. Unpack the bundle
+-------------------------
+Run:
+    mkdir -p ~/dmem-protection/files
+
+Find this instructions file on disk. If the human uploaded it or pasted
+it, your tool may have saved it as a file (look in your uploads folder);
+if you cannot find it, ask the human for its path. Then run, with
+INSTRUCTIONS_FILE replaced by that full path:
+    sed -n '/^-----BEGIN DMEM-PROTECTION BUNDLE-----$/,/^-----END DMEM-PROTECTION BUNDLE-----$/p' INSTRUCTIONS_FILE | sed '1d;$d' > ~/dmem-protection/bundle.b64
+Only if this file is not on disk anywhere: use your file-writing tool to
+write every line between the two marker lines at the end of this file (not
+the marker lines themselves) into ~/dmem-protection/bundle.b64, copying them
+exactly.
+
+Run:
+    base64 -d -i ~/dmem-protection/bundle.b64 > ~/dmem-protection/bundle.tgz && sha256sum ~/dmem-protection/bundle.tgz
+Expected hash:
+    cf062c00c2c1bbb75847fb78f741765a970b64cb75f4358ac3c29d757a21eb91
+If the hash differs and you copied the lines by hand, copy them once
+more. If it still differs, STOP and ask the human to upload this
+instructions file as a file, so that you can use the sed command.
+
+Run:
+    tar -xzf ~/dmem-protection/bundle.tgz -C ~/dmem-protection/files && cd ~/dmem-protection/files && sha256sum *
+Expected exactly these lines:
+    4bc201971d5ff60b254355f357911261d2698b22eb049bef0ad720473af68844  0001-cgroup-dmem-Respect-protection-if-only-the-root-cgro.patch
+    043ed8527de1febb4558d8de2c6867810af53335335ac3e847f583a9e145447f  0002-cgroup-dmem-Don-t-store-the-calculated-protection-in.patch
+    f922ae135c12853109fc9990024fa253a6bbcd213828363f0969303c33ee6e16  0003-drm-ttm-Check-the-protection-of-the-evictor-against-.patch
+    bd7514f67f3bcdf56e744587de63222016434b2d96267792c7165409211e5162  cover.txt
+If anything differs, STOP.
+
+
+STEP 3. Get the kernel source
+-----------------------------
+Run:
+    ls -d ~/xe-page-reclaim/kernel/.git ~/xe-userptr/kernel/.git ~/xe-pagefault/kernel/.git ~/xe-pte-notes/kernel/.git 2>/dev/null | head -1
+
+If it prints a path, a tree from an earlier patch is there. Reuse it with
+a separate work tree, which does not touch the earlier work. OLDTREE is
+the printed path without "/.git" at the end:
+    cd OLDTREE && git fetch origin drm-xe-next
+    cd OLDTREE && git worktree add -b dmem-protection ~/dmem-protection/kernel origin/drm-xe-next
+
+If it prints nothing, download the tree. This is large and can take 10 to
+60 minutes. Allow it time.
+    cd ~/dmem-protection && git clone --shallow-since=2026-07-01 --single-branch --branch drm-xe-next https://gitlab.freedesktop.org/drm/xe/kernel.git kernel
+    cd ~/dmem-protection/kernel && git switch -c dmem-protection
+
+If any of these fails, STOP.
+
+(This is Intel's tree. The three files are the same in all graphics trees,
+and Intel's automatic tests start from this one.)
+
+The commit which the patches name may be older than your copy of the
+history. Run these two, the first one can take some minutes:
+    cd ~/dmem-protection/kernel && for c in 3d33e9c726d677be4087dcb33c1710176e85d9c1; do git cat-file -e "$c^{commit}" 2>/dev/null || echo "$c"; done | xargs -r git fetch -q --depth 2 origin
+    cd ~/dmem-protection/kernel && git log -1 --abbrev=12 --format='%h ("%s")' 3d33e9c726d6
+The last command must print exactly this line:
+    3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and evictee as limit pool")
+Else STOP.
+
+
+STEP 4. Make sure the bugs are still there
+------------------------------------------
+4a. Run:
+    cd ~/dmem-protection/kernel && git grep -c 'if (!parent_dmemcs(limit_pool->cs))' HEAD -- kernel/cgroup/dmem.c
+    cd ~/dmem-protection/kernel && git grep -c 'READ_ONCE(ctest->emin)' HEAD -- kernel/cgroup/dmem.c
+    cd ~/dmem-protection/kernel && git grep -c 'dmem_cgroup_below_low(NULL, alloc_state->charge_pool)' HEAD -- drivers/gpu/drm/ttm/ttm_bo.c
+Expected exactly these three lines:
+    HEAD:kernel/cgroup/dmem.c:1
+    HEAD:kernel/cgroup/dmem.c:1
+    HEAD:drivers/gpu/drm/ttm/ttm_bo.c:1
+If one of them prints nothing or something else, STOP and tell the human:
+"The code these patches change is different now. Ask Claude to re-check
+before sending."
+
+4b. The mailing list archive blocks programs, so do not search it
+yourself. At CHECKPOINT A you will give the human these links to open in a
+web browser:
+    https://lore.kernel.org/all/?q=dfn%3Akernel%2Fcgroup%2Fdmem.c
+    https://lore.kernel.org/all/?q=dfb%3Admem_cgroup_state_evict_valuable
+
+
+STEP 5. Apply the patches
+-------------------------
+The patch files have a placeholder author ("REPLACE ME"). This command
+applies them one by one and replaces it with the human's git identity
+(this is NOT a sign-off). Run:
+    cd ~/dmem-protection/kernel && for p in ~/dmem-protection/files/000*.patch; do git am "$p" && git commit -q --amend --reset-author --no-edit || break; done
+Expected, exactly these three lines and no error:
+    Applying: cgroup/dmem: Respect protection if only the root cgroup is shared
+    Applying: cgroup/dmem: Don't store the calculated protection in the pools
+    Applying: drm/ttm: Check the protection of the evictor against each evictee
+If one of them fails, run "git am --abort" in ~/dmem-protection/kernel and
+STOP. Do not try to fix a conflict.
+
+Run:
+    cd ~/dmem-protection/kernel && git log --format='author: %an <%ae>' origin/drm-xe-next..HEAD | sort | uniq -c
+Expected: one line only, which starts with 3 and has the name and email
+from STEP 1. If not, STOP.
+
+Run:
+    cd ~/dmem-protection/kernel && git log --format=%B origin/drm-xe-next..HEAD | grep -c '^Signed-off-by:'
+Expected: 0 (grep exits with status 1 here; that is normal).
+
+Run:
+    cd ~/dmem-protection/kernel && git diff --stat origin/drm-xe-next HEAD
+Expected:
+     drivers/gpu/drm/ttm/ttm_bo.c | 70 ++++++++++++++++++++++++++++++++++++--------
+     include/linux/page_counter.h |  5 ++++
+     kernel/cgroup/dmem.c         | 63 +++++++--------------------------------
+     mm/page_counter.c            | 58 ++++++++++++++++++++++++++++++++++++
+     4 files changed, 132 insertions(+), 64 deletions(-)
+The numbers must match, the drawing of + and - may differ. Else STOP.
+
+
+STEP 6. Build the changed files with warnings as errors
+-------------------------------------------------------
+The first build prepares the kernel build system and can take 1 to 30
+minutes. Run these one at a time:
+    cd ~/dmem-protection/kernel && make -s O=../kbuild defconfig
+    cd ~/dmem-protection/kernel && ./scripts/config --file ../kbuild/.config -e CGROUPS -e CGROUP_DMEM -e MEMCG -e DRM -e DRM_XE -e EXPERT -e WERROR
+    cd ~/dmem-protection/kernel && make -s O=../kbuild olddefconfig
+    cd ~/dmem-protection/kernel && grep -E '^CONFIG_(CGROUP_DMEM|DRM_TTM|MEMCG|WERROR)=' ../kbuild/.config | sort
+The last command must print exactly these four lines:
+    CONFIG_CGROUP_DMEM=y
+    CONFIG_DRM_TTM=y
+    CONFIG_MEMCG=y
+    CONFIG_WERROR=y
+If any is missing, STOP.
+
+Run:
+    cd ~/dmem-protection/kernel && make -s O=../kbuild -j"$(nproc)" W=1 kernel/cgroup/dmem.o mm/page_counter.o drivers/gpu/drm/ttm/ttm_bo.o; echo "exit status: $?"
+Expected: no warnings, no errors, "exit status: 0". If a program or header
+is missing (for example "libelf", "openssl", "gelf.h"), STOP and show the
+error; the human installs the package. If it fails for any other reason,
+STOP.
+
+
+STEP 7. Optional: run the private test
+--------------------------------------
+Do this step only if the human gives you the path of
+PRIVATE-pretend-card-only-if-maintainers-ask.patch (see R11). Otherwise
+write "test not run on this machine" into your report and go on.
+It builds a small Linux kernel that runs as an ordinary program. It needs
+no GPU and no root, and takes some minutes. Replace TEST_FILE with that
+path. Run:
+    cd ~/dmem-protection/kernel && git worktree add --detach ~/dmem-protection/testtree origin/drm-xe-next
+    cd ~/dmem-protection/testtree && git apply TEST_FILE
+    cd ~/dmem-protection/testtree && ./tools/testing/ttm-play/run.sh ../um-build > ../test-without-fix.txt 2>&1; grep -c BROKEN ../test-without-fix.txt; grep -c ' ok ' ../test-without-fix.txt
+Expected: 12 and 7. That is right here: "BROKEN" are the bugs.
+    cd ~/dmem-protection/testtree && for p in ~/dmem-protection/files/000*.patch; do git apply "$p" || echo FAILED; done
+    cd ~/dmem-protection/testtree && ./tools/testing/ttm-play/run.sh ../um-build > ../test-with-fix.txt 2>&1; grep -c BROKEN ../test-with-fix.txt; grep -c ' ok ' ../test-with-fix.txt
+Expected: 0 and 19.
+If this step fails for any other reason, do not try to repair it. Write
+the error into your report for CHECKPOINT A and go on.
+
+
+STEP 8. Run the kernel style checker before signing
+---------------------------------------------------
+Run:
+    cd ~/dmem-protection/kernel && ./scripts/checkpatch.pl --strict -g origin/drm-xe-next..HEAD | grep -E '^(ERROR|WARNING|CHECK|total)'
+Expected, three times the same two lines (only the number of lines checked
+differs):
+    ERROR: Missing Signed-off-by: line(s)
+    total: 1 errors, 0 warnings, 0 checks, ... lines checked
+That one error is expected; the human fixes it by signing. Anything else:
+STOP.
+
+
+CHECKPOINT A. STOP and report to the human
+------------------------------------------
+Tell the human, in this order:
+  1. The git identity from STEP 1. Ask: "Is this the name and email you
+     used for your earlier kernel patches?"
+  2. The two links from STEP 4b. Ask the human to open both and look for
+     any patch from the last days that already changes how
+     dmem_cgroup_state_evict_valuable() decides, or from where the
+     protection is calculated. If there is one, everything stops here.
+  3. "With these bugs, a program can push the memory of other programs out
+     of video memory, although it is protected. That makes them slower,
+     nothing can be read or changed. Linux kernel rules
+     (security-bugs.rst) say that a bug found with AI help must be treated
+     as public, so it goes to the public lists, and the test stays
+     private. Do you agree? If not, stop here."
+  4. That STEP 5 (apply), STEP 6 (build) and STEP 8 (style check) passed,
+     and the lines from STEP 7 (or that the test was not run here).
+  5. Then ask the human to read the patches they are about to certify, by
+     running:
+         cd ~/dmem-protection/kernel && git log -p --reverse origin/drm-xe-next..HEAD
+     and the cover letter:
+         less ~/dmem-protection/files/cover.txt
+     and, only if they agree with all of it and can explain it, to sign
+     by typing themselves:
+         cd ~/dmem-protection/kernel && git rebase --signoff origin/drm-xe-next
+     and to reply "signed" when done.
+Wait. Do not continue until the human replies "signed".
+
+
+STEP 9. Verify the signatures
+-----------------------------
+Run:
+    cd ~/dmem-protection/kernel && git log --format='%(trailers:key=Signed-off-by)' origin/drm-xe-next..HEAD | grep . | sort | uniq -c
+Expected: one line only, which starts with 3 and has "Signed-off-by: NAME
+<EMAIL>" with the name and email from STEP 1. Else STOP.
+
+Run:
+    cd ~/dmem-protection/kernel && ./scripts/checkpatch.pl --strict -g origin/drm-xe-next..HEAD | grep -E '^(ERROR|WARNING|CHECK|total)'
+Expected: three lines, all starting with
+    total: 0 errors, 0 warnings, 0 checks
+Else STOP.
+
+
+CHECKPOINT B. The human runs every b4 command
+---------------------------------------------
+You run no b4 command (R2). Give the human these commands to run
+themselves, one at a time, in their terminal:
+    cd ~/dmem-protection/kernel
+    b4 prep -e origin/drm-xe-next
+    GIT_EDITOR="cp $HOME/dmem-protection/files/cover.txt" b4 prep --edit-cover
+    b4 prep --auto-to-cc
+    b4 prep --check
+    b4 send --dry-run
+The third command puts the text of cover.txt into the cover letter.
+"b4 prep --check" should end with "Success: 3, Warning: 0, Error: 0". The
+last command sends nothing.
+Ask the human to paste you the full output of the last command. Check
+that it contains (each line of a message starts with "| "):
+  - "Subject: [PATCH 0/3] cgroup/dmem, drm/ttm: Fix the protection of
+    cgroups against each other" (it may continue on the next line);
+  - three more messages, "[PATCH 1/3]" to "[PATCH 3/3]", with the titles
+    from STEP 5 in the same order (long titles continue on a second line);
+  - "To:" with dev@lankhorst.se, nat@pixelcluster.dev, tj@kernel.org,
+    hannes@cmpxchg.org, mkoutny@suse.com, matthew.brost@intel.com and
+    thomas.hellstrom@linux.intel.com (some names may be shown as
+    =?utf-8?q?...?=, that is correct); more names are fine;
+  - "Cc:" with intel-xe@lists.freedesktop.org, cgroups@vger.kernel.org,
+    dri-devel@lists.freedesktop.org, linux-mm@kvack.org,
+    stable@vger.kernel.org and the human's own address;
+  - in each of the three patches exactly one "Signed-off-by:" line, directly
+    after the line "Cc: <stable@vger.kernel.org> # v7.3+", and directly
+    followed by a line that is only "---";
+  - no line with "EDITME" anywhere;
+  - a "base-commit:" line near the end of the first message;
+  - "DRYRUN: Would have sent 4 messages".
+If anything differs, or b4 printed an error, STOP.
+Then tell the human:
+  "It looks right. Send it yourself with:
+       cd ~/dmem-protection/kernel && b4 send
+   Then paste me the Message-ID of the cover letter. If b4 does not print
+   it, open the copy of the email '[PATCH 0/3]' in your inbox (in Gmail:
+   the three dots, then 'Show original') and copy the 'Message-ID:' line."
+Wait for the human.
+
+
+STEP 10. After the human has sent it
+------------------------------------
+From the Message-ID the human pastes, remove the angle brackets < and >
+and build this link:
+    https://lore.kernel.org/dri-devel/MESSAGE_ID_WITHOUT_BRACKETS/
+Give the human the link and tell them:
+  - The archive can take minutes to show it.
+  - Because intel-xe@lists.freedesktop.org is in Cc, Intel's automatic test
+    system usually replies on the same thread with results of runs on real
+    graphics cards (lines like "CI.Patch_applied", "Xe.CI.BAT"). These
+    tests do not check the protection of cgroups, but they show if
+    something else breaks.
+  - Review replies go to their inbox. They answer them themselves, in
+    plain text, quoting the part they answer above their answer. Answers
+    to likely questions are in the file 3-NITPICKERS.md, which they got
+    together with these instructions. Bring anything they cannot answer
+    from the code to Claude before replying.
+  - If a maintainer wants only some of the patches, that is fine. They are
+    independent of each other.
+  - If a maintainer asks for the test, they send
+    PRIVATE-pretend-card-only-if-maintainers-ask.patch to that person
+    alone, not to the list, unless the maintainer asks for the list.
+  - Do not send the series again for at least a week.
+
+You are done. Do not do anything else.
+
+
+FACTS ABOUT THESE PATCHES (for reference only, do not act on them)
+------------------------------------------------------------------
+- Checked on 2026-12-23: they apply to drm-xe-next 98209c0af1b6, and also
+  to drm-misc-next, drm-misc-fixes, drm-tip, Linus Torvalds' tree and
+  v7.3. They build with W=1 and CONFIG_WERROR, and checkpatch reports only
+  the missing Signed-off-by before signing.
+- Not run on a real graphics card. The commit messages say so.
+- The commit messages and the cover letter already state that an AI coding
+  assistant helped, as the kernel's rules for tool-generated content
+  require. Do not remove those sentences.
+
+
+BUNDLE (base64 of a .tgz; used only by STEP 2)
+-----BEGIN DMEM-PROTECTION BUNDLE-----
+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
+8Ad8Amfm1o8AeAAA
+-----END DMEM-PROTECTION BUNDLE-----

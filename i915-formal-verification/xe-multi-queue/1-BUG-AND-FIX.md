@@ -1,5 +1,11 @@
 # A page fault waits while a worker sleeps
 
+> **Update 2026-12-24.** Version 1 is on Intel's list. Intel's short test run passed. Matthew Brost (Intel) answered that
+> he had thought about something similar, and that the driver's own note about which fault a worker holds (`cache.start`)
+> is enough, no new flag is needed
+> (https://lists.freedesktop.org/archives/intel-xe/2026-December/156749.html). Version 2 in `version-2/` does it that way:
+> a single file changes, model and all tests pass. Text below describes version 1.
+
 Real bug, yes. It happens while everything runs normally: nothing fails, nothing is torn down.
 A page fault can sit in xe's queue for as long as an unrelated slow fault takes, while a worker that could serve it sleeps.
 

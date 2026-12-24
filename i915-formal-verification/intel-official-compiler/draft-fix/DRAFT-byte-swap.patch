@@ -1,0 +1,27 @@
+DRAFT. NOT COMPILED, NOT TESTED (building this compiler needs a big machine).
+Made with help of an AI. Read it, understand it, build it and test it before
+you offer it. Write commit text yourself. Add your own Signed-off-by, project
+asks for it (CONTRIBUTING.md). Made against file of today's master branch
+(read on 2026-12-24).
+
+Title:  Do not swap bytes in place when source and result share a register
+Text:   (write this yourself)
+
+--- a/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
++++ b/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
+@@ -21896,6 +21896,15 @@
+ 
+   CVariable *SrcB = m_currShader->GetNewAlias(Src, ISA_TYPE_UB, 0, 0);
+   if (nBytes == 2 || nBytes == 4) {
++    // Bytes are moved one after another. If the source shares its register with
++    // the result, a byte would be overwritten before it is read.
++    if (getBaseVariable(Src) == getBaseVariable(Dst)) {
++      CVariable *Tmp = m_currShader->GetNewVariable(Src);
++      m_encoder->Copy(Tmp, Src);
++      m_encoder->Push();
++      SrcB = m_currShader->GetNewAlias(Tmp, ISA_TYPE_UB, 0, 0);
++    }
++
+     CVariable *DstB = m_currShader->GetNewAlias(Dst, ISA_TYPE_UB, 0, 0);
+ 
+     // Generating byte mov

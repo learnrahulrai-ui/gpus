@@ -1,0 +1,160 @@
+# Intel's official graphics compiler gives wrong answers: what, why, repair
+
+State on 2026-12-24: not reported yet, not run on a real Intel chip. Found and written with help of an AI coding assistant.
+
+## Words first
+
+- **Graphics chip**: runs one small program many times side by side. Each copy is called a **lane**.
+- **OpenCL, SYCL, oneAPI**: ways to write such programs. Used by science, video, password tools, AI.
+- **IGC**: Intel's own official compiler. It turns those programs into machine code. Same compiler on Linux, on Windows and in data centers. (It is not Mesa. Mesa is another project, for games.)
+- **Register**: a small memory slot inside chip. A 32-bit slot holds four bytes.
+- **Byte swap**: turn order of bytes around. Needed all the time: network data, file formats, checksums, encryption, because machines disagree about byte order.
+
+## How I found it
+
+1. I wrote a program that makes up random small OpenCL kernels and calculates right answer by itself.
+2. Intel's compiler translates them. No chip needed.
+3. My model of an Intel chip executes that machine code.
+4. Where answers differ, a tool shrinks that kernel until only a few lines are left.
+5. Then I read machine code by eye, and look for reason in Intel's public source.
+
+About 40 kernels per half second, so many thousand tries per minute.
+
+---
+
+## Which is strongest?
+
+| | A. rotate | B. byte swap | C. broadcast |
+|---|---|---|---|
+| visible in Intel's own machine code | yes | yes | yes |
+| real program found which is hit | yes, XMRig and relatives | no, about 120 files tried | not searched |
+| seen on a real chip | yes, its sister form (minus on number), by TornadoVM people | not yet | not yet |
+| chips | Ice Lake (2019) and newer | all since Skylake (2015) | newest ones and data center |
+| repair | very small | small | small |
+
+---
+
+# A. Rotate goes in wrong direction   (report this first)
+
+**Rotate**: push bits to left, what falls out comes back in on right side. Building block of encryption, checksums, random numbers.
+
+Usual way to write "rotate right by y":   `rotate(x, 32 - y)`   or   `rotate(x, -y)`.
+
+What comes out: rotate LEFT by y. Also `rotate(-x, 7)` gives `rotate(x, 7)`: minus is gone.
+
+**Why, step by step**
+
+1. Many chip instructions can take a minus sign along on their input for free. Compiler loves that: it saves a step.
+2. Function that handles rotate asks for its inputs with "minus allowed".
+3. But rotate instruction of chip has no place for a minus. Intel's own manual says so: "Source Modifier: false" (documentation/visa/instructions/ROL.md).
+4. Last stage throws minus away without a word.
+
+**Where**: `MatchFunnelShiftRotate()` in `IGC/Compiler/CISACodeGen/PatternMatchPass.cpp`. Still so in today's source.
+
+**Repair**: ask for inputs with "minus not allowed". Two words, see `draft-fix/DRAFT-rotate.patch`.
+
+**A real program is hit**
+
+- XMRig is a well-known open program for mining. It has this line, and so have its relatives kawpowminer and ProgPoW:
+
+      #define ROTR32(x, n) rotate((x), (uint32_t)(32-n))
+
+- For KawPow it writes itself a new random program every few minutes. I let its own unchanged code write four of them and gave them to Ubuntu's normal Intel package.
+- Three of them ask for "rotate right" by an amount taken from data. In machine code no "rotate right" is left. All became "rotate left". Results are wrong.
+- Fourth one happens to have no such rotate. It is right. Same program, same compiler: only this rotate makes a difference.
+- Honest: these miners name AMD and Nvidia as their cards, not Intel. XMRig's code does know a setting "INTEL".
+
+**A real chip has shown a relative of it**: TornadoVM (runs Java on graphics chips), issue 1339, Intel UHD 770: `rotate(-x, k)` loses its minus. They did not know why.
+
+**Who is hit**: every chip from Ice Lake (2019) on.
+- `rotate(-x, k)`, `rotate(abs(x), k)`: all versions I have, old and new.
+- `rotate(x, 32 - y)`: Ubuntu 24.04 package, Debian, conda. Newest Linux builds are right there by luck: they are built with a newer LLVM (a big public compiler kit inside), which rewrites this form before Intel's step sees it.
+
+---
+
+# B. Byte swap inside an `if` destroys data
+
+What a programmer writes:
+
+    if (data_has_other_byte_order) {
+        a = swap bytes of a;
+        b = swap bytes of b;
+        c = swap bytes of c;
+        d = swap bytes of d;
+    }
+    ... use a, b, c, d ...
+
+What should come out: `AA BB CC DD` becomes `DD CC BB AA`.
+What comes out:       `AA BB CC DD` becomes `DD CC CC DD`.
+
+**Why, step by step**
+
+1. Compiler has a step which decides who shares a register. Old `x` is not needed any more after swap. So old `x` and new `x` get same register. That saves space and is correct for normal instructions, because an instruction reads all its inputs before it writes.
+2. But chip has no single "swap bytes" instruction. Another step writes it as four moves, one byte each.
+3. Machine code, all in register r34:
+
+       byte 3 := byte 0
+       byte 0 := byte 3      <- old byte 3 is already gone
+       byte 2 := byte 1
+       byte 1 := byte 2      <- old byte 2 is already gone
+
+4. Nobody kept old bytes aside. Half of number is lost.
+
+**What was in engineer's head**
+
+- Writer of byte swap function believed: "source and result are different registers".
+- Writer of register sharing believed: "every operation reads everything before it writes".
+- Each belief is fine alone. Together they destroy data.
+- They knew this trap! In a neighbouring function (shuffle) a comment says result cannot be written right away "because it may overwrite `src` values". In byte swap function nobody thought of it.
+
+**Where**: `EmitPass::emitLLVMbswap()` in `IGC/Compiler/CISACodeGen/EmitVISAPass.cpp`. Still so in today's source.
+
+**Repair**: if both share a register, copy source aside first. Few lines, see `draft-fix/DRAFT-byte-swap.patch`.
+
+**Who is hit**: every Intel graphics chip I could check, from Skylake (2015) to Panther Lake. Every compiler version I could check, from 2023 to December 2026, also normal package of Ubuntu 24.04. It does not matter how swap is written: with plain shifts, or with `as_uchar4(x).s3210`. 16-bit and 32-bit numbers. 64-bit is right.
+
+**When exactly it strikes** (measured)
+
+- An `if` which stays a real jump in machine code. That is so when four or more numbers are swapped in it (tried: 4, 8, 16), or when something else sits there too, like storing a value.
+- Same number is used after that `if`, no matter which way program went.
+
+**When it does not happen**
+
+- No `if` around it.
+- Only one, two or three numbers swapped and nothing else in that `if`: then compiler removes jump.
+- Number is not used any more after that `if`.
+
+**Real programs**: I sent kernels of real programs through Intel's compiler: 21 modules of hashcat (password tool) which swap bytes inside an `if` or belong to such code, darktable (photos), pyFAI and silx (X-ray science), ufo-filters (images). None is damaged. In hashcat, numbers are not used after that `if`. So: fault is certain and natural code triggers it, but I know no victim by name.
+
+---
+
+# C. Half of lanes take a value from a wrong lane
+
+    x ^ sub_group_broadcast(x, 0)        x is a 64-bit number
+
+**Broadcast**: all lanes take value of one chosen lane, here lane 0.
+
+What comes out with 32 lanes: lanes 0 to 15 are right. Lanes 16 to 31 take value of lane 16 instead of lane 0.
+
+**Why, step by step**
+
+1. 32 lanes are too wide for one step here, so compiler splits work into two halves.
+2. For second half it moves on in its source by 16 lanes. Correct for normal values.
+3. It does not move on if value is "same for all lanes". It asks that about variable.
+4. But variable is different in each lane. Only this *reading* of it is "one lane for all". Right question about wrong thing.
+
+**Where**: `EmitBitwiseI64Halves()` and four sister functions in `EmitVISAPass.cpp`. Still so in today's source.
+
+**Repair**: also ask how source is read. See `draft-fix/DRAFT-broadcast.patch`.
+
+**Who is hit**: chips with wide registers: Ponte Vecchio (data centers), Lunar Lake, Battlemage, Panther Lake. 64-bit `and`, `or`, `xor` with a broadcast value. All versions I have which know these chips.
+
+**Real programs**: I know none which does this.
+
+---
+
+# Small ones (do not report first)
+
+- `add_sat(x, x)` with 64-bit numbers ("add, but stop at limit"): every negative number gives garbage, in builds with newest LLVM (Ubuntu graphics archive, Arch). Reason: step in `CustomSafeOptPass.cpp` turns "if first is false, do not look at second" into plain "and". Newer LLVM trusts that "and" too much.
+- `mad_sat(x, 0, z)` with negative 64-bit x gives smallest number instead of z. Comes from a public helper library.
+- Dot product of small signed numbers, when an input was widened from 16 bit: machine code no longer says that numbers are signed (seen in 2.44.5).

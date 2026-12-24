@@ -1,0 +1,538 @@
+INSTRUCTIONS FOR AN AI AGENT: PREPARE A SERIES OF SIX LINUX KERNEL PATCHES
+FOR SUBMISSION
+(drm/xe: Fix PTE state tracking around madvise, remap and scratch pages)
+
+You are helping a human submit SIX patches, as one series, to the Intel xe
+GPU driver mailing list (intel-xe@lists.freedesktop.org). You prepare and
+check everything. The human signs and sends. Follow every step in order.
+Do not skip steps. Do not improvise.
+
+The patches and the text of the cover letter are inside this file, as a
+block of base64 text at the very end (the "bundle").
+
+
+WHAT THE HUMAN WILL DO (so you know where you stop)
+---------------------------------------------------
+At CHECKPOINT A the human reads the patches and runs one command that adds
+their Signed-off-by line to each. At CHECKPOINT B the human runs every
+"b4" command, including the one that sends. You never do any of these.
+
+
+HARD RULES (break none of these, ever)
+--------------------------------------
+R1. Never add a Signed-off-by line. Never run "git commit -s",
+    "git commit --signoff", "git am -s", "git rebase --signoff" or
+    "git format-patch -s". Linux kernel rules
+    (Documentation/process/coding-assistants.rst) forbid AI agents from
+    adding Signed-off-by; only the human may certify it.
+R2. Never send email by any means. Those same kernel rules say that an
+    assistant must never send anything itself. Never run "b4" ("b4 prep"
+    writes a cover letter in the name of the human, "b4 send" sends),
+    "git send-email", "mail" or "sendmail". Only "b4 --version" is
+    allowed.
+R3. Never change the code or the commit message of a patch. Never resolve
+    a conflict by hand. Never run "git rebase".
+R4. Never push, post or upload anything anywhere.
+R5. Work only inside the folder ~/xe-pte-notes. The only exception is
+    STEP 3, which may read an older kernel folder and add a work tree to
+    it.
+R6. Never use "sudo". If a tool or package is missing, STOP and tell the
+    human what is missing.
+R7. Never print a password. When you list git settings, filter out every
+    line that contains "pass".
+R8. After every command, show the human the full output.
+R9. When a step says STOP, stop immediately, tell the human exactly what
+    happened (paste the output), and wait for their reply. If anything
+    differs from what a step says to expect, STOP.
+R10. Shell variables may not survive between your commands, so always
+    use the full paths written below.
+R11. The human may have a file named
+    PRIVATE-pte-notes-test-only-if-maintainers-ask.patch. It triggers the
+    bugs. Linux kernel rules (Documentation/process/security-bugs.rst) say
+    that such a test for a bug found with AI help stays private until a
+    maintainer asks for it. Never commit it, never attach it, never quote
+    it.
+
+
+STEP 1. Check the machine
+-------------------------
+Run:
+    uname -sm
+Expected: "Linux x86_64". If not, STOP.
+
+Run:
+    for t in git make gcc flex bison bc perl python3 sha256sum base64 tar gzip sed patch; do command -v "$t" >/dev/null || echo "MISSING: $t"; done
+Expected: no output. If anything prints MISSING, STOP.
+
+Run:
+    git config user.name
+    git config user.email
+Write down the name and the email. They must be the ones the human used
+for their earlier kernel patches. You will ask at CHECKPOINT A. If either
+is empty, STOP.
+
+Run:
+    command -v b4 && b4 --version
+If b4 is not installed, STOP and tell the human: "b4 is missing here. Use
+the machine you sent your earlier kernel patches from."
+
+
+STEP 2. Unpack the bundle
+-------------------------
+Run:
+    mkdir -p ~/xe-pte-notes/files
+
+Find this instructions file on disk. If the human uploaded it or pasted
+it, your tool may have saved it as a file (look in your uploads folder);
+if you cannot find it, ask the human for its path. Then run, with
+INSTRUCTIONS_FILE replaced by that full path:
+    sed -n '/^-----BEGIN XE-PTE-NOTES BUNDLE-----$/,/^-----END XE-PTE-NOTES BUNDLE-----$/p' INSTRUCTIONS_FILE | sed '1d;$d' > ~/xe-pte-notes/bundle.b64
+Only if this file is not on disk anywhere: use your file-writing tool to
+write every line between the two marker lines at the end of this file (not
+the marker lines themselves) into ~/xe-pte-notes/bundle.b64, copying them
+exactly.
+
+Run:
+    base64 -d -i ~/xe-pte-notes/bundle.b64 > ~/xe-pte-notes/bundle.tgz && sha256sum ~/xe-pte-notes/bundle.tgz
+Expected hash:
+    05bc4868f0fe536a9ac16adf6890d1b911f15f5a4542fc66510ded2885555f90
+If the hash differs and you copied the lines by hand, copy them once
+more. If it still differs, STOP and ask the human to upload this
+instructions file as a file, so that you can use the sed command.
+
+Run:
+    tar -xzf ~/xe-pte-notes/bundle.tgz -C ~/xe-pte-notes/files && cd ~/xe-pte-notes/files && sha256sum *
+Expected exactly these lines:
+    850178767939c1e215f0733059dac96beb0c3d921ea376e05c3bdf13a16a0c5a  0001-drm-xe-madvise-Flush-the-TLB-for-everything-that-get.patch
+    55fff9f2527deeebcaa250099d4ae5740f6c9b4e064274013ea736831ed06d5c  0002-drm-xe-madvise-Rebind-zapped-VMAs-in-VMs-without-pag.patch
+    90f321e855ede22fa169c21310555007c8d21ed996b4bbd20dd670375909dc5e  0003-drm-xe-Keep-tile_invalidated-when-a-remap-leaves-PTE.patch
+    ae47e1b235d6fa506d7d86c267cb6951bac171f386d04358b1fec964851e8b2a  0004-drm-gpuvm-Don-t-split-DRM_GPUVA_SPARSE-mappings-for-.patch
+    19abeae49218d9e6a24274ea025be0ea83985ea6414805f00f981929fe90b046  0005-drm-xe-Reject-a-CPU-address-mirror-in-VMs-with-scrat.patch
+    c89532cd5392f44c9938528e4616a7670d19e96f58ee1636fe35cd96fea80bcd  0006-drm-xe-Don-t-skip-the-rebind-of-a-VMA-which-has-no-P.patch
+    dd5649011ac361cb07fb1d32e00c04d813bfca617475a91d7df447e2f8b4580f  cover.txt
+If anything differs, STOP.
+
+
+STEP 3. Get the xe kernel source
+--------------------------------
+Run:
+    ls -d ~/xe-page-reclaim/kernel/.git ~/xe-userptr/kernel/.git ~/xe-pagefault/kernel/.git 2>/dev/null | head -1
+
+If it prints a path, a tree from an earlier patch is there. Reuse it with
+a separate work tree, which does not touch the earlier work. OLDTREE is
+the printed path without "/.git" at the end:
+    cd OLDTREE && git fetch origin drm-xe-next
+    cd OLDTREE && git worktree add -b pte-notes ~/xe-pte-notes/kernel origin/drm-xe-next
+
+If it prints nothing, download the tree. This is large and can take 10 to
+60 minutes. Allow it time.
+    cd ~/xe-pte-notes && git clone --shallow-since=2026-07-01 --single-branch --branch drm-xe-next https://gitlab.freedesktop.org/drm/xe/kernel.git kernel
+    cd ~/xe-pte-notes/kernel && git switch -c pte-notes
+
+If any of these fails, STOP.
+
+The commits which the patches name may be older than your copy of the
+history. Run these two, the first one can take some minutes:
+    cd ~/xe-pte-notes/kernel && for c in ada7486c5668db542a7d361268df931aca5b726a 81d11b9d6625d3c2a9ecf68f41f3575e653c0ac7 baf1638c095686ad970aecee4ca9446c1de18dad ae28e34400aab0dc4876eac83766fa9731f9901c 5ad6af5c91e9b942c44b657122270d935db3a813 5b658b7e89c3126906545226c1e73817763db08a; do git cat-file -e "$c^{commit}" 2>/dev/null || echo "$c"; done | xargs -r git fetch -q --depth 2 origin
+    cd ~/xe-pte-notes/kernel && for c in ada7486c5668 81d11b9d6625 baf1638c0956 ae28e34400aa 5ad6af5c91e9 5b658b7e89c3; do git log -1 --abbrev=12 --format='%h ("%s")' $c; done
+The last command must print exactly these six lines:
+    ada7486c5668 ("drm/xe: Implement madvise ioctl for xe")
+    81d11b9d6625 ("drm/xe: Adjust tile_present mask when skipping rebinds")
+    baf1638c0956 ("drm/gpuvm: Introduce drm_gpuvm_madvise_ops_create")
+    ae28e34400aa ("drm/xe: Allow scratch page under fault mode for certain platform")
+    5ad6af5c91e9 ("drm/xe: Assume large page size if VMA not yet bound")
+    5b658b7e89c3 ("drm/xe: Clear scratch page on vm_bind")
+Else STOP.
+
+
+STEP 4. Make sure the bugs are still there
+------------------------------------------
+4a. Run:
+    cd ~/xe-pte-notes/kernel && git grep -c 'xe_zap_ptes_in_madvise_range(vm, start, end)' HEAD -- drivers/gpu/drm/xe/xe_vm_madvise.c
+Expected exactly:
+    HEAD:drivers/gpu/drm/xe/xe_vm_madvise.c:1
+If it prints nothing or something else, STOP and tell the human: "The code
+these patches change is different now. Ask Claude to re-check before
+sending."
+
+4b. The mailing list archive blocks programs, so do not search it
+yourself. At CHECKPOINT A you will give the human these links to open in a
+web browser:
+    https://lore.kernel.org/intel-xe/?q=dfn%3Axe_vm_madvise.c
+    https://lore.kernel.org/intel-xe/?q=dfb%3Atile_invalidated
+
+
+STEP 5. Apply the patches
+-------------------------
+The patch files have a placeholder author ("REPLACE ME"). This command
+applies them one by one and replaces it with the human's git identity
+(this is NOT a sign-off). Run:
+    cd ~/xe-pte-notes/kernel && for p in ~/xe-pte-notes/files/000*.patch; do git am "$p" && git commit -q --amend --reset-author --no-edit || break; done
+Expected, exactly these six lines and no error:
+    Applying: drm/xe/madvise: Flush the TLB for everything that gets zapped
+    Applying: drm/xe/madvise: Rebind zapped VMAs in VMs without page faults
+    Applying: drm/xe: Keep tile_invalidated when a remap leaves PTEs in place
+    Applying: drm/gpuvm: Don't split DRM_GPUVA_SPARSE mappings for madvise
+    Applying: drm/xe: Reject a CPU address mirror in VMs with scratch pages
+    Applying: drm/xe: Don't skip the rebind of a VMA which has no PTEs yet
+If one of them fails, run "git am --abort" in ~/xe-pte-notes/kernel and
+STOP. Do not try to fix a conflict.
+
+Run:
+    cd ~/xe-pte-notes/kernel && git log --format='author: %an <%ae>' origin/drm-xe-next..HEAD | sort | uniq -c
+Expected: one line only, which starts with 6 and has the name and email
+from STEP 1. If not, STOP.
+
+Run:
+    cd ~/xe-pte-notes/kernel && git log --format=%B origin/drm-xe-next..HEAD | grep -c '^Signed-off-by:'
+Expected: 0 (grep exits with status 1 here; that is normal).
+
+Run:
+    cd ~/xe-pte-notes/kernel && git diff --stat origin/drm-xe-next HEAD
+Expected:
+     drivers/gpu/drm/drm_gpuvm.c        |  7 ++++-
+     drivers/gpu/drm/xe/xe_vm.c         | 55 +++++++++++++++++++++++++-------------
+     drivers/gpu/drm/xe/xe_vm_madvise.c | 40 ++++++++++++++++++++++++---
+     include/uapi/drm/xe_drm.h          |  8 +++---
+     4 files changed, 84 insertions(+), 26 deletions(-)
+The numbers must match, the drawing of + and - may differ. Else STOP.
+
+
+STEP 6. Build the changed files with warnings as errors
+-------------------------------------------------------
+The first build prepares the kernel build system and can take 1 to 30
+minutes. Run these one at a time:
+    cd ~/xe-pte-notes/kernel && make -s O=../kbuild defconfig
+    cd ~/xe-pte-notes/kernel && ./scripts/config --file ../kbuild/.config -e DRM -e DRM_XE -e PCI_IOV -e DRM_XE_DEBUG -e EXPERT -e WERROR -e MEMORY_HOTPLUG -e MEMORY_HOTREMOVE -e ZONE_DEVICE -e DRM_XE_GPUSVM -e DRM_XE_PAGEMAP
+    cd ~/xe-pte-notes/kernel && make -s O=../kbuild olddefconfig
+    cd ~/xe-pte-notes/kernel && grep -E '^CONFIG_(DRM_XE|DRM_XE_DEBUG|WERROR|DRM_XE_GPUSVM|DRM_XE_PAGEMAP)=' ../kbuild/.config | sort
+The last command must print exactly these five lines:
+    CONFIG_DRM_XE=y
+    CONFIG_DRM_XE_DEBUG=y
+    CONFIG_DRM_XE_GPUSVM=y
+    CONFIG_DRM_XE_PAGEMAP=y
+    CONFIG_WERROR=y
+If any is missing, STOP.
+
+Run:
+    cd ~/xe-pte-notes/kernel && make -s O=../kbuild -j"$(nproc)" W=1 drivers/gpu/drm/drm_gpuvm.o drivers/gpu/drm/xe/xe_vm.o drivers/gpu/drm/xe/xe_vm_madvise.o; echo "exit status: $?"
+Expected: no warnings, no errors, "exit status: 0". If a program or header
+is missing (for example "libelf", "openssl", "gelf.h"), STOP and show the
+error; the human installs the package. If it fails for any other reason,
+STOP.
+
+
+STEP 7. Optional: run the private test
+--------------------------------------
+Do this step only if the human gives you the path of
+PRIVATE-pte-notes-test-only-if-maintainers-ask.patch (see R11). Otherwise
+write "test not run on this machine" into your report and go on.
+It builds a small Linux kernel that runs as an ordinary program. It needs
+no GPU and no root, and takes a few minutes. Replace TEST_FILE with that
+path. Run:
+    cd ~/xe-pte-notes/kernel && git worktree add --detach ~/xe-pte-notes/testtree origin/drm-xe-next
+    cd ~/xe-pte-notes/testtree && git apply TEST_FILE
+    cd ~/xe-pte-notes/testtree && ./tools/testing/kunit/kunit.py run --raw_output --build_dir=../um-build --kunitconfig=drivers/gpu/drm/xe/.kunitconfig --kconfig_add CONFIG_DRM_XE_DEBUG=y 'xe_[hr][ie][nm]*' > ../test-without-fix.txt 2>&1; grep -E '^    (not )?ok [0-9]+ ' ../test-without-fix.txt
+Expected: 8 lines, all of them "not ok". That is right here: these are the
+bugs.
+    cd ~/xe-pte-notes/testtree && for p in ~/xe-pte-notes/files/000*.patch; do git apply "$p" || echo FAILED; done
+    cd ~/xe-pte-notes/testtree && ./tools/testing/kunit/kunit.py run --raw_output --build_dir=../um-build --kunitconfig=drivers/gpu/drm/xe/.kunitconfig --kconfig_add CONFIG_DRM_XE_DEBUG=y 'xe_[hr][ie][nm]*' > ../test-with-fix.txt 2>&1; grep -E '^    (not )?ok [0-9]+ ' ../test-with-fix.txt
+Expected: 8 lines. "not ok" only for "hm_gpu_follows_program_memory", "ok"
+for the other seven. The one that fails is about something else, which is
+not part of these patches.
+    cd ~/xe-pte-notes/testtree && ./tools/testing/kunit/kunit.py run --raw_output --build_dir=../um-build --kunitconfig=drivers/gpu/drm/xe/.kunitconfig --kconfig_add CONFIG_DRM_XE_DEBUG=y 'xe_life*' > ../test-random.txt 2>&1; grep -E '^    (not )?ok [0-9]+ |^# Totals' ../test-random.txt
+Expected: two lines with "ok", and "# Totals: pass:20 fail:0 skip:0
+total:20".
+If this step fails for any other reason, do not try to repair it. Write
+the error into your report for CHECKPOINT A and go on.
+
+
+STEP 8. Run the kernel style checker before signing
+---------------------------------------------------
+Run:
+    cd ~/xe-pte-notes/kernel && ./scripts/checkpatch.pl --strict -g origin/drm-xe-next..HEAD | grep -E '^(ERROR|WARNING|CHECK|total)'
+Expected, six times the same two lines (only the number of lines checked
+differs):
+    ERROR: Missing Signed-off-by: line(s)
+    total: 1 errors, 0 warnings, 0 checks, ... lines checked
+That one error is expected; the human fixes it by signing. Anything else:
+STOP.
+
+
+CHECKPOINT A. STOP and report to the human
+------------------------------------------
+Tell the human, in this order:
+  1. The git identity from STEP 1. Ask: "Is this the name and email you
+     used for your earlier kernel patches?"
+  2. The two links from STEP 4b. Ask the human to open both and look for
+     any patch from the last days that already changes what madvise zaps or
+     flushes, or what happens to tile_invalidated. If there is one,
+     everything stops here.
+  3. "The first bug can damage memory of other programs, so somebody may
+     call it a security bug. Linux kernel rules (security-bugs.rst) say
+     that a bug found with AI help must be treated as public, so it goes
+     to the public list, and the test stays private. Do you agree? If not,
+     stop here."
+  4. That STEP 5 (apply), STEP 6 (build) and STEP 8 (style check) passed,
+     and the lines from STEP 7 (or that the test was not run here).
+  5. Then ask the human to read the patches they are about to certify, by
+     running:
+         cd ~/xe-pte-notes/kernel && git log -p --reverse origin/drm-xe-next..HEAD
+     and the cover letter:
+         less ~/xe-pte-notes/files/cover.txt
+     and, only if they agree with all of it and can explain it, to sign
+     by typing themselves:
+         cd ~/xe-pte-notes/kernel && git rebase --signoff origin/drm-xe-next
+     and to reply "signed" when done.
+Wait. Do not continue until the human replies "signed".
+
+
+STEP 9. Verify the signatures
+-----------------------------
+Run:
+    cd ~/xe-pte-notes/kernel && git log --format='%(trailers:key=Signed-off-by)' origin/drm-xe-next..HEAD | grep . | sort | uniq -c
+Expected: one line only, which starts with 6 and has "Signed-off-by: NAME
+<EMAIL>" with the name and email from STEP 1. Else STOP.
+
+Run:
+    cd ~/xe-pte-notes/kernel && ./scripts/checkpatch.pl --strict -g origin/drm-xe-next..HEAD | grep -E '^(ERROR|WARNING|CHECK|total)'
+Expected: six lines, all starting with
+    total: 0 errors, 0 warnings, 0 checks
+Else STOP.
+
+
+CHECKPOINT B. The human runs every b4 command
+---------------------------------------------
+You run no b4 command (R2). Give the human these commands to run
+themselves, one at a time, in their terminal:
+    cd ~/xe-pte-notes/kernel
+    b4 prep -e origin/drm-xe-next
+    GIT_EDITOR="cp $HOME/xe-pte-notes/files/cover.txt" b4 prep --edit-cover
+    b4 prep --auto-to-cc
+    b4 prep --check
+    b4 send --dry-run
+The third command puts the text of cover.txt into the cover letter.
+"b4 prep --check" should end with "Success: 6, Warning: 0, Error: 0". The
+last command sends nothing.
+Ask the human to paste you the full output of the last command. Check
+that it contains (each line of a message starts with "| "):
+  - "Subject: [PATCH 0/6] drm/xe: Fix PTE state tracking around madvise,
+    remap" followed on the next line by "and scratch pages";
+  - six more messages, "[PATCH 1/6]" to "[PATCH 6/6]", with the titles
+    from STEP 5 in the same order (long titles continue on a second line);
+  - "To:" with matthew.brost@intel.com, thomas.hellstrom@linux.intel.com
+    (the name may be shown as =?utf-8?q?Thomas_Hellstr=C3=B6m?=, that is
+    correct), rodrigo.vivi@intel.com and dakr@kernel.org; more names are
+    fine;
+  - "Cc:" with intel-xe@lists.freedesktop.org,
+    dri-devel@lists.freedesktop.org and the human's own address;
+  - in each of the six patches exactly one "Signed-off-by:" line, directly
+    after the "Fixes:" line, and directly followed by a line that is only
+    "---";
+  - no line with "EDITME" anywhere;
+  - a "base-commit:" line near the end of the first message;
+  - "DRYRUN: Would have sent 7 messages".
+If anything differs, or b4 printed an error, STOP.
+Then tell the human:
+  "It looks right. Send it yourself with:
+       cd ~/xe-pte-notes/kernel && b4 send
+   Then paste me the Message-ID of the cover letter. If b4 does not print
+   it, open the copy of the email '[PATCH 0/6]' in your inbox (in Gmail:
+   the three dots, then 'Show original') and copy the 'Message-ID:' line."
+Wait for the human.
+
+
+STEP 10. After the human has sent it
+------------------------------------
+From the Message-ID the human pastes, remove the angle brackets < and >
+and build this link:
+    https://lore.kernel.org/intel-xe/MESSAGE_ID_WITHOUT_BRACKETS/
+Give the human the link and tell them:
+  - The archive can take minutes to show it.
+  - Intel's automatic test system usually replies on the same thread with
+    results (lines like "CI.Patch_applied", "Xe.CI.BAT"). The test
+    xe_vm@single-op-map-mirror-over-bound is expected to be skipped with
+    patch 5; the commit message says why.
+  - Review replies go to their inbox. They answer them themselves, in
+    plain text, quoting the part they answer above their answer. Answers
+    to likely questions are in the file 3-NITPICKERS.md, which they got
+    together with these instructions. Bring anything they cannot answer
+    from the code to Claude before replying.
+  - If a maintainer wants only some of the patches, that is fine. Patch 2
+    needs patch 1, all others are independent.
+  - If a maintainer asks for the test, they send
+    PRIVATE-pte-notes-test-only-if-maintainers-ask.patch to that person
+    alone, not to the list, unless the maintainer asks for the list.
+  - Do not send the series again for at least a week.
+
+You are done. Do not do anything else.
+
+
+FACTS ABOUT THESE PATCHES (for reference only, do not act on them)
+------------------------------------------------------------------
+- Checked on 2026-12-23: they apply to drm-xe-next 98209c0af1b6, each of
+  them builds with W=1 and CONFIG_WERROR, and checkpatch reports only the
+  missing Signed-off-by before signing.
+- Not run on Intel hardware. The commit messages say so.
+- The commit messages and the cover letter already state that an AI coding
+  assistant helped, as the kernel's rules for tool-generated content
+  require. Do not remove those sentences.
+
+
+BUNDLE (base64 of a .tgz; used only by STEP 2)
+-----BEGIN XE-PTE-NOTES BUNDLE-----
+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
+-----END XE-PTE-NOTES BUNDLE-----

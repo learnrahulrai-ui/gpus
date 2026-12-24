@@ -1,0 +1,69 @@
+DRAFT. NOT COMPILED, NOT TESTED (building this compiler needs a big machine).
+Made with help of an AI. Read it, understand it, build it and test it before
+you offer it. Write commit text yourself. Add your own Signed-off-by, project
+asks for it (CONTRIBUTING.md). Made against file of today's master branch
+(read on 2026-12-24).
+
+Title:  Read the same element in both SIMD16 halves of a broadcast source
+Text:   (write this yourself)
+
+--- a/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
++++ b/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
+@@ -2635,6 +2635,12 @@
+   }
+ }
+ 
++// A broadcast is read with region <0;1,0>: all lanes take the same element, so
++// the second SIMD16 half has to read that same element again.
++static bool IsScalarRegion(const SSource &source) {
++  return source.region_set && source.region[0] == 0 && source.region[1] == 1 && source.region[2] == 0;
++}
++
+ // Emits a bitwise ALU instruction on 32-bit halves of i64 operands.
+ // When isI64Half[i] is true, the corresponding source is treated as the
+ // i64 value's DWORD half selected by extractIdx.
+@@ -2667,7 +2673,7 @@
+         m_encoder->SetSrcSubReg(i, subReg);
+       } else {
+         SetSourceModifiers(i, sources[i]);
+-        if (needsSplit && part > 0 && !src[i]->IsUniform()) {
++        if (needsSplit && part > 0 && !src[i]->IsUniform() && !IsScalarRegion(sources[i])) {
+           int numberOfLanes = numLanes(m_currShader->m_SIMDSize);
+           int base = sources[i].SIMDOffset * numberOfLanes + sources[i].elementOffset;
+           m_encoder->SetSrcSubReg(i, base + 16);
+@@ -2715,7 +2721,7 @@
+           m_encoder->SetSrcSubReg(op, subReg);
+         } else {
+           SetSourceModifiers(op, sources[idx]);
+-          if (needsSplit && part > 0 && !src[op]->IsUniform()) {
++          if (needsSplit && part > 0 && !src[op]->IsUniform() && !IsScalarRegion(sources[idx])) {
+             int numberOfLanes = numLanes(m_currShader->m_SIMDSize);
+             int base = sources[idx].SIMDOffset * numberOfLanes + sources[idx].elementOffset;
+             m_encoder->SetSrcSubReg(op, base + 16);
+@@ -2762,7 +2768,7 @@
+         m_encoder->SetSrcSubReg(0, subReg);
+       } else {
+         SetSourceModifiers(0, sources[half]);
+-        if (needsSplit && part > 0 && !src->IsUniform()) {
++        if (needsSplit && part > 0 && !src->IsUniform() && !IsScalarRegion(sources[half])) {
+           int numberOfLanes = numLanes(m_currShader->m_SIMDSize);
+           int base = sources[half].SIMDOffset * numberOfLanes + sources[half].elementOffset;
+           m_encoder->SetSrcSubReg(0, base + 16);
+@@ -2802,7 +2808,7 @@
+     for (unsigned part = 0; part < numParts; ++part) {
+       if (!src->IsImmediate())
+         SetSourceModifiers(0, sources[e]);
+-      if (needsSplit && part > 0 && !src->IsUniform()) {
++      if (needsSplit && part > 0 && !src->IsUniform() && !IsScalarRegion(sources[e])) {
+         int base = sources[e].SIMDOffset * numberOfLanes + sources[e].elementOffset;
+         m_encoder->SetSrcSubReg(0, base + (isI64Half ? 32 : 16)); // 16 lanes, stride 2 or 1
+       }
+@@ -2849,7 +2855,7 @@
+           m_encoder->SetSrcSubReg(s, subReg);
+         } else {
+           SetSourceModifiers(s, sources[idx]);
+-          if (needsSplit && part > 0 && !srcs[s]->IsUniform()) {
++          if (needsSplit && part > 0 && !srcs[s]->IsUniform() && !IsScalarRegion(sources[idx])) {
+             int numberOfLanes = numLanes(m_currShader->m_SIMDSize);
+             int base = sources[idx].SIMDOffset * numberOfLanes + sources[idx].elementOffset;
+             m_encoder->SetSrcSubReg(s, base + 16);

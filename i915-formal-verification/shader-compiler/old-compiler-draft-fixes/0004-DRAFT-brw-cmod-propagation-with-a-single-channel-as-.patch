@@ -1,0 +1,64 @@
+From a8edc71479cc43730e34482f1f4f0e3c56438309 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Thu, 24 Dec 2026 04:01:14 +0000
+Subject: [PATCH 4/6] DRAFT brw: cmod propagation with a single channel as
+ source
+
+(write this text yourself)
+
+Generated-by: LLM
+---
+ .../compiler/brw/brw_opt_cmod_propagation.cpp   | 11 +++++++++++
+ .../compiler/brw/test_opt_cmod_propagation.cpp  | 17 +++++++++++++++++
+ 2 files changed, 28 insertions(+)
+
+diff --git a/src/intel/compiler/brw/brw_opt_cmod_propagation.cpp b/src/intel/compiler/brw/brw_opt_cmod_propagation.cpp
+index c4446f3..2baf706 100644
+--- a/src/intel/compiler/brw/brw_opt_cmod_propagation.cpp
++++ b/src/intel/compiler/brw/brw_opt_cmod_propagation.cpp
+@@ -356,6 +356,17 @@ opt_cmod_propagation_local(const intel_device_info *devinfo, bblock_t *block)
+                 scan_inst->flags_written(devinfo) != flags_written)
+                break;
+ 
++            /* All channels of inst read the value of a single channel of
++             * scan_inst, as in
++             *
++             *    cmp.z.f0(16)      vgrf2:D, vgrf1:D, 1D
++             *    mov.nz.f0(16)     null:D, vgrf2+0.0<0>:D
++             *
++             * The flags of scan_inst are different for each channel.
++             */
++            if (is_uniform(inst->src[0]) && !inst->src[0].is_scalar)
++               break;
++
+             if (scan_inst->predicate ||
+                 !scan_inst->dst.is_contiguous() ||
+                 (scan_inst->dst.file != FIXED_GRF &&
+diff --git a/src/intel/compiler/brw/test_opt_cmod_propagation.cpp b/src/intel/compiler/brw/test_opt_cmod_propagation.cpp
+index d63d953..bcb0a18 100644
+--- a/src/intel/compiler/brw/test_opt_cmod_propagation.cpp
++++ b/src/intel/compiler/brw/test_opt_cmod_propagation.cpp
+@@ -2929,3 +2929,20 @@ TEST_F(cmod_propagation_test, add_implict_accumulator_write)
+ 
+    EXPECT_NO_PROGRESS(brw_opt_cmod_propagation, bld);
+ }
++
++TEST_F(cmod_propagation_test, cmp_mov_single_channel)
++{
++   /* The flags of the CMP are per channel, but the MOV wants the result of
++    * channel 0 for all of the channels.
++    */
++   brw_builder bld = make_shader(MESA_SHADER_COMPUTE, 16);
++
++   brw_reg dst0 = vgrf(bld, BRW_TYPE_D);
++   brw_reg src0 = vgrf(bld, BRW_TYPE_D);
++
++   bld.CMP(dst0, src0, brw_imm_d(1), BRW_CONDITIONAL_Z);
++   bld.MOV(bld.null_reg_d(), component(dst0, 0))
++      ->conditional_mod = BRW_CONDITIONAL_NZ;
++
++   EXPECT_NO_PROGRESS(brw_opt_cmod_propagation, bld);
++}
+-- 
+2.43.0
+

@@ -1,0 +1,17 @@
+#version 460
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+layout(local_size_x = 32) in;
+layout(set = 0, binding = 0, std430) readonly buffer In { uint v[]; } data;
+layout(set = 0, binding = 1, std430) buffer Out { uint v[]; } res;
+void main() {
+   uint id = gl_LocalInvocationIndex;
+   uint old = res.v[id];
+   uint x = data.v[id];
+   if (old == 0u)            /* empty slot: fill it */
+      res.v[id] = x;
+   res.v[id + 32u] = x + old;
+}

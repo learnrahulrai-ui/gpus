@@ -1,0 +1,57 @@
+drm/xe: Fix PTE state tracking around madvise, remap and scratch pages
+
+xe keeps two notes about the PTEs of a VMA: tile_present says that they
+have been written, tile_invalidated that they have been zapped again.
+Page faults, evictions, unbinds and remaps act on these notes, they do
+not look at the page tables.
+
+This series fixes six places where the notes do not match the page tables
+or the TLB. All of them are reached with valid ioctls, nothing has to
+fail or to race for that:
+
+1. A madvise for a part of a BO zaps and marks the whole VMA, but flushes
+   the TLB only for that part. When the BO is evicted later, there is no
+   TLB flush at all, and the GPU can go on writing to pages which belong
+   to somebody else by then.
+2. After a madvise in a VM without page faults nobody writes the PTEs
+   again, and the next job runs into empty ones.
+3. If a VMA has been zapped and is unmapped partly, the rest of it claims
+   to have valid PTEs, and the GPU faults on it without end.
+4. A madvise for a part of a sparse mapping splits it, and the new VMA
+   does not know that it has PTEs. They survive the unmap and hide a BO
+   which is mapped there later.
+5. With a CPU address mirror in a VM with scratch pages the GPU never
+   faults. It reads zeros instead of the memory of the program, and its
+   writes are lost.
+6. A VMA which is mapped and partly unmapped in the same array of binds
+   may never get any PTEs.
+
+The first patch is the most important one. The second one needs it, all
+others are independent of each other. Patch 4 changes a function of
+drm_gpuvm which only xe uses.
+
+I don't know of any user space which runs into this today. As far as I can
+see, Intel's compute runtime uses madvise only for SVM, and no scratch
+pages on the platforms in question, and Mesa uses it only for the
+purgeable state.
+
+Patch 5 rejects a combination of flags which has been accepted so far, but
+did not work. If you would rather have it supported, the scratch pages
+need to be cleared for the whole mirror, and removed SVM ranges need to be
+left empty.
+
+All of this was found and tested without hardware: the ioctls, the page
+fault worker, the shrinker and the SVM code of the driver were run for a
+fake device in User Mode Linux, with a simple model of the page table walk
+and the TLB of the GPU. There are tests for each of the problems, and long
+random sequences of map, unmap, madvise, eviction and GPU accesses, which
+pass with this series. The tests are available on request. None of it has
+been tested on hardware, so a run on a real GPU would be very welcome.
+
+The problems were found, and the tests, the patches and this text were
+written with the help of an AI coding assistant (Claude Code, Anthropic).
+
+Related patches on the list: "drm/xe: Leave a remap remnant without pages
+invalidated on a fault-mode VM" by Baoli Zhang is about the same place as
+patch 3, for purged BOs. "Decouple TLB invalidations from GT topology" by
+Brian Nguyen changes the lines next to patch 1.

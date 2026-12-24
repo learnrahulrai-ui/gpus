@@ -1,0 +1,105 @@
+From e241cfb693d30584c67d0287e823e7165f871b2b Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 16:08:50 +0000
+Subject: [PATCH 6/6] drm/xe: Don't skip the rebind of a VMA which has no PTEs
+ yet
+
+When a part of a VMA is unmapped, the VMAs for the rest of it are only
+bound if the cut is not aligned to the page size of the old VMA.
+Otherwise the PTEs stay as they are. But if the old VMA comes from an
+earlier operation in the same array of binds, it has no PTEs yet.
+
+For this case, commit 5ad6af5c91e9 ("drm/xe: Assume large page size if
+VMA not yet bound") assumes a page size of 1G, "which will ensure the
+previous / next REMAP operations are not incorrectly skipped". It makes
+that rare, but the cut can also be aligned to 1G:
+
+  VM_BIND with two operations:
+    map a BO of 2G at 4G
+    unmap 4G to 5G
+  EXEC which accesses 5G                <- no PTEs
+
+When the first operation is executed, the old VMA has already been cut
+down to the part which gets unmapped. So neither of them binds the rest.
+
+Only skip the bind if the old VMA has PTEs. In fault mode it can still be
+skipped, since the page fault handler writes missing PTEs, unless scratch
+pages keep the GPU from faulting.
+
+This was tested without hardware: the ioctls and the bind code of the
+driver were run for a fake device in User Mode Linux, with a simple model
+of the page table walk of the GPU, with random arrays of map and unmap.
+Without this change, PTEs of mapped BOs are missing after some of them.
+With it none are. The test is available on request. It has not been
+tested on hardware.
+
+The problem was found, and the test, this change and this message were
+written with the help of an AI coding assistant (Claude Code, Anthropic).
+
+Fixes: 5ad6af5c91e9 ("drm/xe: Assume large page size if VMA not yet bound")
+---
+ drivers/gpu/drm/xe/xe_vm.c | 32 ++++++++++++++++++--------------
+ 1 file changed, 18 insertions(+), 14 deletions(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_vm.c b/drivers/gpu/drm/xe/xe_vm.c
+index 711458c7b14f..b178df7a99f3 100644
+--- a/drivers/gpu/drm/xe/xe_vm.c
++++ b/drivers/gpu/drm/xe/xe_vm.c
+@@ -3004,6 +3004,18 @@ static int vm_bind_ioctl_ops_parse(struct xe_vm *vm, struct drm_gpuva_ops *ops,
+ 			struct xe_vma *old =
+ 				gpuva_to_vma(op->base.remap.unmap->va);
+ 			bool skip = xe_vma_is_cpu_addr_mirror(old);
++			/*
++			 * PTEs can only stay in place if there are any. If @old
++			 * comes from an earlier operation of the same array,
++			 * nothing has been written yet. A page fault can do that
++			 * later, but not if there are scratch pages.
++			 *
++			 * Userptr creates a new SG mapping so we must always
++			 * rebind.
++			 */
++			bool may_skip = !xe_vma_is_userptr(old) &&
++				(old->tile_present ||
++				 (xe_vm_in_fault_mode(vm) && !xe_vm_has_scratch(vm)));
+ 			u64 start = xe_vma_start(old), end = xe_vma_end(old);
+ 			int num_remap_ops = 0;
+ 
+@@ -3035,14 +3047,10 @@ static int vm_bind_ioctl_ops_parse(struct xe_vm *vm, struct drm_gpuva_ops *ops,
+ 
+ 				op->remap.prev = vma;
+ 
+-				/*
+-				 * Userptr creates a new SG mapping so
+-				 * we must also rebind.
+-				 */
+ 				op->remap.skip_prev = skip ||
+-					(!xe_vma_is_userptr(old) &&
+-					IS_ALIGNED(xe_vma_end(vma),
+-						   xe_vma_max_pte_size(old)));
++					(may_skip &&
++					 IS_ALIGNED(xe_vma_end(vma),
++						    xe_vma_max_pte_size(old)));
+ 				if (op->remap.skip_prev) {
+ 					xe_vma_set_pte_size(vma, xe_vma_max_pte_size(old));
+ 					op->remap.range -=
+@@ -3065,14 +3073,10 @@ static int vm_bind_ioctl_ops_parse(struct xe_vm *vm, struct drm_gpuva_ops *ops,
+ 
+ 				op->remap.next = vma;
+ 
+-				/*
+-				 * Userptr creates a new SG mapping so
+-				 * we must also rebind.
+-				 */
+ 				op->remap.skip_next = skip ||
+-					(!xe_vma_is_userptr(old) &&
+-					IS_ALIGNED(xe_vma_start(vma),
+-						   xe_vma_max_pte_size(old)));
++					(may_skip &&
++					 IS_ALIGNED(xe_vma_start(vma),
++						    xe_vma_max_pte_size(old)));
+ 				if (op->remap.skip_next) {
+ 					xe_vma_set_pte_size(vma, xe_vma_max_pte_size(old));
+ 					op->remap.range -=
+-- 
+2.43.0
+

@@ -1,0 +1,1 @@
+kernel void k(global const uint *a, global uint *r) { size_t i = get_global_id(0); uint x = a[i], y = a[i + 32]; if (y & 1) { x = (x << 24) | ((x << 8) & 0xff0000u) | ((x >> 8) & 0xff00u) | (x >> 24); r[i + 64] = y; } r[i] = x; }

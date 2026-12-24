@@ -1,0 +1,160 @@
+From b4c25ada04d9765bea332e32283f7d3d321cb963 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Thu, 24 Dec 2026 07:38:28 +0000
+Subject: [PATCH v2] drm/xe/pagefault: Wake a worker which is asleep for a new
+ page fault
+
+All page fault workers pull from a single queue, so that a fault does
+not have to wait for an unrelated one. The wakeup, however, is addressed
+to a single worker: xe_pagefault_handler() queues the work item of worker
+current_pf_work++ % num_pf_work, whatever that worker is doing.
+
+A work item never runs on two threads at once. If the chosen worker is
+servicing a fault, queue_work() only marks its work item as pending, and
+it runs again once that fault is done. If the other workers have found
+the queue empty and returned, nobody else looks at the queue, and the new
+fault waits for the unrelated one although there is a worker which could
+service it:
+
+  IRQ                    worker 0           worker 1
+  fault A, wake 0
+                         service A
+  fault B, wake 1
+                         .                  service B
+                         .                  queue empty, return
+  fault C, wake 0
+                         .                  (asleep)
+                         A done
+                         service C
+
+With the default of two workers this happens to every other fault which
+arrives while one worker is busy and the other one is asleep. Servicing a
+fault can take long, when a large BO is migrated or a userptr is repinned
+for example, and the queue is shared by all VMs of the device, so C may
+well belong to another process than A.
+
+Faults which were chained but do not match the range which has been
+serviced are affected as well. They are put back into the queue without
+waking anybody, so the worker which puts them back services all of them,
+one after the other.
+
+Move on to the next worker if the cache of the chosen one is valid. The
+cache is set when a worker takes a fault from the queue and invalidated
+when it acknowledges the fault, both under the queue lock, so a valid
+cache means that the worker is servicing a fault. If that is true for all
+workers, no wakeup is needed, since each of them looks at the queue again
+after its fault.
+
+Do the same when a worker takes a fault and leaves others behind, so that
+the faults which were put back are shared between the workers.
+
+The state can be seen in debugfs: for as long as A takes, pagefault_info
+shows a queued fault and a worker whose cache is invalid. In the second
+case parallel_pagefault_count does not go up, no matter how many workers
+there are.
+
+The problem was found by checking a TLA+ model of the wakeup logic with
+the TLC model checker. It was reproduced without a GPU by running
+xe_pagefault.c on the workqueues of a User Mode Linux kernel, with the
+functions which service a fault replaced by a sleep. With fault A held
+for three seconds, C is not serviced during that time while worker 1 is
+asleep. With this change C is serviced right away. It has not been tested
+on hardware.
+
+The model, the test, this change and this message were written with the
+help of an AI coding assistant (Claude Code, Anthropic).
+
+Fixes: 6c1004142270 ("drm/xe: Use a single page-fault queue with multiple workers")
+---
+ drivers/gpu/drm/xe/xe_pagefault.c | 48 ++++++++++++++++++++-----------
+ 1 file changed, 31 insertions(+), 17 deletions(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_pagefault.c b/drivers/gpu/drm/xe/xe_pagefault.c
+index 162903db99cd..adceb0ce5c56 100644
+--- a/drivers/gpu/drm/xe/xe_pagefault.c
++++ b/drivers/gpu/drm/xe/xe_pagefault.c
+@@ -505,6 +505,31 @@ static bool xe_pagefault_queue_empty(struct xe_pagefault_queue *pf_queue)
+ 	return pf_queue->head == pf_queue->tail;
+ }
+ 
++/*
++ * Workers share the queue, but a wakeup is addressed to a single worker, and
++ * queueing the work of a worker which is servicing a fault does not run it
++ * until that fault is done. So skip workers whose cache is valid, they are
++ * servicing a fault. If that is true for all of them, no wakeup is needed,
++ * since each worker looks at the queue again after its fault.
++ */
++static void xe_pagefault_wake_worker(struct xe_device *xe)
++{
++	int i;
++
++	lockdep_assert_held(&xe->usm.pf_queue.lock);
++
++	for (i = 0; i < xe->info.num_pf_work; ++i) {
++		struct xe_pagefault_work *pf_work = xe->usm.pf_workers +
++			xe->usm.current_pf_work++ % xe->info.num_pf_work;
++
++		if (pf_work->cache.start != XE_PAGEFAULT_CACHE_START_INVALID)
++			continue;
++
++		queue_work(xe->usm.pagefault_wq, &pf_work->work);
++		break;
++	}
++}
++
+ static bool xe_pagefault_queue_pop(struct xe_pagefault_queue *pf_queue,
+ 				   struct xe_pagefault **pf, int id)
+ {
+@@ -578,8 +603,11 @@ static bool xe_pagefault_queue_pop(struct xe_pagefault_queue *pf_queue,
+ 			continue;
+ 		}
+ 
+-		if (!xe_pagefault_try_chain(pf_queue, lpf))
++		if (!xe_pagefault_try_chain(pf_queue, lpf)) {
++			/* More to do than this worker can service at once */
++			xe_pagefault_wake_worker(xe);
+ 			break;
++		}
+ 
+ 		xe_pagefault_queue_advance(pf_queue);
+ 	}
+@@ -926,23 +954,12 @@ void xe_pagefault_reset(struct xe_device *xe, struct xe_gt *gt)
+ 	xe_pagefault_queue_reset(xe, gt, &xe->usm.pf_queue);
+ }
+ 
+-/*
+- * This function can race with multiple page fault producers, but worst case we
+- * stick a page fault on the same queue for consumption.
+- */
+-static int xe_pagefault_work_index(struct xe_device *xe)
+-{
+-	lockdep_assert_held(&xe->usm.pf_queue.lock);
+-
+-	return xe->usm.current_pf_work++ % xe->info.num_pf_work;
+-}
+-
+ /**
+  * xe_pagefault_handler() - Page fault handler
+  * @xe: xe device instance
+  * @pf: Page fault
+  *
+- * Sink the page fault to a queue (i.e., a memory buffer) and queue a worker to
++ * Sink the page fault to a queue (i.e., a memory buffer) and wake a worker to
+  * service it. Safe to be called from IRQ or process context. Reclaim safe.
+  *
+  * Return: 0 on success, errno on failure
+@@ -969,10 +986,7 @@ int xe_pagefault_handler(struct xe_device *xe, struct xe_pagefault *pf)
+ 			xe_pagefault_queue_advance(pf_queue);
+ 		}
+ 	} else {
+-		int work_index = xe_pagefault_work_index(xe);
+-
+-		queue_work(xe->usm.pagefault_wq,
+-			   &xe->usm.pf_workers[work_index].work);
++		xe_pagefault_wake_worker(xe);
+ 	}
+ 
+ 	return 0;
+-- 
+2.43.0
+

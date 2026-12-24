@@ -1,0 +1,231 @@
+INSTRUCTIONS FOR AN AI AGENT: PREPARE ONE LINUX KERNEL PATCH FOR SENDING
+([PATCH RESEND] drm/xe/guc: Return G2H credits when the CT is stopped)
+========================================================================
+
+You are helping a human send ONE patch to the Intel xe GPU driver mailing list
+(intel-xe@lists.freedesktop.org). You prepare and check everything. The human
+signs and sends. Follow every step in order. Do not skip steps. Do not improvise.
+
+Why again: the human sent this patch on 2026-12-21. It reached the general kernel
+list, but it does not show up in the archive of intel-xe
+(https://lists.freedesktop.org/archives/intel-xe/2026-December/subject.html), so
+Intel's test machines and most readers never saw it. Mails of new senders were held
+back there; since 2026-12-23 the human's mails do arrive. Nothing in the patch changes.
+
+Everything you need is in this file: the steps, and at the very end a block of
+base64 text (the "bundle") with the patch and the notes for reviewers.
+
+
+HARD RULES (break none of these, ever)
+--------------------------------------
+R1. Never add a Signed-off-by line. Never run "git commit -s",
+    "git commit --signoff", "git am -s" or "git format-patch -s". Linux kernel
+    rules (Documentation/process/coding-assistants.rst) forbid AI agents from
+    adding Signed-off-by; only the human may certify it.
+R2. Never send email by any means. Never run "b4" (only "b4 --version" is
+    allowed), "git send-email", "mail" or "sendmail". Never answer an email.
+R3. Never change the code, the commit message or the notes. Never resolve a
+    conflict by hand. Never run "git rebase".
+R4. Never push, post or upload anything anywhere.
+R5. Work only inside the folder ~/xe-g2h-again. The only exception is STEP 3, which
+    may add a git work tree to a kernel folder that is already there.
+R6. Never use "sudo". If a tool or package is missing, STOP and tell the human.
+R7. Never print a password. When you list git settings, filter out every line
+    that contains "pass".
+R8. After every command, show the human the full output.
+R9. When a step says STOP, stop immediately, tell the human exactly what happened
+    (paste the output), and wait. If anything differs from what a step says to
+    expect, STOP.
+R10. Shell variables may not survive between your commands, so always use the
+    full paths written below.
+
+
+STEP 0. Ask the human, and wait for the answer
+----------------------------------------------
+  "Did anybody answer your patch 'drm/xe/guc: Return G2H credits when the CT is
+  stopped' from 21 December?"
+If yes, STOP and tell the human: "Then do not send it again. Answer that mail."
+
+
+STEP 1. Check the machine
+-------------------------
+Run:
+    uname -sm
+    for t in git make gcc flex bison bc perl sha256sum base64 tar gzip sed; do command -v "$t" >/dev/null || echo "MISSING: $t"; done
+    git config user.name
+    git config user.email
+    command -v b4 && b4 --version
+Expected: "Linux x86_64", no line with MISSING, the name and email which the human
+uses for kernel patches, and a b4 version. Else STOP.
+
+
+STEP 2. Unpack the bundle
+-------------------------
+Find this instructions file on disk. If the human uploaded it or pasted it, your
+tool may have saved it as a file (look in your uploads folder); if you cannot find
+it, ask the human for its path. Then run, with INSTRUCTIONS_FILE replaced by that
+full path:
+    mkdir -p ~/xe-g2h-again/files
+    sed -n '/^-----BEGIN XE-G2H-AGAIN BUNDLE-----$/,/^-----END XE-G2H-AGAIN BUNDLE-----$/p' INSTRUCTIONS_FILE | sed '1d;$d' | base64 -d -i > ~/xe-g2h-again/bundle.tgz && sha256sum ~/xe-g2h-again/bundle.tgz
+Expected hash:
+    6c5d401391074c85aeabf5a182d21f96efe2508e993ae0a47bf002c928a35a9d
+If it differs, STOP and ask the human for this file as a file.
+
+Run:
+    tar -xzf ~/xe-g2h-again/bundle.tgz -C ~/xe-g2h-again/files && cd ~/xe-g2h-again/files && sha256sum *
+Expected exactly these lines:
+    04221428de70e2226b62d4f1940f941587eeaf2d9c9978c8c24ddeaf22e18315  0001-drm-xe-guc-Return-G2H-credits-when-the-CT-is-stopped.patch
+    edb626fb9b914832d9a82181c7e14247b5685732edb9158662ee2979b878fdff  cover.txt
+If they differ, STOP.
+
+
+STEP 3. Get the xe kernel source
+--------------------------------
+Run:
+    ls -d ~/xe-pagefault/kernel ~/xe-userptr/kernel 2>/dev/null
+If it prints a path, a kernel tree from an earlier patch is there. Take the first
+path, call it OLDTREE, and run:
+    cd OLDTREE && git fetch origin drm-xe-next && git worktree add -b g2h-credits-again ~/xe-g2h-again/kernel origin/drm-xe-next
+If it prints nothing, download the tree (large, 10 to 60 minutes):
+    cd ~/xe-g2h-again && git clone --shallow-since=2026-01-01 --single-branch --branch drm-xe-next https://gitlab.freedesktop.org/drm/xe/kernel.git kernel
+    cd ~/xe-g2h-again/kernel && git switch -c g2h-credits-again origin/drm-xe-next
+If any command fails, STOP.
+
+
+STEP 4. Make sure nobody fixed this since
+-----------------------------------------
+Run:
+    cd ~/xe-g2h-again/kernel && git grep -c 'xe_guc_ct_restart' HEAD -- drivers/gpu/drm/xe/xe_guc_ct.h; git grep -A6 'g2h_outstanding = 0' HEAD -- drivers/gpu/drm/xe/xe_guc_ct.c | grep -c 'g2h.info.space'
+Expected:
+    HEAD:drivers/gpu/drm/xe/xe_guc_ct.h:1
+    0
+If it differs, STOP and tell the human: "This code has changed. Somebody may have
+fixed it already."
+
+
+STEP 5. Apply the patch
+-----------------------
+Run:
+    cd ~/xe-g2h-again/kernel && git am ~/xe-g2h-again/files/0001-drm-xe-guc-Return-G2H-credits-when-the-CT-is-stopped.patch
+If it fails, run "git am --abort" in ~/xe-g2h-again/kernel and STOP.
+The patch file has a placeholder author ("REPLACE ME"). Replace it with the human's
+git identity (this is NOT a sign-off). Run:
+    cd ~/xe-g2h-again/kernel && git commit --amend --reset-author --no-edit
+    cd ~/xe-g2h-again/kernel && git log -1 --format='author: %an <%ae>'
+    cd ~/xe-g2h-again/kernel && git log -1 --format=%B | grep -c '^Signed-off-by:'
+    cd ~/xe-g2h-again/kernel && git diff --stat HEAD~1 HEAD | tail -1
+Expected: the name and email from STEP 1; then 0 (grep ends with status 1 here,
+that is normal); then
+    1 file changed, 8 insertions(+)
+Else STOP.
+
+
+STEP 6. Build the changed file with warnings as errors
+------------------------------------------------------
+Run these one at a time (first build 1 to 30 minutes):
+    cd ~/xe-g2h-again/kernel && make -s O=../kbuild defconfig
+    cd ~/xe-g2h-again/kernel && ./scripts/config --file ../kbuild/.config -e DRM -e DRM_XE -e PCI_IOV -e DRM_XE_DEBUG -e EXPERT -e WERROR
+    cd ~/xe-g2h-again/kernel && make -s O=../kbuild olddefconfig
+    cd ~/xe-g2h-again/kernel && make -s O=../kbuild -j"$(nproc)" W=1 drivers/gpu/drm/xe/xe_guc_ct.o; echo "exit status: $?"
+Expected: no warnings, no errors, "exit status: 0". If a program or header is
+missing, or it fails for another reason, STOP and show the error.
+
+
+STEP 7. Run the kernel style checker before signing
+---------------------------------------------------
+Run:
+    cd ~/xe-g2h-again/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: exactly one problem, "ERROR: Missing Signed-off-by: line(s)", and a line
+that starts with
+    total: 1 errors, 0 warnings, 0 checks
+That one error is expected; the human fixes it by signing. Anything else: STOP.
+
+
+CHECKPOINT A. STOP and report to the human
+------------------------------------------
+Tell the human:
+  1. The git identity from STEP 1. Ask: "Is this right?"
+  2. That STEP 4 (not fixed yet), 5 (apply), 6 (build) and 7 (style) passed.
+  3. The notes for reviewers: cat ~/xe-g2h-again/files/cover.txt
+  4. Ask the human to read the patch they are about to certify:
+         cd ~/xe-g2h-again/kernel && git log -1 -p
+     and, only if they agree with it and can explain it, to sign it by typing
+     themselves:
+         cd ~/xe-g2h-again/kernel && git commit --amend -s --no-edit
+     and to reply "signed".
+Wait. Do not continue until the human replies "signed". Then run:
+    cd ~/xe-g2h-again/kernel && git log -1 --format=%B | grep -v '^$' | tail -1
+    cd ~/xe-g2h-again/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: one "Signed-off-by: NAME <EMAIL>" line with the human's name, and
+"total: 0 errors, 0 warnings, 0 checks". Else STOP.
+
+
+CHECKPOINT B. The human runs every b4 command
+---------------------------------------------
+You run no b4 command (R2). Give the human these commands to run themselves, one at
+a time (the GIT_EDITOR part copies the notes into b4 without opening an editor):
+    cd ~/xe-g2h-again/kernel
+    b4 prep -e origin/drm-xe-next
+    b4 prep --set-prefixes RESEND
+    GIT_EDITOR="cp $HOME/xe-g2h-again/files/cover.txt" b4 prep --edit-cover
+    b4 prep --auto-to-cc
+    b4 prep --check
+    b4 send --dry-run
+The last command sends nothing. Ask the human to paste its full output. Check:
+  - the subject starts with "[PATCH RESEND]" and names this patch;
+  - "To:" contains matthew.brost@intel.com and rodrigo.vivi@intel.com;
+  - "Cc:" contains intel-xe@lists.freedesktop.org;
+  - exactly one "Signed-off-by:" line in the whole message;
+  - the notes from cover.txt stand below a line that is only "---";
+  - "DRYRUN: Would have sent 1 messages".
+If anything differs, or b4 printed an error, STOP. Else tell the human: "It looks
+right. Send it yourself with:  cd ~/xe-g2h-again/kernel && b4 send"
+Afterwards build the link https://lore.kernel.org/intel-xe/MESSAGE_ID/ from the
+Message-ID (without < and >) and give it to the human. You are done.
+
+
+FACTS (for reference only, do not act on them)
+----------------------------------------------
+- Checked on 2026-12-24: applies to drm-xe-next 98209c0af1b6, builds with W=1 and
+  CONFIG_WERROR, and a b4 dry run with a test identity gave the right mail.
+- Found with a TLA+ model. Not tested on Intel hardware. The commit message says so.
+
+
+BUNDLE (base64 of a .tgz; used only by STEP 2)
+-----BEGIN XE-G2H-AGAIN BUNDLE-----
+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
+SiuttNJKK638zeR3Y2vshAAoAAA=
+-----END XE-G2H-AGAIN BUNDLE-----

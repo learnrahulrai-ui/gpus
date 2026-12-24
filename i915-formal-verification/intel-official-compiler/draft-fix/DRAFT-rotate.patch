@@ -1,0 +1,23 @@
+DRAFT. NOT COMPILED, NOT TESTED (building this compiler needs a big machine).
+Made with help of an AI. Read it, understand it, build it and test it before
+you offer it. Write commit text yourself. Add your own Signed-off-by, project
+asks for it (CONTRIBUTING.md). Made against file of today's master branch
+(read on 2026-12-24).
+
+Title:  Do not fold a negation or abs into a rotate
+Text:   (write this yourself)
+
+--- a/IGC/Compiler/CISACodeGen/PatternMatchPass.cpp
++++ b/IGC/Compiler/CISACodeGen/PatternMatchPass.cpp
+@@ -5370,8 +5370,9 @@
+   // Found the pattern.
+   funnelShiftRotatePattern *pattern = new (m_allocator) funnelShiftRotatePattern();
+   pattern->instruction = &I;
+-  pattern->sources[0] = GetSource(A, true, false, IsSourceOfSample(&I));
+-  pattern->sources[1] = GetSource(Amt, true, false, IsSourceOfSample(&I));
++  // rol / ror do not support source modifiers.
++  pattern->sources[0] = GetSource(A, false, false, IsSourceOfSample(&I));
++  pattern->sources[1] = GetSource(Amt, false, false, IsSourceOfSample(&I));
+ 
+   AddPattern(pattern);
+   return true;

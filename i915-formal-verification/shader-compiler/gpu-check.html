@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Shader check</title>
+<style>body{font:16px/1.5 sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;background:#fff;color:#111}canvas{image-rendering:pixelated;border:1px solid #888;width:256px;height:256px}pre{background:#f2f2f2;padding:.8rem;overflow:auto}.t{margin:1.5rem 0}</style></head><body>
+<h1>Shader check</h1>
+<p id="gpu">...</p>
+<div id="out"></div>
+<script>
+"use strict";
+const N = 256;
+const vs = `#version 300 es
+in vec4 p; void main() { gl_Position = p; }`;
+const head = `#version 300 es
+precision highp float; precision highp int; precision highp usampler2D;
+uniform usampler2D src; layout(location = 0) out uvec4 color;
+`;
+const tests = [
+ { name: "Test A: subtraction that must not go below zero, next to a condition",
+   fs: head + `void main() {
+   uvec4 t = texelFetch(src, ivec2(gl_FragCoord.xy), 0);
+   bool cond = (t.z & 1u) != 0u;
+   uint x = cond ? t.x : 5u;
+   uint left = x >= t.y ? x - t.y : 0u;   /* never below zero */
+   color = uvec4(cond ? left : 77u);
+}`,
+   want: (d, x, y) => { const i = 4 * (y * N + x), c = d[i + 2] & 1, v = c ? d[i] : 5; const l = v >= d[i + 1] ? v - d[i + 1] : 0; return [c ? l : 77]; } },
+ { name: "Test B: bitwise NOT of a value whose ingredient changes later",
+   fs: head + `void main() {
+   ivec2 c = ivec2(gl_FragCoord.xy);
+   uvec4 t = texelFetch(src, c, 0);
+   uint v = t.x * 3u, n = 0u;
+   uint m = t.y ^ v;            /* taken before v changes */
+   if ((t.z & 1u) != 0u) {
+      v = 24u;
+   } else {
+      n = texelFetch(src, c ^ 1, 0).w;
+   }
+   color = uvec4(~m, v * 7u + n, n, 1u);
+}`,
+   want: (d, x, y) => { const i = 4 * (y * N + x); return [(~(d[i + 1] ^ (d[i] * 3))) >>> 0]; } },
+];
+let seed = 123456789; const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed >>> 0; };
+const out = document.getElementById("out");
+function run() {
+   const cv = document.createElement("canvas"); const gl = cv.getContext("webgl2");
+   if (!gl) { out.textContent = "No WebGL 2 here."; return; }
+   const di = gl.getExtension("WEBGL_debug_renderer_info");
+   document.getElementById("gpu").textContent = "Graphics: " + (di ? gl.getParameter(di.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+   const d = new Uint32Array(4 * N * N); for (let i = 0; i < d.length; i += 4) { d[i] = rnd() & 1023; d[i + 1] = rnd() & 1023; d[i + 2] = rnd(); d[i + 3] = rnd(); }
+   const tex = (data) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32UI, N, N, 0, gl.RGBA_INTEGER, gl.UNSIGNED_INT, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t; };
+   const src = tex(d), dst = tex(null), fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, dst, 0);
+   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.viewport(0, 0, N, N);
+   for (const t of tests) {
+      const box = document.createElement("div"); box.className = "t"; out.append(box); const h = document.createElement("h2"); h.textContent = t.name; box.append(h); const res = document.createElement("p"); box.append(res);
+      const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, t.fs)); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(pr);
+      gl.useProgram(pr); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src); gl.uniform1i(gl.getUniformLocation(pr, "src"), 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const got = new Uint32Array(4 * N * N); gl.readPixels(0, 0, N, N, gl.RGBA_INTEGER, gl.UNSIGNED_INT, got);
+      const c2 = document.createElement("canvas"); c2.width = c2.height = N; const g = c2.getContext("2d"), im = g.createImageData(N, N); let bad = 0, ex = "";
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const w = t.want(d, x, y)[0], v = got[4 * (y * N + x)], j = 4 * (y * N + x), ok = v === w; im.data[j] = ok ? 30 : 220; im.data[j + 1] = ok ? 160 : 30; im.data[j + 2] = 60; im.data[j + 3] = 255; if (!ok) { bad++; if (!ex) ex = " Example: pixel " + x + "," + y + " gives " + v + ", right is " + w + "."; } }
+      g.putImageData(im, 0, 0); box.append(c2);
+      res.textContent = (bad ? "WRONG: " + bad + " of " + N * N + " pixels." + ex : "All " + N * N + " pixels right.") + (gl.getError() ? " (GL error)" : ""); res.style.color = bad ? "#c00" : "#070"; res.style.fontWeight = "bold"; res.className = "res";
+      const p = document.createElement("pre"); p.textContent = t.fs; box.append(p);
+   }
+}
+try { run(); } catch (e) { out.textContent = "Error: " + e; }
+</script></body></html>

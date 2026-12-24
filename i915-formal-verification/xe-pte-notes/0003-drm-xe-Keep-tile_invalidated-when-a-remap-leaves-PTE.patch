@@ -1,0 +1,108 @@
+From f3e36b4506db596ac1da553ddec8ee2fbf4a9c49 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 16:08:48 +0000
+Subject: [PATCH 3/6] drm/xe: Keep tile_invalidated when a remap leaves PTEs in
+ place
+
+When a part of a VMA is unmapped or replaced, the rest of it lives on in
+new VMAs. If the cut is aligned to the page size in use, the PTEs of
+these VMAs are left as they are, and tile_present is copied from the old
+VMA. tile_invalidated is not.
+
+But the PTEs may have been zapped before, by an eviction or a madvise.
+Then the new VMA claims that it has valid PTEs, while there are none. In
+a VM in fault mode, xe_pagefault_handle_vma() sees that there is nothing
+to do and tells the GPU to go on, which runs into the same fault again,
+and so on:
+
+  VM_BIND map a BO at A                 (VM in fault mode)
+  GPU accesses it
+  the shrinker swaps the BO out, or MADVISE atomic or PAT for it
+  VM_BIND unmap a part of it
+  GPU accesses the rest of it           <- page faults without end
+
+Copy tile_invalidated as well. Do it when the new VMA is created and its
+BO is still locked, not together with tile_present in xe_vma_op_commit().
+The BO is not locked there, so an eviction could mark the new VMA first,
+and the mark would be overwritten.
+
+VMAs which are bound anew are not affected, since binding them clears
+tile_invalidated. In VMs without page faults, a zapped BO is on the evict
+list, which takes care of all VMAs of the BO.
+
+This was tested without hardware: the ioctls, the page fault worker and
+the shrinker of the driver were run for a fake device in User Mode Linux,
+with a simple model of the page table walk of the GPU. In all sequences
+as above, the page tables of the remaining VMAs were empty, and stayed
+empty after a page fault had been handled. With this change the page
+fault fills them. The test is available on request. It has not been
+tested on hardware.
+
+The problem was found, and the test, this change and this message were
+written with the help of an AI coding assistant (Claude Code, Anthropic).
+
+Fixes: 81d11b9d6625 ("drm/xe: Adjust tile_present mask when skipping rebinds")
+---
+ drivers/gpu/drm/xe/xe_vm.c | 18 ++++++++++++++----
+ 1 file changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_vm.c b/drivers/gpu/drm/xe/xe_vm.c
+index f76bc457f138..f6d26811e6b6 100644
+--- a/drivers/gpu/drm/xe/xe_vm.c
++++ b/drivers/gpu/drm/xe/xe_vm.c
+@@ -2751,7 +2751,8 @@ vm_bind_ioctl_ops_create(struct xe_vm *vm, struct xe_vma_ops *vops,
+ ALLOW_ERROR_INJECTION(vm_bind_ioctl_ops_create, ERRNO);
+ 
+ static struct xe_vma *new_vma(struct xe_vm *vm, struct drm_gpuva_op_map *op,
+-			      struct xe_vma_mem_attr *attr, unsigned int flags)
++			      struct xe_vma_mem_attr *attr, unsigned int flags,
++			      const struct xe_vma *old)
+ {
+ 	struct xe_bo *bo = op->gem.obj ? gem_to_xe_bo(op->gem.obj) : NULL;
+ 	struct xe_validation_ctx ctx;
+@@ -2782,6 +2783,15 @@ static struct xe_vma *new_vma(struct xe_vm *vm, struct drm_gpuva_op_map *op,
+ 			if (IS_ERR(vma))
+ 				return vma;
+ 
++			/*
++			 * The PTEs of @old may stay in place for this VMA. If
++			 * they have been zapped, that has to be known here too.
++			 * Copy it under the BO lock: an eviction before this
++			 * marked @old only, a later one marks both VMAs.
++			 */
++			if (old)
++				vma->tile_invalidated = old->tile_invalidated;
++
+ 			if (!bo->vm) {
+ 				err = add_preempt_fences(vm, bo);
+ 				if (err) {
+@@ -2977,7 +2987,7 @@ static int vm_bind_ioctl_ops_parse(struct xe_vm *vm, struct drm_gpuva_ops *ops,
+ 			flags |= op->map.vma_flags & XE_VMA_CREATE_MASK;
+ 
+ 			vma = new_vma(vm, &op->base.map, &default_attr,
+-				      flags);
++				      flags, NULL);
+ 			if (IS_ERR(vma))
+ 				return PTR_ERR(vma);
+ 
+@@ -3019,7 +3029,7 @@ static int vm_bind_ioctl_ops_parse(struct xe_vm *vm, struct drm_gpuva_ops *ops,
+ 			flags |= op->base.remap.unmap->va->flags & XE_VMA_CREATE_MASK;
+ 			if (op->base.remap.prev) {
+ 				vma = new_vma(vm, op->base.remap.prev,
+-					      &old->attr, flags);
++					      &old->attr, flags, old);
+ 				if (IS_ERR(vma))
+ 					return PTR_ERR(vma);
+ 
+@@ -3049,7 +3059,7 @@ static int vm_bind_ioctl_ops_parse(struct xe_vm *vm, struct drm_gpuva_ops *ops,
+ 
+ 			if (op->base.remap.next) {
+ 				vma = new_vma(vm, op->base.remap.next,
+-					      &old->attr, flags);
++					      &old->attr, flags, old);
+ 				if (IS_ERR(vma))
+ 					return PTR_ERR(vma);
+ 
+-- 
+2.43.0
+
