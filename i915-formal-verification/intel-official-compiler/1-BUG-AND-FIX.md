@@ -332,8 +332,7 @@ But this input is not a number, it is four bytes in a box.
 
 **Repair**: do not read a smaller original here. `draft-fix/DRAFT-dot-product-input.patch`.
 
-**Who is hit**: Tiger Lake and newer have this instruction. Seen with every version on Alder Lake, Meteor Lake and Arc A-series, also Ubuntu 24.04's normal
-package. On Battlemage only when 16-bit number was in a register before.
+**Who is hit**: chips with this instruction, from Tiger Lake on. Seen with every compiler version (2.40 through a build from current master) on Tiger Lake, Rocket Lake, Alder Lake, Arc A-series (DG2), Meteor Lake and Arrow Lake, Ubuntu 24.04's normal package included. NOT on Battlemage, Lunar Lake or Panther Lake: those widen the 16-bit input to a 32-bit value first, so their `dp4a` third input is `:d`, in spec. Verified by disassembly on each listed chip; the affected ones emit `dp4a ... r24.0<2>:uw`.
 
 ---
 
