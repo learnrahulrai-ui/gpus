@@ -35,6 +35,10 @@ static u64 rb(u64 v) { return (v & 0xff00ff00u) | ((v >> 16) & 0xff) | ((v & 0xf
 static u64 e_rb(const u64 *X, const u64 *Y, int i, int g) { return Y[i] & 1 ? rb((u32)X[i]) : (u32)X[i]; }
 static u64 e_hx(const u64 *X, const u64 *Y, int i, int g) { return Y[i] & 1 ? ((X[i] >> 32) | (X[i] << 32)) ^ Y[i] : X[i]; }
 static u64 e_refill(const u64 *X, const u64 *Y, int i, int g) { u64 v = X[i]; for (u32 n = 0; n < (u32)(Y[i] & 3); n++) v = (v << 32) | (u32)(Y[i] >> (n + 2)); return v; }
+static u64 e_b3d4(const u64 *X, const u64 *Y, int i, int g) { return (u32)((int8_t)(X[i] * 3) / 4); }
+static u64 e_bzero(const u64 *X, const u64 *Y, int i, int g) { uint8_t p = (uint8_t)(X[i] * (Y[i] & 0xf0)); return (p == 0 ? 256 : 512) + p; }
+static u64 e_s3d4(const u64 *X, const u64 *Y, int i, int g) { return (u32)((int16_t)(X[i] * 3) / 4); }
+static u64 e_dot(const u64 *X, const u64 *Y, int i, int g) { return (u32)((int8_t)X[i] * (int8_t)Y[i] + (int8_t)(X[i] >> 8) * (int8_t)(Y[i] >> 8)); }
 static u64 e_asat(const u64 *X, const u64 *Y, int i, int g) { int64_t v = (int64_t)X[i], r; return __builtin_add_overflow(v, v, &r) ? (v > 0 ? (u64)INT64_MAX : (u64)INT64_MIN) : (u64)r; }
 /* a text which starts with '{' is a list of statements (it sets R[i] itself), all others are one expression */
 #define SWAP_OF(v) "(" v " << 24) | ((" v " << 8) & 0xff0000u) | ((" v " >> 8) & 0xff00u) | (" v " >> 24)"
@@ -64,6 +68,11 @@ static const struct { const char *name, *what, *expr; u64 (*f)(const u64 *, cons
    {"H1", "swap halves of a 64-bit number and xor, inside 'if'", "{ ulong v = x; if (y & 1) { v = as_ulong(as_uint2(v).yx ^ as_uint2(y)); R[i + 1024] = y; } R[i] = v; }", e_hx, 0},
    {"H2", "shift in 32 bits, in a loop", "{ ulong v = x; for (uint n = 0; n < (uint)(y & 3); n++) v = (v << 32) | (uint)(y >> (n + 2)); R[i] = v; }", e_refill, 0},
    {"H-control", "same as H1 without 'if'", "{ ulong v = as_ulong(as_uint2(x).yx ^ as_uint2(y)); R[i] = y & 1 ? v : x; }", e_hx, 0},
+   {"K1", "8-bit signed number times 3, then divided by 4", "{ char q = ((global const char *)X)[i * 8] * 3; R[i] = (ulong)(uint)(int)(char)(q / 4); }", e_b3d4, 0},
+   {"K2", "is an 8-bit product zero?", "{ uchar p = (uchar)x * (uchar)(y & 0xf0); R[i] = (p == 0 ? 256 : 512) + p; }", e_bzero, 0},
+   {"K-control", "same as K1 with 16-bit numbers", "{ short q = (short)x * 3; R[i] = (ulong)(uint)(int)(short)(q / 4); }", e_s3d4, 0},
+   {"D1", "dot product of signed bytes, second input is a 16-bit number", "{ ushort h = ((global const ushort *)Y)[i * 4]; R[i] = (ulong)(uint)dot_4x8packed_ss_int((uint)x, (uint)h); }", e_dot, 0},
+   {"D-control", "same, 16-bit number is cut out of a 32-bit one", "{ R[i] = (ulong)(uint)dot_4x8packed_ss_int((uint)x, (uint)y & 0xffffu); }", e_dot, 0},
    {"A1", "add with limit, a number to itself", "(ulong)add_sat((long)x, (long)x)", e_asat, 0},
 };
 static char *info(cl_device_id d, cl_device_info k) { static char b[4][8192]; static int n; char *p = b[n++ & 3]; p[0] = 0; clGetDeviceInfo(d, k, 8192, p, NULL); return p; }

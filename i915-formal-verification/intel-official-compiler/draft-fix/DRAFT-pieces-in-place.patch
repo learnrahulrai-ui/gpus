@@ -1,15 +1,18 @@
-DRAFT. NOT COMPILED YET.
+DRAFT. Compiled and tested on 2026-12-24: today's master with LLVM 17, together with
+all other drafts in this folder. All P and H tests of check/igc-check.c about it are right in a chip model for
+Battlemage, Panther Lake and Arc A-series; without it they are wrong.
+Not tested on a real chip.
 Made with help of an AI. Read it, understand it, build it and test it before
 you offer it. Write commit text yourself. Add your own Signed-off-by, project
-asks for it (CONTRIBUTING.md). Made against today's master branch
-(f690610e1848, 2026-12-24).
+asks for it (CONTRIBUTING.md). Made against master branch (f690610e1848,
+2026-12-24).
 
 Title:  Keep sources intact while a result is written piece by piece
 Text:   (write this yourself)
 
 --- a/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
 +++ b/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
-@@ -2602,12 +2602,36 @@
+@@ -2602,12 +2602,36 @@ void EmitPass::EmitIntegerTruncWithSat(bool isSignedDst, bool isSignedSrc, const
    m_encoder->Push();
  }
  
@@ -46,7 +49,7 @@ Text:   (write this yourself)
    for (uint32_t i = 0; i < 4; ++i) {
      DstModifier mod = dstMod;
      mod.sat = isSat[i];
-@@ -2615,7 +2639,7 @@
+@@ -2615,7 +2639,7 @@ void EmitPass::EmitPack4i8(const std::array<EOPCODE, 4> &opcodes, const std::arr
      m_encoder->SetDstRegion(4);
      m_encoder->SetDstSubReg(i);
  
@@ -55,7 +58,7 @@ Text:   (write this yourself)
      switch (opcodes[i]) {
      case llvm_bitcast:
      case llvm_fptosi:
-@@ -2623,7 +2647,7 @@
+@@ -2623,7 +2647,7 @@ void EmitPass::EmitPack4i8(const std::array<EOPCODE, 4> &opcodes, const std::arr
        break;
      case llvm_min:
      case llvm_max: {
@@ -64,7 +67,7 @@ Text:   (write this yourself)
        EmitSimpleAlu(opcodes[i], dst, src0, src1);
        break;
      }
-@@ -2700,6 +2724,14 @@
+@@ -2694,6 +2718,14 @@ void EmitPass::EmitPackI64(const SSource sources[4], const bool isI64Half[4], co
                             const e_opcode foldedOp[2], const DstModifier &dstMod) {
    CVariable *dst = m_currShader->GetNewAlias(m_destination, ISA_TYPE_D, 0, 0);
  
@@ -79,7 +82,7 @@ Text:   (write this yourself)
    // In SIMD32, stride-2 destination regioning spans 4 GRFs, exceeding the
    // 2-GRF operand limit. Split into two SIMD16 instructions per half.
    bool needsSplit = !dst->IsUniform() && m_SimdMode == SIMDMode::SIMD32;
-@@ -2710,7 +2742,7 @@
+@@ -2704,7 +2736,7 @@ void EmitPass::EmitPackI64(const SSource sources[4], const bool isI64Half[4], co
        CVariable *src[2];
        for (unsigned op = 0; op < 2; ++op) {
          unsigned idx = half * 2 + op;
@@ -88,7 +91,7 @@ Text:   (write this yourself)
          if (isI64Half[idx]) {
            src[op] = m_currShader->GetNewAlias(src[op], ISA_TYPE_D, 0, 0);
            m_encoder->SetSrcRegion(op, src[op]->IsUniform() ? 0 : 2, 1, 0);
-@@ -2750,6 +2782,11 @@
+@@ -2744,6 +2776,11 @@ void EmitPass::EmitPackI64Not(const SSource sources[2], const bool isI64Half[2],
                                const DstModifier &dstMod) {
    CVariable *dstD = m_currShader->GetNewAlias(m_destination, ISA_TYPE_D, 0, 0);
  
@@ -100,7 +103,7 @@ Text:   (write this yourself)
    // In SIMD32, stride-2 destination regioning spans 4 GRFs, exceeding the
    // 2-GRF operand limit. Split into two SIMD16 instructions per half.
    bool needsSplit = !dstD->IsUniform() && m_SimdMode == SIMDMode::SIMD32;
-@@ -2757,7 +2794,7 @@
+@@ -2751,7 +2788,7 @@ void EmitPass::EmitPackI64Not(const SSource sources[2], const bool isI64Half[2],
  
    for (unsigned half = 0; half < 2; ++half) {
      for (unsigned part = 0; part < numParts; ++part) {
@@ -109,7 +112,7 @@ Text:   (write this yourself)
        if (isI64Half[half]) {
          src = m_currShader->GetNewAlias(src, ISA_TYPE_D, 0, 0);
          m_encoder->SetSrcRegion(0, src->IsUniform() ? 0 : 2, 1, 0);
-@@ -2799,12 +2836,23 @@
+@@ -2793,12 +2830,23 @@ void EmitPass::EmitPackPair(const SSource sources[], unsigned numHalves, const D
    const bool needsSplit = m_SimdMode == SIMDMode::SIMD32;
    const unsigned numParts = needsSplit ? 2 : 1;
    const int numberOfLanes = numLanes(m_currShader->m_SIMDSize);
@@ -136,7 +139,7 @@ Text:   (write this yourself)
      for (unsigned part = 0; part < numParts; ++part) {
        if (!src->IsImmediate())
          SetSourceModifiers(0, sources[e]);
-@@ -2834,6 +2882,14 @@
+@@ -2828,6 +2876,14 @@ void EmitPass::EmitPackBfnI64(const SSource sources[6], const bool isI64Half[6],
                                const uint8_t booleanFuncCtrl[2], const DstModifier &dstMod) {
    CVariable *dst = m_currShader->GetNewAlias(m_destination, ISA_TYPE_D, 0, 0);
  
@@ -151,7 +154,7 @@ Text:   (write this yourself)
    // In SIMD32, stride-2 destination regioning spans 4 GRFs, exceeding the
    // 2-GRF operand limit. Split into two SIMD16 instructions per half.
    bool needsSplit = !dst->IsUniform() && m_SimdMode == SIMDMode::SIMD32;
-@@ -2844,7 +2900,7 @@
+@@ -2838,7 +2894,7 @@ void EmitPass::EmitPackBfnI64(const SSource sources[6], const bool isI64Half[6],
        CVariable *srcs[3];
        for (unsigned s = 0; s < 3; ++s) {
          unsigned idx = half * 3 + s;
@@ -160,7 +163,7 @@ Text:   (write this yourself)
          if (isI64Half[idx]) {
            srcs[s] = m_currShader->GetNewAlias(srcs[s], ISA_TYPE_D, 0, 0);
            m_encoder->SetSrcRegion(s, srcs[s]->IsUniform() ? 0 : 2, 1, 0);
-@@ -2955,12 +3011,21 @@
+@@ -2949,12 +3005,26 @@ bool EmitPass::isZExtVarShared(llvm::Instruction *zextInst) {
  void EmitPass::EmitRepack4i8(const std::array<SSource, 4> &sources, const std::array<uint32_t, 4> &mappings,
                               const DstModifier &dstMod) {
    CVariable *dst = m_currShader->GetNewAlias(m_destination, ISA_TYPE_UB, 0, 0);
@@ -170,8 +173,13 @@ Text:   (write this yourself)
 +    if (isa<UndefValue>(sources[i].value))
 +      continue;
 +    srcVars[i] = GetSrcVariable(sources[i]);
-+    if (mappings[i] < i)
-+      srcVars[i] = getIntactSource(srcVars[i]);
++    if (mappings[i] < i) {
++      // Copy the dword of each lane, not the bytes it is read as here.
++      CVariable *dwordVar = GetSymbol(sources[i].value);
++      CVariable *intactVar = getIntactSource(dwordVar);
++      if (intactVar != dwordVar)
++        srcVars[i] = m_currShader->BitCast(intactVar, sources[i].type);
++    }
 +  }
    for (uint32_t i = 0; i < 4; ++i) {
      if (isa<UndefValue>(sources[i].value)) {
@@ -185,7 +193,7 @@ Text:   (write this yourself)
      m_encoder->SetDstSubReg(i);
 --- a/IGC/Compiler/CISACodeGen/EmitVISAPass.hpp
 +++ b/IGC/Compiler/CISACodeGen/EmitVISAPass.hpp
-@@ -177,6 +177,7 @@
+@@ -177,6 +177,7 @@ public:
    void EmitPackI64Not(const SSource sources[2], const bool isI64Half[2], const uint32_t extractIdx[2],
                        const DstModifier &dstMod);
    void EmitPackPair(const SSource sources[], unsigned numHalves, const DstModifier &dstMod);

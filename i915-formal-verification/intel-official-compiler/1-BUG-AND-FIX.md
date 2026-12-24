@@ -22,17 +22,26 @@ About 40 kernels per half second, so many thousand tries per minute.
 
 ---
 
-**New on 24 December, from 09:30 UTC on: D, E, F, G.** D and E are in every version since at least 2023. All four are in today's source.
+**New on 24 December, from 09:30 UTC on: D, E, F, G, H, I.** D, E, H, I are in every version since at least 2023. Code of all six is in today's source.
+
+**Repairs are compiled and tested now (24 December, 10:15 UTC).** I built Intel's compiler from today's source, without and with all repairs:
+
+| | today's source, untouched | with all repairs |
+|---|---|---|
+| tests of this folder's check program, in chip model for Arc A-series and Battlemage | rotate, byte swap, D, E, G, H, I wrong | all right |
+| few thousand random programs | about 2 of 1000 wrong | about half of that; the rest are other small faults |
+
+Only C (broadcast) could not be run in this build, a helper library of this machine is too old for it. Nothing was run on a real chip.
 
 ## Which is strongest?
 
-| | A. rotate | B. byte swap | C. broadcast | D. lost minus | E. clustered reduction | F. red and blue | G. halves |
-|---|---|---|---|---|---|---|---|
-| visible in Intel's own machine code | yes | yes | yes | yes | yes | yes | yes |
-| real program found which is hit | yes, XMRig and relatives | no, about 120 files tried | not searched | search is running | search is running | search is running | search is running |
-| seen on a real chip | yes, its sister form (minus on number), by TornadoVM people | not yet | not yet | not yet | not yet | not yet | not yet |
-| chips | Ice Lake (2019) and newer | all since Skylake (2015) | newest ones and data center | all since Skylake (2015) | all since Skylake (2015) | all, with newer compiler versions | newest ones and data center |
-| repair | very small | small | small | very small | very small | small | small |
+| | A. rotate | B. byte swap | C. broadcast | D. lost minus | E. clustered reduction | F. red and blue | G. halves | H. sign of byte product | I. dot product |
+|---|---|---|---|---|---|---|---|---|---|
+| visible in Intel's own machine code | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| real program found which is hit | yes, XMRig and relatives | no, about 120 files tried | not searched | search is running | search is running | search is running | search is running | search is running | search is running |
+| seen on a real chip | yes, its sister form (minus on number), by TornadoVM people | not yet | not yet | not yet | not yet | not yet | not yet | not yet | not yet |
+| chips | Ice Lake (2019) and newer | all since Skylake (2015) | newest ones and data center | all since Skylake (2015) | all since Skylake (2015) | all, with newer compiler versions | newest ones and data center | Skylake (2015) to Meteor Lake, Arc A-series | Tiger Lake (2020) and newer |
+| repair | very small | small | small | very small | very small | small | small | very small | very small |
 
 ---
 
@@ -276,8 +285,58 @@ And in newest version (2.44) also this, which is how decompressors and random nu
 
 ---
 
+# H. Sign of a byte product is asked too late
+
+    char q = x * 3;          // 8-bit signed number, wraps around when too big
+    result = q / 4;
+
+What comes out: wrong for every `x` whose product does not fit into 8 bits. Example: 50 times 3 is 150, as an 8-bit signed number that is -106.
+Divided by 4: -26. Compiler's code gives -27. Same family: `p = x * y; if p < 0 ...` and `p == 0 ?` with 8-bit numbers.
+
+    mul (lt)f0  r25:w  r18:b  3:w        multiply, and ask "is it negative?", all in 16 bits
+    mov         r3:b   r25:b             only now cut to 8 bits
+
+**Why, step by step**
+
+1. A division by 4 needs to know if number is negative, so there is a compare.
+2. A saving step sees: multiplication can answer that question on its way, for free. It removes compare and hangs question on multiplication. At
+   this moment multiplication still has an 8-bit result, so this is right.
+3. A later step sees: this chip cannot multiply into 8 bits. It makes result 16 bits wide and cuts it afterwards.
+4. Question stays on multiplication. Now it is about 16-bit number.
+
+**What was in engineer's head**: author of step 3 thought "I only move the cut a bit further down, value stays same". Question hanging on that instruction
+was not on his mind. For next chips (after Xe3) Intel has written down a rule against exactly this in `canSupportCondMod()`. For all others it is missing.
+
+**Repair**: do not hang a question on a multiplication with an 8-bit result. `draft-fix/DRAFT-byte-product-sign.patch`.
+
+**Who is hit**: every chip with 32-byte registers: Skylake, Ice Lake, Tiger Lake, Alder Lake, Meteor Lake, Arc A-series. Every version, also Ubuntu 24.04's
+normal package. Right: Ponte Vecchio, Battlemage, Lunar Lake, Panther Lake.
+
+---
+
+# I. Dot product reads a 16-bit input as if it were 32 bits
+
+**Dot product of bytes**: takes four small numbers from each side, multiplies them one by one, adds everything up. Workhorse of AI programs. Chip has an
+instruction for it (`dp4a`). Its input is a 32-bit register with four bytes in it, and register's type says if bytes are signed.
+
+    r = dot_4x8packed_ss_int(a, b);      // b comes from an array of 16-bit numbers
+
+    dp4a  r26:d  0  r21:d  r24:uw        third input is 16 bits wide and unsigned
+
+Intel's own documentation (`documentation/visa/instructions/DP4A.md`) says: "Supported Types: D,UD", both are 32 bits. This form does not exist there. In my
+model bytes lose their sign, so result is wrong. What a real chip does with it, nobody knows from documentation.
+
+**What was in engineer's head**: a cleanup step thinks "a number may be read in its small original form, chip makes it wider by itself". True for numbers.
+But this input is not a number, it is four bytes in a box.
+
+**Repair**: do not read a smaller original here. `draft-fix/DRAFT-dot-product-input.patch`.
+
+**Who is hit**: Tiger Lake and newer have this instruction. Seen with every version on Alder Lake, Meteor Lake and Arc A-series, also Ubuntu 24.04's normal
+package. On Battlemage only when 16-bit number was in a register before.
+
+---
+
 # Small ones (do not report first)
 
 - `add_sat(x, x)` with 64-bit numbers ("add, but stop at limit"): every negative number gives garbage, in builds with newest LLVM (Ubuntu graphics archive, Arch). Reason: step in `CustomSafeOptPass.cpp` turns "if first is false, do not look at second" into plain "and". Newer LLVM trusts that "and" too much.
 - `mad_sat(x, 0, z)` with negative 64-bit x gives smallest number instead of z. Comes from a public helper library.
-- Dot product of small signed numbers, when an input was widened from 16 bit: machine code no longer says that numbers are signed (seen in 2.44.5).

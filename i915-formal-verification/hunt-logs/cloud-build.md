@@ -44,3 +44,15 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Read and dropped: "same value" step (LVN) may put a minus on a constant used by a logic operation, where minus means "flip bits". I found no program
   which gets there, because constants of logic operations are never kept in registers.
 - Build: about 1330 of 1558 steps.
+
+## 10:13 UTC compiler is built, repairs are tested
+- 09:53: Intel's compiler from today's source is built (866 MB library), untouched. It makes code for Arc A-series, Battlemage, Panther Lake.
+  Its front part (OpenCL C to SPIR-V) comes from an older ready-made package.
+- Untouched, today's source: rotate, byte swap, lost minus, clustered reduction, `x = (x << 32) | next` are wrong. Red and blue is right in this build: with LLVM 17
+  that function is not reached for simple cases, code itself is unchanged.
+- 09:56: same with my repairs: whole check list right, on Arc A-series, Battlemage, Panther Lake. Controls right.
+- Random programs on repaired compiler found a mistake in my own repair (safety copy took a quarter of a register for shuffled bytes). Corrected, tested.
+- Random programs also found two more old faults, now with repair: sign of a byte product (Bug 47), dot product with 16-bit input (Bug 48).
+- One suspicion dropped: "subtract with limit" was a mistake of my chip model (minus of smallest 16-bit number). Model corrected.
+- Broadcast tests do not run in this build: Ubuntu's SPIR-V translator writes names of that function in an older way.
+- Real programs with "this case happened" messages in repaired compiler: darktable (37 files), GEGL (46), part of OpenCV (39), ArrayFire (8), pocl's tests: none hit so far.

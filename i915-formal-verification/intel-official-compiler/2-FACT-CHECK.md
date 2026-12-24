@@ -163,6 +163,28 @@ Kernels: `check/halves.cl`, `check/refill.cl`.
 - My model: wrong in all those cases, controls right. Also `~` of swapped halves, and `and`/`or`/three inputs.
 - Source: functions absent in 2.32.7, present in 2.34.4. `EmitPackPair` absent in 2.43.11, present in 2.44.5. All in today's master.
 
+## H. Sign of a byte product
+
+Kernel: `check/bytesign.cl`. `mul (16|M0) (lt)f0.0 r25.0<1>:w r18.0<4;1,0>:b 3:w`, then `mov r3.0<1>:b r25.0<2;1,0>:b`.
+
+- Same in machine code: Ubuntu 24.04 stock on Skylake, Ice Lake, Tiger Lake, Alder Lake, Arc Alchemist; Ubuntu graphics archive on Tiger Lake, Alder Lake,
+  Meteor Lake, Arc Alchemist; my build of today's master on Arc Alchemist. Not on Ponte Vecchio, Battlemage, Panther Lake: there a separate instruction asks
+  8-bit number (HWConformity does it differently there).
+- My model for Arc A-series: tests K1, K2 wrong with six builds, right with repair. Same with 16-bit numbers: right.
+- Source: question is attached in `foldCmpToCondMod()` (`visa/Optimizer.cpp`), 8 bits become 16 in `HWConformity::fixDstAlignment()`, comment there: "Byte can
+  not be used as dstination of INT*INT".
+- Rule for newer chips: `G4_INST::canSupportCondMod()`, `getPlatform() > Xe3`: "This results in undefined Overflow and Sign flags. Therefore, conditional
+  modifiers and saturation (.sat) cannot be used in this case."
+
+## I. Dot product
+
+Kernel: `check/dot.cl`. `dp4a (16|M0) r26.0<1>:d 0:w r21.0<1;0>:d r24.0<2>:uw`.
+
+- Seen: Ubuntu 24.04 stock on Alder Lake, Arc Alchemist; Ubuntu graphics archive on Meteor Lake; my build of today's master on Arc Alchemist. Also `:ub` and `:w`.
+- Documentation: "Each source's 32-bit channel value is treated as four element vector of 8-bit integer values", "Supported Types: D,UD".
+- Source: `canPropagateTo()` in `visa/G4_IR.cpp` has special rules for many instructions, none for `dp4a`.
+- I checked all other bit instructions (bfe, bfrev, fbh, fbl, lzd, mach, bfi) for same thing: none of them is written with a wrong type.
+
 ## Known already? (searched on 2026-12-24)
 
 - D and E: Intel's issue list searched for clustered, propagateType, negate, minus, "source modifier", short wrong result, inactive lanes, copy
@@ -175,6 +197,6 @@ Kernels: `check/halves.cl`, `check/refill.cl`.
 ## Not done
 
 - Not run on a real Intel chip. `check/` does exactly that.
-- Draft repairs were not compiled. They only apply cleanly to today's source.
+- Draft repairs were compiled and tested on 24 December (LLVM 17, today's master), all together. Each also applies alone.
 - How many real programs are hit is unknown. One family is known for rotate, none for others.
 - Windows driver not tested. It uses same compiler source, but I have no copy.

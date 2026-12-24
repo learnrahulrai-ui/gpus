@@ -1,8 +1,11 @@
-DRAFT. NOT COMPILED YET.
+DRAFT. Compiled and tested on 2026-12-24: today's master with LLVM 17, together with
+all other drafts in this folder. All C tests of check/igc-check.c about it are right in a chip model for
+Battlemage, Panther Lake and Arc A-series; without it they are wrong.
+Not tested on a real chip.
 Made with help of an AI. Read it, understand it, build it and test it before
 you offer it. Write commit text yourself. Add your own Signed-off-by, project
-asks for it (CONTRIBUTING.md). Made against today's master branch
-(f690610e1848, 2026-12-24).
+asks for it (CONTRIBUTING.md). Made against master branch (f690610e1848,
+2026-12-24).
 
 Title:  Only write active lanes in the last step of a clustered reduction
 Text:   (write this yourself)
