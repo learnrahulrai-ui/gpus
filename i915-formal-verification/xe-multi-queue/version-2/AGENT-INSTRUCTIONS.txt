@@ -8,7 +8,7 @@ v1 on 2026-12-23. You prepare and check everything. The human signs and sends.
 Follow every step in order. Do not skip steps. Do not improvise.
 
 Why v2: Matthew Brost, who maintains this driver at Intel, answered v1 on
-2026-12-24. He wrote that he had thought about something similar himself, and
+2026-12-24. They wrote that they had thought about something similar, and
 that the new flag in v1 (pf_work->awake) is not needed: the driver can already
 tell from "cache.start" which worker is busy. v2 does it his way.
 His mail: https://lists.freedesktop.org/archives/intel-xe/2026-December/156749.html

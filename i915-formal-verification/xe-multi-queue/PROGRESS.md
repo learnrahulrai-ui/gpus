@@ -36,7 +36,7 @@ Next: model it, run driver's own file against real kernel workqueues, search lis
   With my fix in model: belief holds, every quick fault is answered, for a pair, three and more workers. No fault lost or answered again in any variant.
 - Lists read, not just searched (intel-xe archive, threads opened):
   - Matthew Auld posted fixes to this same file on Monday. They cover smaller issues I had also seen. I dropped those, they are taken.
-  - His patch even edits exact line that picks which worker to poke. Matthew Brost reviewed it. Nobody mentions busy worker.
+  - That patch even edits exact line that picks which worker to poke. Matthew Brost reviewed it. Nobody mentions busy worker.
   - They also discuss that a single page-fault job may retry for as long as thirty seconds. That is how long an unrelated fault can be left waiting.
 - Building a real Linux kernel (no GPU needed) that runs driver's own unmodified file on real workqueues.
 

@@ -11,7 +11,8 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 | Open this | For |
 |---|---|
 | `ALL-BUGS.md` | all 49 bugs, state of each, links to explanation, patch, steps |
-| `xe-svm-stale-map/` | newest and best: prefetch writes old pages into GPU page tables, in released Linux 7.4. Found with TLA+ |
+| `xe-svm-stale-map/` | prefetch writes old pages into GPU page tables. Found with TLA+, but Intel posted own repair on 22 December, before us. Test report for them is ready |
+| `HOW-TO-BE-AHEAD.md` | why Intel found that bug too, where they do not look, and what follows for next hunt |
 | `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md` | ready report: rotate drops a minus |
 | `intel-official-compiler/CURRENT-MASTER-STATUS.md` | what today's Intel compiler gets wrong, on which chip. Raw numbers: `raw-results-2026-12-25.txt` |
 | `KEEP-HUNTING.md` | open leads, places already searched, tools |
@@ -23,16 +24,20 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 
 ## 2. Open jobs, best first
 
+**Before each job: run `python3 tools/patch-mail/known.py 'words of that bug'` and `check-lists.py` in same folder.** They show whether Intel has it by now, and whether somebody answered.
+
 **Only human can do these**
-1. Send xe prefetch patch. Agent on laptop follows `xe-svm-stale-map/AGENT-INSTRUCTIONS.txt`, human signs and sends. Answers for reviewers: `xe-svm-stale-map/3-NITPICKERS.md`.
-2. Post rotate report as an issue at intel/intel-graphics-compiler.
-3. Other patches which wait: column "state" in `ALL-BUGS.md`.
-4. Run `intel-official-compiler/INTEL-COMPILER-CHECK.md` on a machine with an Intel GPU. No find here was run on real hardware by us.
+1. Answer Matthew Brost at Intel, who wrote about page-fault patch on 24 December, and send version 2: `xe-multi-queue/version-2/AGENT-INSTRUCTIONS.txt`.
+2. Tell them that their prefetch repair passes our test: `xe-svm-stale-map/AGENT-INSTRUCTIONS.txt`. **Own prefetch patch is not sent.**
+3. Post rotate report as an issue at intel/intel-graphics-compiler: `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md`.
+4. Send page-table patches soon: `xe-pte-notes/AGENT-INSTRUCTIONS.txt`. An engineer at Intel (Baoli Zhang) repaired a neighbour of bug 11 on 23 December ([mail](https://lists.freedesktop.org/archives/intel-xe/2026-December/156551.html)). Not same bug, our 6 patches still apply on top of theirs, but they are close.
+5. Other patches which wait: column "state" in `ALL-BUGS.md`.
+6. Run `intel-official-compiler/INTEL-COMPILER-CHECK.md` on a machine with an Intel GPU. No find here was run on real hardware by us.
 
 **Agent can do these**
 1. `tools/intel-compiler-fuzzer/finds-2026-12-24/`: 23 small kernels which still fail with all draft fixes. Widest first: `night1-11500549`, `e-5020990`, `mdg2-9513390`, `e-5022761`, `e-5017105`. Same wrong numbers with every compiler build, so check own model and own calculation before blaming Intel.
-2. xe, same question elsewhere. Commit 941bcc1a4bbf and its neighbours (6 August 2026) let many workers run side by side. Look for every place which asks "is it mapped / valid / present?" and really means "is it still what I looked at?". Not looked at yet: device memory, several tiles, `madvise` beside a prefetch, other drivers which use `drm_gpusvm_pages_valid()`.
-3. xe prefetch patch: test with device memory, measure cost.
+2. xe, next place to look: `HOW-TO-BE-AHEAD.md`, last part.
+3. Intel's next version of their prefetch repair: test it as soon as it is posted (private test, `xe-svm-stale-map/AGENT-INSTRUCTIONS.txt`).
 4. IGC: `canFoldIntAbsAsModifier()` thinks only about most negative number. Which other instruction has no place for an absolute value?
 5. IGC: broadcast fault was never tested in today's source, because helper library was too old.
 
@@ -60,3 +65,4 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 - "xe is correct here", without asking who else can run at same time. Prefetch was left out, and that was the bug.
 - "All finds are cured", without running them again. 23 of 142 were not.
 - A test case which "disproved" an older true line, but did not test what that line said.
+- "Nobody has reported it", without reading list of last days. I believed that list archive is closed to programs and did not try again. Intel had posted a repair 3 days before. Run `known.py` before a find is called new.

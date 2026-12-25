@@ -1,6 +1,8 @@
 # Prefetch writes old pages into GPU page tables
 
-State on 25 December 2026: not reported, not run on Intel hardware. Found with a TLA+ model, then confirmed by running xe's own code for a pretend device. Found and written with help of an AI coding assistant.
+**State on 25 December 2026: known at Intel.** Matthew Brost, who wrote this code, posted a [repair](https://lists.freedesktop.org/archives/intel-xe/2026-December/156309.html) on 22 December. I found same bug on 24 and 25 December without knowing that mail. **Do not send patch of this folder.** Useful now: `4-TEST-OF-INTELS-REPAIR.md`, a test of their repair, and `AGENT-INSTRUCTIONS.txt`, how to tell them.
+
+Not run on Intel hardware. Found with a TLA+ model, then confirmed by running xe's own code for a pretend device. Found and written with help of an AI coding assistant.
 
 In released Linux 7.4, in Linus' tree, drm-tip and drm-xe-next of 24 December 2026.
 
@@ -86,7 +88,7 @@ After everything was done: program wrote `0x2000`, GPU still read `0x1000`.
 
 **Without any hook which waits:** see `2-FACT-CHECK.md` for all runs. Prefetch, page faults and memory changes just run side by side on 4 pretend CPUs. xe today wrote wrong entries within seconds. With repair: none.
 
-## Repair
+## My repair (Intel has its own, use theirs)
 
 Prefetch takes `range->lock` of all its ranges again before it prepares entries, and keeps them until entries are written. Fault worker already works like that. Patch: `0001-drm-xe-Hold-range-lock-of-prefetched-ranges-until-th.patch`, 68 lines.
 

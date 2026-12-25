@@ -1,5 +1,7 @@
 # Objections and answers
 
+Intel has its own repair now (`4-TEST-OF-INTELS-REPAIR.md`), so patch of this folder is not sent. These answers still help to understand this bug.
+
 Words are explained in `1-BUG-AND-FIX.md`. Numbers in brackets point to facts in `2-FACT-CHECK.md`.
 
 **1. We ask again before we write. That catches it.**

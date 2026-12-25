@@ -6,13 +6,14 @@ been run through a model checker. This directory runs it, and adds a second mode
 
 Run everything: `./run.sh` (Java 11+; downloads `tla2tools.jar` v1.8.0 on first run).
 
-**[ALL-BUGS.md](ALL-BUGS.md) lists all 49 bugs with their state. [CONTINUE-HERE.md](CONTINUE-HERE.md) says what is open and how to go on. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads.**
+**[ALL-BUGS.md](ALL-BUGS.md) lists all 49 bugs with their state. [CONTINUE-HERE.md](CONTINUE-HERE.md) says what is open and how to go on. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads. [HOW-TO-BE-AHEAD.md](HOW-TO-BE-AHEAD.md) says where Intel does not look.**
 
 ## Start here
 
-1. **Linux driver xe: a prefetch can leave the GPU on pages which Linux has already taken back.** In released Linux 7.4 and in today's trees. A TLA+ model found it: page faults alone are fine, prefetch alone is fine, together they break. The driver's own code then showed it on a test kernel, also when everything just runs side by side. With the repair it is gone. Start with `xe-svm-stale-map/1-BUG-AND-FIX.md`; the model runs in 10 seconds, without a GPU.
-2. **Intel's own compiler (IGC) drops a minus in front of a rotated number.** `rotate(-x, k)` gives the rotate of `x`, in every version we have and in today's source. IGC folds the minus into the rotate instruction, and IGC's own documentation says that this instruction takes none. Two-line fix, built and tested alone. Another team's program shows it on a real Intel chip (TornadoVM #1339). Ready to send: `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md`.
-3. **What today's compiler source gets wrong, on which chip:** `intel-official-compiler/CURRENT-MASTER-STATUS.md`.
+1. **Intel's own compiler (IGC) drops a minus in front of a rotated number.** `rotate(-x, k)` gives the rotate of `x`, in every version we have and in today's source. IGC folds the minus into the rotate instruction, and IGC's own documentation says that this instruction takes none. Two-line fix, built and tested alone. Another team's program shows it on a real Intel chip (TornadoVM #1339). Ready to send: `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md`.
+2. **What today's compiler source gets wrong, on which chip:** `intel-official-compiler/CURRENT-MASTER-STATUS.md`.
+3. **Linux driver xe loses track of what is in its page tables.** Six bugs with patches. The GPU can write into memory of somebody else, or faults without end. Start with `xe-pte-notes/1-BUG-AND-FIX.md`.
+4. **How TLA+ finds a bug in a driver without a GPU:** `xe-svm-stale-map/1-BUG-AND-FIX.md`. Page faults alone are fine, prefetch alone is fine, together they leave the GPU on pages which Linux has taken back. The model runs in 10 seconds. Intel found the same bug on its own and posted a repair on 22 December 2026, before us; `4-TEST-OF-INTELS-REPAIR.md` tests that repair.
 
 What the evidence is: TLA+ models checked with TLC, the driver's own code on a test kernel, machine code, a software model of an Intel GPU core, and reading of Intel's source. We ran nothing on Intel hardware; where somebody else did, it is said.
 
@@ -32,7 +33,7 @@ Other directories, on Intel's kernel driver xe and on Intel's compilers:
 | `shader-compiler/` | Wrong results from Intel's shader compilers in Mesa, found by random testing against a software model of an Intel GPU core. Explanation, shaders, fact check, a page (`gpu-check.html`) which tests a real GPU in a browser. |
 | `intel-official-compiler/` | Wrong results from Intel's own compiler (IGC: OpenCL, SYCL, oneAPI): rotate, byte swap, broadcast, lost minus, clustered reduction, red and blue, 64-bit halves, byte product sign, dot product. Explanation, fact check, check program for a real GPU, draft fixes (all built and tested), and two write-ups: 4-HASHCAT.md (a real program, hashcat, misses passwords) and 5-BUILD-AND-TEST.md (build IGC from source, untouched and repaired, and reproduce). |
 | `tools/`, `hunt-logs/` | Random testers for both compilers, software model of an Intel GPU core, logs of the hunt. `tools/get-downloads.sh` fetches kernel source, Mesa and compiler builds again in the same versions. |
-| `xe-svm-stale-map/` | New bug: a prefetch of shared memory writes page table entries for pages which Linux has taken back, if a GPU page fault maps the same range again in between. TLA+ model, kernel patch, fact check. The driver's own code was run on a User Mode Linux kernel; the test is kept private, as kernel rules ask. Not run on Intel hardware. Start with `1-BUG-AND-FIX.md`. |
+| `xe-svm-stale-map/` | Known at Intel since 22 December 2026, found here without knowing that: a prefetch of shared memory writes page table entries for pages which Linux has taken back, if a GPU page fault maps the same range again in between. TLA+ model, own kernel patch (not sent), test of Intel's repair, fact check. The driver's own code was run on a User Mode Linux kernel; the test is kept private, as kernel rules ask. Not run on Intel hardware. Start with `1-BUG-AND-FIX.md`. |
 | `network-hunt/` | Instructions for an agent which hunts logic faults in Linux networking code, with a packed kit of test tools. No finds in it. |
 | `xe-rediscovered/` | Two real, already-fixed xe races (ddb106d2120, 3ecbac2365b) found by TLC from a model of the code before each fix; current drm-xe-next passes. |
 

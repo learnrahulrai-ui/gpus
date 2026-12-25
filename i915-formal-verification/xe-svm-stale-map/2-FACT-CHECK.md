@@ -70,6 +70,9 @@ Can holding many `range->lock`s end in a deadlock? Everybody else holds 1 at a t
 
 ## Known already?
 
+**Yes. Correction of 25 December, evening:** [drm/xe: Bind prefetched SVM ranges under the range lock](https://lists.freedesktop.org/archives/intel-xe/2026-December/156309.html), Matthew Brost, 22 December 2026, 02:08 UTC. Same cause, same `Fixes:` commit (53e76bde11df), plus 65d3bfa42c14. Not merged on 25 December (newest commit of drm-xe-next is still `18907c2ba144`). My search before had missed it: I believed that list archive cannot be read by programs, and did not try again. It can. `tools/patch-mail/known.py` does that search now. Older search:
+
+
 - Git history of drm-xe-next since 6 August searched for later changes at this place: none.
 - Web search and parts of review threads (versions 4, 6, 8, 9 of that series, on a mirror; list archive itself blocks programs): nobody mentions it in what I could read. I could not read all of it. Look at https://lore.kernel.org/intel-xe/ before sending.
 

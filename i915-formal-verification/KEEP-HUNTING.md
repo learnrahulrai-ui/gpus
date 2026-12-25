@@ -52,7 +52,8 @@
 **Ideas never started**
 9. Several cards sharing memory (`drm_pagemap`): read only, no test bench.
 10. "Fine grained page fault locking" is merged (6 August 2026) and gave bug 49 (`xe-svm-stale-map/`).
-    Its other parts are not searched yet. New two-pass bind: not searched.
+    Its author repaired that bug at same time. Prefetch of userptr was checked and is fine (VM lock stays
+    held for write). New two-pass bind: not searched.
 
 ## 3. Places which were searched and hold up (do not repeat)
 
