@@ -1,53 +1,53 @@
-# IGC miscompiles a rotate of a negated value (negation silently dropped)
+# IGC: `rotate()` silently drops a minus or an absolute value on its inputs
 
-State on 2026-12-24. Verified against a build from current `master`. Not yet reported to intel/intel-graphics-compiler. Found with the help of an AI coding assistant; wrong answers reproduced through a software model of the EU, and corroborated on real hardware by a third party (see below).
+State on 25 December 2026. Found and written with the help of an AI coding assistant. We have not run it on Intel hardware; what the evidence is, is listed below.
 
-## Summary
+## Problem
 
-IGC drops the negation on `rotate(-x, k)` and related forms, emitting a rotate of `+x`. The result is wrong for essentially every input, not just edge values. It is present on current `master`. Intel's own commit `dcb92cc` (25 Nov 2026) fixed the sibling `abs` form; the negate form was not touched.
+`MatchFunnelShiftRotate()` lets `-x` and `abs(x)` fold into a source modifier of `rol` / `ror`. These instructions have no source modifiers: IGC's own pages `documentation/visa/instructions/ROL.md` and `ROR.md` say `Source Modifier: false`. The modifier is still there in the vISA text and gone in the machine code, so the program gets the rotate of `x`.
 
-## Affected forms (OpenCL C; the same lowering serves SYCL / oneAPI)
+`rotate((uint)(0u - x), 7u)`, IGC built from master `f690610`, Battlemage:
 
-| form | result |
-|---|---|
-| `rotate((uint)(0u - x), k)` — rotate of a negated value, 32-bit | WRONG |
-| `rotate(-x, k)` with 64-bit `x` | WRONG |
-| `rotate(x, 32 - y)` and `rotate(x, -y)` — the usual "rotate right by y" idiom | WRONG |
-| `rotate(x, y)` — plain | right (control) |
-| `rotate(abs(x), k)` | wrong through 2.44.5; right on current master, as a side effect of `dcb92cc` |
+    vISA text      rol (M1, 32)  V0069(0,0)<1>  (-)V0068(0,0)<1;1,0>  0x7:d
+    machine code   rol (32|M0)   r14.0<1>:ud    r12.0<1;1,0>:ud       0x7:uw
 
-## Minimal reproducer
+Nothing else in the kernel negates `r12`. Almost every input gives a wrong result, not only corner values.
+
+## Reproducer
 
 ```c
 __kernel void k(__global const uint *a, __global uint *r) {
     uint x = a[get_global_id(0)];
-    r[get_global_id(0)] = rotate((uint)(0u - x), 7u);   /* rotate of -x, left by 7 */
+    r[get_global_id(0)] = rotate((uint)(0u - x), 7u);
 }
 ```
 
-| input `x` | expected (rotate of `-x`) | IGC (negation dropped → rotate of `+x`) |
+| `x` | right | IGC |
 |---|---|---|
-| `0x1` | `4294967295` (`0xffffffff`) | `128` (`0x80`) |
-| `0x5` | `4294966783` (`0xfffffdff`) | `640` (`0x280`) |
-| `0x12345678` | `3855926390` (`0xe5d4c476`) | `439041033` (`0x1a2b3c09`) |
+| `0x1` | `0xffffffff` | `0x80` |
+| `0x5` | `0xfffffdff` | `0x280` |
+| `0x12345678` | `0xe5d4c476` | `0x1a2b3c09` |
 
-## Root cause
+## Which forms, which builds
 
-`CodeGenPatternMatch::MatchFunnelShiftRotate()` (`IGC/Compiler/CISACodeGen/PatternMatchPass.cpp:5373`–`5374`) builds the rotate with its sources taken as modifier-allowed:
+Checked for Battlemage, Panther Lake and Arc A-series, 16 and 32 lanes. All three chips agree, except where noted.
 
-```cpp
-pattern->sources[0] = GetSource(A,   true, false, IsSourceOfSample(&I));
-pattern->sources[1] = GetSource(Amt, true, false, IsSourceOfSample(&I));
-```
+| Form | 2.43.11, LLVM 16 | 2.43.10, LLVM 22 | 2.44.5, LLVM 22 | master `f690610`, LLVM 17 | master + patch below |
+|---|---|---|---|---|---|
+| `rotate(-x, k)`, 16 and 32 bit | wrong | wrong | wrong | wrong | right |
+| `rotate(-x, k)`, 64 bit (Arc A-series: always right) | wrong | wrong | wrong | wrong | right |
+| `rotate(x, 32 - y)`, `rotate(x, -y)` | wrong | right | right | wrong | right |
+| `int v`: `rotate(v < 0 ? -v : v, k)`, and rotate by it | wrong | wrong | wrong | wrong | right |
+| `rotate(abs(x), k)`, `rotate(x, abs(y))` | wrong | wrong | wrong | right | right |
+| `rotate(abs(x \| 1), k)` | wrong | wrong | wrong | wrong | right |
+| `rotate(x, y)` (control) | right | right | right | right | right |
 
-The `true` (second argument) lets a `neg` or `abs` on the input fold into a source modifier on the emitted `rol` / `ror`. `rol` / `ror` do not honor a source modifier, so the negation is silently dropped and the rotate runs on the unmodified value. In the EU dump the intermediate carries `rol ... (-)V60` but the final machine code is `rol ... r12` with no negate and no separate `mov`/`add` that would have materialized `-x`.
+- `rotate(x, 32 - y)` is the usual way to write "rotate right by y". LLVM 21 and newer rewrite it before IGC sees it, which hides the fault. LLVM 17 does not, and `documentation/build_ubuntu.md` lists LLVM 17 as the production version.
+- Commit `dcb92cc` ("Limit usage of `abs` srcMod", committed 16 December, not in 2.44.5) closes only a part of this. It stops folding `abs` where `INT_MIN` would matter, and that also makes `rotate(abs(x), k)` right. `canFoldIntAbsAsModifier()` still returns true when `INT_MIN` cannot occur: for `v < 0 ? -v : v` on a signed number, and when a low bit is known to be set. For a rotate the question is not `INT_MIN`; the instruction has no place for any modifier. Negation is not touched by that commit.
 
-That `true` is the defect, and the same file shows the correct choice next door:
+## Cause and fix
 
-- `MatchDp4a()` passes `false` for all three of its sources (`PatternMatchPass.cpp` near `6738`), precisely because `dp4a` cannot carry the modifier.
-- Every other `GetSource(..., true, ...)` caller in the file targets an instruction that does honor modifiers: `add3`, `sel`, `mad`, `shl`, and the float ops (`frc`, `rndd`, `pow`, `rsqrt`, fp ext/trunc, gradient). We checked each. The rotate matcher is the only `true`-caller whose target instruction ignores the modifier.
-
-## Fix (two source lines)
+`IGC/Compiler/CISACodeGen/PatternMatchPass.cpp`, `MatchFunnelShiftRotate()`. The second argument of `GetSource()` means "a source modifier is allowed":
 
 ```diff
 -  pattern->sources[0] = GetSource(A, true, false, IsSourceOfSample(&I));
@@ -57,14 +57,17 @@ That `true` is the defect, and the same file shows the correct choice next door:
 +  pattern->sources[1] = GetSource(Amt, false, false, IsSourceOfSample(&I));
 ```
 
-Applies clean on current `master` (`f690610`) and tip (`7f64d48`). With it, `-x` and the computed amount are materialized before the rotate, and every form above is correct.
+`MatchDp4a()` in the same file already passes `false`, and `DP4A.md` also says `Source Modifier: false`. We went through all 44 call sites (in 28 matchers of this file) which can hand a modifier to an instruction, and looked up each target instruction in the vISA documentation. `rol` and `ror` are the only targets whose page does not allow one.
 
-## Verification
+## Evidence
 
-- Built IGC from current `master`, untouched and patched (LLVM 17). Ran a check through a software model of the EU on Battlemage and Panther Lake: the untouched build is wrong for the forms above; the patched build is correct; plain rotate and the controls stay correct.
-- Cross-checked packaged compilers 2.43.10, 2.43.11 and 2.44.5: all wrong on the negate forms. `rotate(abs(x), k)` is wrong on those three and right only on current `master`, which pins `dcb92cc` (it postdates 2.44.5) as what fixed the `abs` form.
-- Independent real-hardware corroboration: TornadoVM issue #1339 (Intel UHD 770, IGC 1.0.16510) reports exactly this — a rotate of a negated value yields the rotate of `+x` — found by fuzzing. PR #1338 reports the `rotate(x, abs(a))` sibling on the same hardware.
+- Machine code and vISA text, read for every build in the table.
+- Results: the generated machine code was run in a software model of the EU (`../tools/gpu-core-model`) and compared with the same calculation on the CPU.
+- The patch was built and tested alone: master with only the lines above changed. All rotate forms become right on all three chips. The other 27 tests of our check program give the same result as before, so nothing else moves. It also applies to master `dc90fed` (24 December), where these lines are 5385 and 5386.
+- Real hardware, by a third party: TornadoVM issue [#1339](https://github.com/beehive-lab/TornadoVM/issues/1339), Intel UHD 770, IGC 1.0.16510.2. For `x = 127`, `n = 6` both columns of their program should print `134217726`, the rotate of -127 to the right by 6. The chip printed `-67108863` and `8128`. `-67108863` is the rotate of +127: the minus of the value is lost. `8128` is 127 rotated to the *left* by 6: there the minus in `(32 - n) & 31` is lost too. Their second pair (`x = 1`, `n = 1`: `-2147483648` and `2`) fits the same explanation. In their pull request [#1338](https://github.com/beehive-lab/TornadoVM/pull/1338), `rotateLeft(5, abs(-29))` gave `40`, which is the rotate by -29.
 
-## Limits, stated plainly
+## Not done
 
-Not run on our own Intel silicon. Wrong answers were produced by a software model of the EU and matched against a third party's real-hardware reports (TornadoVM). The fix has been built and run through that model, not shipped through Intel CI.
+- Not run on Intel hardware by us, and not on Windows.
+- No lit test is included. A check that no `rol` / `ror` in the vISA text carries a modifier would catch all rows above.
+- We searched IGC's issue list on 25 December 2026 for rotate, rol, negation, "source modifier" and miscompile and found no entry about this. #211 (2021, closed) is a different rotate fault.

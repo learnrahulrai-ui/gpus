@@ -75,12 +75,18 @@ What comes out: rotate LEFT by y. Also `rotate(-x, 7)` gives `rotate(x, 7)`: min
 - Fourth one happens to have no such rotate. It is right. Same program, same compiler: only this rotate makes a difference.
 - Honest: these miners name AMD and Nvidia as their cards, not Intel. XMRig's code does know a setting "INTEL".
 
-**A real chip shows this bug itself** (not a relative): TornadoVM, issue #1339 and PR #1338, Intel UHD 770, compiler 1.0.16510. `rotate(-x, k)` loses its minus, and `rotate(x, abs(a))` loses the abs. Found by their maintainer by fuzzing. Still open, not reported to Intel. Intel repaired a sibling (abs as source modifier, commit dcb92cc, 25 Nov). That gate also fixes `rotate(abs(x), k)` on current master as a side effect, but it does not touch the rotate matcher or the negate case, so `rotate(-x, k)` stays wrong in today's source. See 2-FACT-CHECK.md for the full trail.
+**A real chip shows this bug**: TornadoVM (runs Java on graphics chips), issue #1339 and PR #1338, Intel UHD 770, compiler 1.0.16510. Their program rotates -127 right by 6, written in 2 ways. Right answer is 134217726 for each. Chip gave:
+- -67108863. That is rotate of +127: minus of number is lost.
+- 8128. That is 127 rotated left by 6: minus of amount is lost too.
 
-**Who is hit**: every chip from Ice Lake (2019) on. Verified in my own builds on Battlemage and Panther Lake, across packaged compilers 2.43.10, 2.43.11, 2.44.5, and a build from current master.
-- `rotate(-x, k)` (negated value, 32 and 64 bit): wrong on every version, old packages and a build from current master (post-dcb92cc tip). My fix repairs it.
-- `rotate(abs(x), k)` (absolute value): wrong up through 2.44.5; right on current master, where Intel's dcb92cc (25 Nov) gates abs-as-modifier. My fix also repairs it on older builds and keeps master right.
-- `rotate(x, 32 - y)`: Ubuntu 24.04 package, Debian, conda. Newest Linux builds are right there by luck: they are built with a newer LLVM (a big public compiler kit inside), which rewrites this form before Intel's step sees it.
+And `rotate(5, abs(-29))` gave 40, which is rotate by -29: absolute value is lost. They did not know why. I found no report of it at Intel (searched on 25 December).
+
+**Intel repaired a part on 16 December** (commit dcb92cc, not in 2.44.5). `rotate(abs(x), k)` is right now. That repair was made for another reason: most negative number has no positive partner. So it still lets "absolute value" through whenever that number cannot occur. `x < 0 ? -x : x` and `abs(x | 1)` stay wrong in today's source, and minus was not touched at all.
+
+**Who is hit**: every chip from Ice Lake (2019) on.
+- `rotate(-x, k)` and `rotate(x < 0 ? -x : x, k)`: all versions I have, old, new, and today's source.
+- `rotate(abs(x), k)`: all released versions up to 2.44.5.
+- `rotate(x, 32 - y)`: Ubuntu 24.04 package, Debian, conda, and today's source built with LLVM 17, which Intel's own build guide calls "Production". Newest Linux builds are right there by luck: they are built with a newer LLVM (a big public compiler kit inside), which rewrites this form before Intel's step sees it.
 
 ---
 
@@ -261,7 +267,7 @@ Same belief as in B (byte swap), but another function: `EmitRepack4i8()`. Its ne
 different numbers) has it too. Example: `x = as_uint((uchar4)(q.x, p.x, q.y, p.y))` where `p` are bytes of old `x`.
 
 **Who is hit**: Ubuntu graphics archive (2.43.10), Arch (2.44.5), Debian (2.40.14). Alder Lake, Meteor Lake, Arc A-series, Ponte Vecchio, Battlemage,
-Panther Lake. Right: Ubuntu 24.04's normal old package, conda's build (older public compiler kit inside), and a build from current master (re-checked on Battlemage and Panther Lake — this form is fixed there; versions 2.43.10 and 2.44.5 still show it). The repair below still matters for those released versions.
+Panther Lake. Right: Ubuntu 24.04's normal old package. Conda's build and my build of today's source (older public compiler kit inside) do this one program right, but not bytes of two numbers mixed. Function is unchanged in today's source.
 
 **Repair**: if input and result share a register, read from a copy. `draft-fix/DRAFT-pieces-in-place.patch`. It repairs F and G together.
 
@@ -328,11 +334,13 @@ Intel's own documentation (`documentation/visa/instructions/DP4A.md`) says: "Sup
 model bytes lose their sign, so result is wrong. What a real chip does with it, nobody knows from documentation.
 
 **What was in engineer's head**: a cleanup step thinks "a number may be read in its small original form, chip makes it wider by itself". True for numbers.
-But this input is not a number, it is four bytes in a box.
+But this input is not a number, it is four bytes side by side.
 
 **Repair**: do not read a smaller original here. `draft-fix/DRAFT-dot-product-input.patch`.
 
-**Who is hit**: chips with this instruction, from Tiger Lake on. Seen with every compiler version (2.40 through a build from current master) on Tiger Lake, Rocket Lake, Alder Lake, Arc A-series (DG2), Meteor Lake and Arrow Lake, Ubuntu 24.04's normal package included. NOT on Battlemage, Lunar Lake or Panther Lake: those widen the 16-bit input to a 32-bit value first, so their `dp4a` third input is `:d`, in spec. Verified by disassembly on each listed chip; the affected ones emit `dp4a ... r24.0<2>:uw`.
+**Who is hit**: Tiger Lake and newer have this instruction. Seen with every version, today's source included.
+- Tiger Lake, Rocket Lake, Alder Lake, Meteor Lake, Arrow Lake, Arc A-series: also when 16-bit number comes straight from memory.
+- Lunar Lake, Battlemage, Panther Lake: only when 16-bit number was in a register before, for example as half of a 32-bit number.
 
 ---
 

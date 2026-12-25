@@ -8,15 +8,13 @@ Run everything: `./run.sh` (Java 11+; downloads `tla2tools.jar` v1.8.0 on first 
 
 **[ALL-BUGS.md](ALL-BUGS.md) lists all 48 bugs with their state. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads.**
 
-## Start here — two findings you can reproduce yourself in minutes
+## Start here
 
-If you read nothing else, these two are the most independently checkable:
+1. **Intel's own compiler (IGC) drops a minus in front of a rotated number.** `rotate(-x, k)` gives the rotate of `x`, in every version we have and in today's source. IGC folds the minus into the rotate instruction, and IGC's own documentation says that this instruction takes none. Two-line fix, built and tested alone. Another team's program shows it on a real Intel chip (TornadoVM #1339). Ready to send: `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md`. You can see it in minutes with a compiler package and a disassembler; building the compiler from source takes much longer.
+2. **What today's compiler source gets wrong, on which chip:** `intel-official-compiler/CURRENT-MASTER-STATUS.md`.
+3. `xe-svm-stale-map/` is being corrected on 25 December: the page of 24 December names a wrong lock mode and a wrong check. Please do not use it before that.
 
-1. **Intel's own compiler (IGC) miscompiles a rotate of a negated value.** `intel-official-compiler/`. Build IGC untouched from current master and a two-line-patched build (`5-BUILD-AND-TEST.md`). The untouched build gives wrong answers for `rotate(-x, k)` (32 and 64 bit), `rotate(x, 32 - y)`, and `rotate(x, -y)` on Battlemage and Panther Lake; the patched build is correct; the plain-rotate control stays correct. Root cause: `MatchFunnelShiftRotate()` hands a source modifier to `rol`/`ror`, which ignore it (`PatternMatchPass.cpp:5373`–`5374`); the fix flips `true`→`false`, the same choice `MatchDp4a` already makes in that file. Independently seen on real UHD 770 silicon by the TornadoVM team (issue #1339). Intel's own commit `dcb92cc` (25 Nov) fixed the sibling `abs` form but not this one. Paste-ready issue report: `ROTATE-REPORT-FOR-INTEL.md`; full trail: `2-FACT-CHECK.md`. What still reproduces on today's source vs fixed-since: `CURRENT-MASTER-STATUS.md`.
-
-2. **A formal check that xe's SVM bind cannot leave a stale GPU mapping — plus the exact 4-step race a tempting simplification would add.** `xe-svm-stale-map/`. Two commands, no GPU: the current discipline → no error across the whole bounded state space; a naive clear without the lock-spanned re-check → a concrete counterexample in 4 states. Every modeled behavior is pinned to a `drivers/gpu/drm/xe` line in `1-WHY-THE-LOCK.md`; the by-hand numbers are in `2-CONCRETE-RACE.md`.
-
-Evidence levels across this repo: machine-code dumps, a software model of an Intel GPU core, and TLA+/TLC proofs, cross-checked against primary Intel source; the rotate miscompile also has third-party real-hardware corroboration. Most kernel-driver items are model-and-source findings not run on Intel silicon — each such directory says so.
+What the evidence is: machine code, a software model of an Intel GPU core, TLA+ models checked with TLC, and reading of Intel's source. We ran nothing on Intel hardware; where somebody else did, it is said.
 
 Other directories, on Intel's kernel driver xe and on Intel's compilers:
 

@@ -201,25 +201,29 @@ Kernel: `check/dot.cl`. `dp4a (16|M0) r26.0<1>:d 0:w r21.0<1;0>:d r24.0<2>:uw`.
 - How many real programs are hit is unknown. One family is known for rotate, none for others.
 - Windows driver not tested. It uses same compiler source, but I have no copy.
 
-## A (rotate): primary evidence trail (deep check, 2026-12-24)
+## A. Rotate: second look, 25 December 2026
 
-Independent confirmation on **real Intel silicon**, found by another team by fuzzing (not a model):
+**In-between text against machine code** (build of master `f690610`, LLVM 17, Battlemage)
 
-- **TornadoVM issue #1339** (github.com/beehive-lab/TornadoVM/issues/1339), author Michail Papadimitriou (`mikepapadim`), 20 Nov 2026, OPEN. Intel UHD Graphics 770, IGC 1.0.16510.2, driver 24.13.29138.7. A standalone OpenCL kernel rotating a negated value, `rotate((uint)(0u - x), ...)` and a hand-written rotate, gives the rotate of `+x`. Example: x=127, n=6 → UHD prints `-67108863`, a correct GPU (RTX 4090) prints `134217726`. Every spelling of negation fails (`0-x`, `~x+1`, `x*-1`); `5-x` and `x*3` are right. OpenCL built-in `rotate()` is wrong too. Workaround: put the rotate in a `noinline` helper. This is bug A exactly.
-- **TornadoVM PR #1338**, same author. On the same UHD 770: `rotate(5, abs(a))` is lowered as `rotate(5, a)` (`Integer.rotateLeft(5, abs(-29))` gives 40 instead of 0xA0000000); and abs is treated as always non-negative. Their fix spells Java `abs` as `max(x, -x)`. Their fuzzing on UHD 770 (seeds 100001–101000): develop 389 pass / 16 wrong; with the abs workaround 400 pass / 5 wrong, and the 5 that remain are the rotate-of-negation of #1339.
+    rotate(0 - x, 7)          rol (M1, 32) V0069(0,0)<1> (-)V0068(0,0)<1;1,0> 0x7:d      ->  rol (32|M0) r14.0<1>:ud r12.0<1;1,0>:ud 0x7:uw
+    rotate(x < 0 ? -x : x, 7) rol (M1, 32) V0069(0,0)<1> (abs)V0068(0,0)<1;1,0> 0x7:d    ->  rol (32|M0) r14.0<1>:ud r12.0<1;1,0>:ud 0x7:uw
 
-What Intel has and has not fixed, from their own git (deepened clone of intel/intel-graphics-compiler, master up to 7f64d48):
+**Real chip.** TornadoVM [#1339](https://github.com/beehive-lab/TornadoVM/issues/1339) (20 November 2026, open, no comment, no link to Intel): UHD 770, IGC 1.0.16510.2, driver 24.13.29138.7. Printed pairs, and my own calculation:
 
-- Commit **`dcb92cc` "Limit usage of `abs` srcMod"** (Elvin Wang, Intel, 25 Nov 2026) adds `canFoldIntAbsAsModifier()` and abs-int-min legalization. It limits folding **abs** as a source modifier in general ALU — the #1338 abs case. It does **not** touch the rotate matcher (no funnel/rotate lines in the diff). Measured side effect: because abs is no longer folded onto a rotate, `rotate(abs(x), k)` becomes correct on current master. The negate path has no such gate, so `rotate(-x, k)` is unaffected by it.
-- The rotate matcher `MatchFunnelShiftRotate()` still calls `GetSource(A, true, ...)` and `GetSource(Amt, true, ...)` (allow source modifier) in current master. Searched 401 commits of history: those two lines were never changed.
-- Built from current master (`f690610`, after `dcb92cc`) and run through an EU model on Battlemage and Panther Lake: `rotate(-x, k)` (32 and 64 bit), `rotate(x, 32 - y)`, and `rotate(x, -y)` give wrong answers; `rotate(abs(x), k)` and plain `rotate(x, y)` are correct. Older packages 2.43.10, 2.43.11 and 2.44.5 get `rotate(abs(x), k)` wrong as well, which pins dcb92cc (it postdates 2.44.5) as what fixed the abs form. Applying `draft-fix/DRAFT-rotate.patch` (source modifier `true`→`false`) makes every rotate form correct and keeps the controls correct. The negate case survives on current master.
+| x, n | right, both columns | chip printed | rotate(+x, 32 - n) | rotate(+x, n) |
+|---|---|---|---|---|
+| 127, 6 | 134217726 | -67108863, 8128 | -67108863 | 8128 |
+| 1, 1 | -1 | -2147483648, 2 | -2147483648 | 2 |
 
-Status: the rotate-of-negate case is present in today's source, confirmed on real hardware by a third party, and **not reported to intel/intel-graphics-compiler** (TornadoVM filed only on their own tracker). Reporting the compiler-side root cause and fix (`draft-fix/DRAFT-rotate.patch`) to Intel, citing TornadoVM #1339 as the hardware reproducer, would be novel.
+So first column lost minus of number, second column lost minus of number and minus of amount. Their text explains only first loss.
+[#1338](https://github.com/beehive-lab/TornadoVM/pull/1338): `rotateLeft(5, abs(-29))` gave 40; right is 0xA0000000; rotate(5, -29) is 40.
 
-### Crawl ledger (sources actually opened)
-1. TornadoVM #1339 (issue body + state) — primary, hardware reproducer, OPEN 20 Nov 2026.
-2. TornadoVM #1338 (PR body) — primary, rotate-by-abs + abs-always-nonneg on UHD 770, OPEN.
-3. TornadoVM #1337 (PR body) — NVIDIA ptxas NaN fold; not Intel; listed to rule out.
-4. intel/intel-graphics-compiler git, commit `dcb92cc` diff — primary, abs srcMod limit; its gate fixes rotate-of-abs as a side effect but not rotate-of-negate, and does not touch the rotate matcher.
-5. intel/intel-graphics-compiler master `PatternMatchPass.cpp` lines 5373–5374 + 401-commit `git log -S` — primary, rotate modifier unchanged.
-6. Local build of master: rotate miscompiles; `max(abs(x),2u)` builds (the earlier "crash" was an ill-typed `max(uint,int)` in a test kernel, not a compiler bug).
+**What Intel changed.** `dcb92cc`, "Limit usage of `abs` srcMod", Elvin Wang, written 25 November, committed 16 December 2026. Not in tag v2.44.5 (committed 9 December): `canFoldIntAbsAsModifier` does not occur there. Function returns true if `abs` has "INT_MIN is poison" set, or if sign bit is known to be 0, or if a low bit is known to be 1. In these cases absolute value still goes into `rol` and gets lost. `MatchFunnelShiftRotate()` itself is unchanged in newest master I looked at (`dc90fed`, 24 December, lines 5385 and 5386); draft patch fits there.
+
+**All rows of table in `ROTATE-REPORT-FOR-INTEL.md`** were run on my model: conda 2.43.11, Ubuntu graphics archive 2.43.10, Arch 2.44.5, master untouched, master with only `DRAFT-rotate.patch`, master with all drafts. Battlemage, Panther Lake, Arc A-series, 16 and 32 lanes.
+
+**Is rotate alone in this?** 44 calls in 28 matchers of `PatternMatchPass.cpp` can pass a modifier on. Targets: mov, sel, min/max, add, add3, mad, mul, lrp, cmp, div, mod, avg, shl, shr, asr, frc, rnd*, sqrt, rsqrt, log, exp, pow, sin, cos, and/or/xor, rol, ror. Pages of all of them in `documentation/visa/instructions` allow a modifier, except `ROL.md` and `ROR.md`. 22 pages say "Source Modifier: false": ADDC BFE BFI BFN BFREV CALL CBIT DP4A DPAS DPASW FBH FBL FCCALL FCVT GOTO JMP LZD RET ROL ROR SRND SUBB (jumps included).
+
+**Known already?** Issue list of intel/intel-graphics-compiler searched on 25 December for rotate, rol, negation, miscompile, "source modifier"; compute-runtime for rotate. Nothing about this. #211 (2021, closed) is another rotate fault. Search looks at titles and texts only.
+
+**My mistakes of 24 December, repaired here**: "rotate of abs is fixed" (only for `abs()`), "red/blue is fixed in master" (no, this one program only takes another path in my build), "dot product not on Battlemage" (it is, for a number in a register), "25 November" for Intel's commit (that is when it was written).

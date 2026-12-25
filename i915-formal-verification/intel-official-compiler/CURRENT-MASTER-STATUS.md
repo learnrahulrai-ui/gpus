@@ -1,38 +1,46 @@
-# What still reproduces on a build from current master (re-verified 24 Dec 2026)
+# What a build of today's source gets wrong
 
-The main list (`../ALL-BUGS.md`, `1-BUG-AND-FIX.md`) spans Intel compiler releases 2.40 through 2.44 and a build from current `master`. A reader who only cares what reproduces on today's source should start here.
+State on 25 December 2026. This page replaces my version of 24 December, which was wrong in places (see the end).
 
-"Current master" = IGC built from `master` at `f690610` (tip `7f64d48` is identical for the files involved), LLVM 17. Right/wrong was decided by running each kernel through a software model of the EU; for dp4a, by disassembly. Devices named are the `iga` targets disassembled; the EU model covers Battlemage and Panther Lake.
+Build: IGC master `f690610`, LLVM 17 (IGC's build guide lists it as the production version), none of our fixes. Each program was compiled for 16 and 32 lanes, its machine code was run in our software model of the EU, and the result compared with the same calculation on the CPU. Nothing here was run on Intel hardware.
 
-## Wrong on current master
+| Program (test name in `check/`) | Battlemage | Panther Lake | Arc A-series | with draft fixes |
+|---|---|---|---|---|
+| byte swap inside `if` (S1 to S4) | wrong | wrong | wrong | right |
+| rotate of `-x`, 16 and 32 bit (R3) | wrong | wrong | wrong | right |
+| rotate of `-x`, 64 bit (R5) | wrong | wrong | right | right |
+| rotate by `32 - y` or `-y` (R1, R2) | wrong | wrong | wrong | right |
+| rotate of, or by, a hand-written absolute value | wrong | wrong | wrong | right |
+| minus lost inside `if` (M1, M2) | wrong | wrong | wrong | right |
+| clustered reduction inside `if` (C1) | wrong | wrong | wrong | right |
+| bytes of two numbers mixed inside `if` | wrong | wrong | wrong | right |
+| 64-bit halves in a loop (H2) | wrong | wrong | right | right |
+| sign or zero test of an 8-bit product (K1, K2) | right | right | wrong | right |
+| dot product with a 16-bit input (D1) | see note | see note | wrong in our model | right |
 
-| form | chips re-verified | test | fix |
-|---|---|---|---|
-| byte swap inside `if` | Battlemage, Panther Lake | S1–S4 | `draft-fix/DRAFT-byte-swap.patch` |
-| rotate of a negated value or computed amount: `rotate(-x,k)`, `rotate(x,32-y)`, `rotate(x,-y)` | Battlemage, Panther Lake | R1, R2, R3, R5 | `draft-fix/DRAFT-rotate.patch` |
-| minus sign lost inside `if` | Battlemage, Panther Lake | M1, M2 | `draft-fix/DRAFT-lost-minus.patch` |
-| clustered reduction inside `if` | Battlemage, Panther Lake | C1 | `draft-fix/DRAFT-clustered-reduction.patch` |
-| halves of a 64-bit number mixed up in a loop | Battlemage, Panther Lake | H2 | `draft-fix/DRAFT-pieces-in-place.patch` |
-| dp4a reads a 16-bit source (out of spec per DP4A.md) | Tiger Lake, Rocket Lake, Alder Lake, Arc A-series (DG2), Meteor Lake, Arrow Lake | D1 (disassembly) | `draft-fix/DRAFT-dot-product-input.patch` |
+Dot product: `DP4A.md` allows only 32-bit inputs. On Tiger Lake to Arrow Lake and Arc A-series the compiler passes a 16-bit register (`:uw`) for a number loaded from memory. On Lunar Lake, Battlemage and Panther Lake it does so only when the number was already in a register, for example half of a 32-bit number: `dp4a (16|M0) r8.0<1>:d acc2.0<1;0>:d r25.0<1;0>:d r6.0<2>:uw`. What hardware does with this form is not documented.
 
-The detailed docs claim some of these on more chips (for example byte swap on every chip). This table lists only what was re-verified on 24 Dec; the wider chip claims live in `1-BUG-AND-FIX.md` and are model/disassembly findings, not silicon runs.
+Broadcast (B1, B2) cannot be linked in this build, because the helper library here is too old. It is wrong with every released version from 2.40.14 to 2.44.5, for 32 lanes.
 
-**Broadcast (and/xor with `sub_group_broadcast`) at 32 lanes** is also wrong, but on a different footing: confirmed on 2.44.5 (arch, the newest packaged release) and conda, at 32 lanes on Battlemage and Panther Lake, right at 16 lanes (B1, B2). My from-source master build cannot link the SPIR-V broadcast builtin, so current master itself is unconfirmed; 2.44.5 is the newest packaged release and nothing in the history suggests a change. Fix: `draft-fix/DRAFT-broadcast.patch`.
+## Right in this build, but not repaired
 
-## Fixed since, or not on these chips — do not report as current where noted
+Whether these strike depends on what earlier steps hand over: the LLVM version inside, and other IGC passes. The functions at fault are still in today's source.
 
-| form | status on current master |
-|---|---|
-| rotate of an absolute value `rotate(abs(x),k)` | **fixed on current master** by Intel commit `dcb92cc` (25 Nov 2026); wrong through 2.44.5 |
-| red/blue pixel swap inside `if` | **right on current master** (Battlemage, Panther Lake); wrong on 2.43.10 and 2.44.5, right on conda 2.43.11 |
-| 8-bit product sign `q = x*3; q/4` | right on Battlemage/Panther Lake; the bug is on Skylake … Meteor Lake and Arc A-series (older chips), consistent with its stated scope |
+| Program | wrong with | right with |
+|---|---|---|
+| red/blue swap (`.zyxw`) inside `if` (P1) | 2.40.14, 2.43.10, 2.44.5 | 2.43.11, this build |
+| swapped 64-bit halves inside `if` (H1) | 2.40.14, 2.43.10, 2.44.5 | 2.43.11, this build |
+| `add_sat(x, x)`, 64 bit (A1) | 2.43.10, 2.44.5 (LLVM 22) | 2.43.11, this build |
 
-## Reproduce
+`EmitRepack4i8()`, which does the red/blue swap, is the same in 2.44.5 and in master. Its neighbour `EmitPack4i8()` has the same fault, and the row "bytes of two numbers mixed" above shows it in this build.
 
-- `5-BUILD-AND-TEST.md` builds IGC untouched and patched.
-- The check program is in `check/`. Build both, run the kernels, compare to the arithmetic truth.
-- For dp4a specifically: disassemble `check/dot.cl` with `-cl-std=CL3.0` on an affected device and read the third `dp4a` source type — `:uw` is the bug, `:d` is correct.
+## Really changed by Intel
 
-## Honest limit
+`rotate(abs(x), k)` is wrong up to 2.44.5 and right since commit `dcb92cc` (committed 16 December). It is a partial repair: the hand-written form and `abs(x | 1)` are still wrong. Details: `ROTATE-REPORT-FOR-INTEL.md`.
 
-Wrong answers were produced by a software model of the EU, not a run on Intel silicon. The rotate miscompile additionally has third-party real-hardware corroboration (TornadoVM issue #1339, Intel UHD 770).
+## What was wrong here on 24 December
+
+- It said that the red/blue swap is fixed in today's source. It is not; in my build this one program only takes another path.
+- It said that a rotate of an absolute value is fixed. Only the `abs()` form is.
+- It said that the dot product fault does not touch Lunar Lake, Battlemage and Panther Lake. It does, for a number which is already in a register.
+- It listed the 8-bit product as not current. It is wrong today on Arc A-series.

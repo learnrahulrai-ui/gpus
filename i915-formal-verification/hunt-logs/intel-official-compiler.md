@@ -22,7 +22,7 @@ offline tool ocloc 26.27. No Intel chip here: machine code is executed in my own
   Shown in Intel's own dump: in-between text has "rol ... (-)V60", final machine code has "rol ... r12" without minus.
   Compiler build 2.43.11 (LLVM 16). Build 2.44.5 (LLVM 22) is right here, because newer LLVM rewrites this form before.
 - rotate(-x, k), rotate(abs(x), k), rotate(x, abs(y)): wrong in both builds, for 16, 32 and 64 bit numbers.
-  [Update 2026-12-24: on a build from current master (after dcb92cc, 25 Nov, which gates abs-as-modifier) rotate(abs(x)) and rotate(x,abs(y)) are RIGHT; only rotate(-x) and rotate(x,32-y)/(x,-y) stay wrong there. 2.43.11 and 2.44.5 both predate that gate, so this line holds for them. Re-verified on Battlemage and Panther Lake.]
+  [Update 2026-12-25: Intel's commit dcb92cc (16 December, not in 2.44.5) makes the abs() forms right in today's source. Hand-written absolute value (x < 0 ? -x : x), abs(x | 1), rotate(-x) and rotate(x, 32 - y) stay wrong there. Checked for Battlemage, Panther Lake, Arc A-series.]
 - Cause in newest source: PatternMatchPass.cpp, MatchFunnelShiftRotate(), asks for its sources with "modifiers allowed", but rotate instruction has no place for them.
 - add_sat(x, x) for 64 bit: Intel's step "select a, b, false -> and a, b" (CustomSafeOptPass.cpp) is only safe if b has a defined value. Newer LLVM then drops question "x > 0". Wrong only in build with new LLVM.
 - One wrong result was my model's own mistake (helper registers mixed up), repaired.
