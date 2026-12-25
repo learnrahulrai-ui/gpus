@@ -7,6 +7,9 @@ case $V in
 conda) export LD_LIBRARY_PATH=$R/deb/x/usr/lib/x86_64-linux-gnu:$R/mamba/envs/igc2/lib; exec timeout ${OCT:-60} $R/deb/x/usr/bin/ocloc-26.27.1 compile -file $f -device $d -out_dir $o "$@";;
 ppa) export LD_LIBRARY_PATH=$R/ppa/x/usr/lib/x86_64-linux-gnu; exec timeout ${OCT:-60} $(ls $R/ppa/x/usr/bin/ocloc* | head -1) compile -file $f -device $d -out_dir $o "$@";;
 u2404) B=$(ls $R/old/u2404/usr/bin/ocloc* | head -1); export LD_LIBRARY_PATH=$R/old/u2404/usr/lib/x86_64-linux-gnu; exec timeout ${OCT:-60} $B compile -file $f -device $d -out_dir $o "$@";;
+mine) exec env MINE=untouched $R/mine.sh $d $f $o "$@";;
+rotonly) exec env MINE=rotateonly $R/mine.sh $d $f $o "$@";;
+fixed) exec env MINE=repaired $R/mine.sh $d $f $o "$@";;
 deb240) P=$R/deb240/usr/lib/x86_64-linux-gnu:$A/lib;;
 suse) P=$R/suse/usr/lib64:$A/lib;;
 fedora) P=$R/fedora/usr/lib64:$A/lib;;

@@ -122,3 +122,6 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Repair (prefetch keeps range->lock until entries are written): all pass, lock checker quiet. See `xe-svm-stale-map/`.
 - Compiler pages: several "corrections" of 24 December were wrong (red/blue "fixed in master", rotate of abs "fixed", dot product "not on Battlemage", 8-bit product "not current"). Re-tested on Battlemage, Panther Lake, Arc A-series and repaired.
 - Rotate repair was built alone for the first time: all rotate forms right, nothing else changes.
+- Night finds sorted again (`sort_finds.py`): all drafts cure 119 of 142 wrong-answer finds, 23 still fail. Entries of 24 December which say that no broad fault is left are wrong. The 23 kernels are in `tools/intel-compiler-fuzzer/finds-2026-12-24/`, not examined.
+- Looked at and fine: popcount, count of leading zeros, bit reverse, shifts, high half of a product, rounded average, 3-input add and select keep a minus on their input. Only rotate loses it.
+- Checked where new xe bug is: Linux 7.4 (20 December), Linus' tree, drm-tip and drm-xe-next (24 December). Series which opened it: 941bcc1a4bbf, 53e76bde11df, 65d3bfa42c14 (6 August 2026). Intel's compiler: rotate code unchanged in master dc90fed (24 December).

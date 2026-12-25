@@ -1,0 +1,369 @@
+Raw results of 25 December 2026. Machine code of each build was run in the software model of the EU and compared with the same calculation on the CPU.
+Builds: conda = 2.43.11 (LLVM 16), deb240 = Debian 2.40.14 (LLVM 16), ppa = Ubuntu graphics archive 2.43.10 (LLVM 22), arch = 2.44.5 (LLVM 22),
+mine = master f690610 untouched (LLVM 17), rotonly = the same with only DRAFT-rotate.patch, fixed = the same with all drafts. bmg = Battlemage, ptl = Panther Lake, dg2 = Arc A-series.
+
+################ check program (check/igc-check.c). Broadcast tests cannot be linked in my own builds.
+
+           conda/bmg  conda/bmg  conda/ptl  conda/ptl  conda/dg2  conda/dg2 
+lanes      16         32         16         32         16         32        
+S1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S4         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S-control  right      right      right      right      right      right     
+R1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R4         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R5         WRONG      WRONG      WRONG      WRONG      right      right     
+R-control  right      right      right      right      right      right     
+B1         right      WRONG      right      WRONG      right      right     
+B2         right      WRONG      right      WRONG      right      right     
+B-control  right      right      right      right      right      right     
+M1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M-control  right      right      right      right      right      right     
+C1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+C-control  right      right      right      right      right      right     
+P1         right      right      right      right      right      right     
+P-control  right      right      right      right      right      right     
+H1         right      right      right      right      right      right     
+H2         right      right      right      right      right      right     
+H-control  right      right      right      right      right      right     
+K1         right      right      right      right      WRONG      WRONG     
+K2         right      right      right      right      WRONG      WRONG     
+K-control  right      right      right      right      right      right     
+D1         right      right      right      right      WRONG      WRONG     
+D-control  right      right      right      right      right      right     
+A1         right      right      right      right      right      right     
+
+           deb240/bmg deb240/bmg deb240/ptl deb240/ptl deb240/dg2 deb240/dg2
+lanes      16         32         16         32         16         32        
+S1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S4         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S-control  right      right      right      right      right      right     
+R1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R4         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R5         WRONG      WRONG      WRONG      WRONG      right      right     
+R-control  right      right      right      right      right      right     
+B1         right      WRONG      right      WRONG      right      right     
+B2         right      WRONG      right      WRONG      right      right     
+B-control  right      right      right      right      right      right     
+M1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M-control  right      right      right      right      right      right     
+C1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+C-control  right      right      right      right      right      right     
+P1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+P-control  right      right      right      right      right      right     
+H1         WRONG      WRONG      WRONG      WRONG      right      right     
+H2         right      right      right      right      right      right     
+H-control  right      right      right      right      right      right     
+K1         right      right      right      right      WRONG      WRONG     
+K2         right      right      right      right      WRONG      WRONG     
+K-control  right      right      right      right      right      right     
+D1         right      right      right      right      WRONG      WRONG     
+D-control  right      right      right      right      right      right     
+A1         right      right      right      right      right      right     
+
+           ppa/bmg    ppa/bmg    ppa/ptl    ppa/ptl    ppa/dg2    ppa/dg2   
+lanes      16         32         16         32         16         32        
+S1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S4         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S-control  right      right      right      right      right      right     
+R1         right      right      right      right      right      right     
+R2         right      right      right      right      right      right     
+R3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R4         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R5         WRONG      WRONG      WRONG      WRONG      right      right     
+R-control  right      right      right      right      right      right     
+B1         right      WRONG      right      WRONG      right      right     
+B2         right      WRONG      right      WRONG      right      right     
+B-control  right      right      right      right      right      right     
+M1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M-control  right      right      right      right      right      right     
+C1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+C-control  right      right      right      right      right      right     
+P1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+P-control  right      right      right      right      right      right     
+H1         WRONG      WRONG      WRONG      WRONG      right      right     
+H2         right      right      right      right      right      right     
+H-control  right      right      right      right      right      right     
+K1         right      right      right      right      WRONG      WRONG     
+K2         right      right      right      right      WRONG      WRONG     
+K-control  right      right      right      right      right      right     
+D1         right      right      right      right      WRONG      WRONG     
+D-control  right      right      right      right      right      right     
+A1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+
+           arch/bmg   arch/bmg   arch/ptl   arch/ptl   arch/dg2   arch/dg2  
+lanes      16         32         16         32         16         32        
+S1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S4         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S-control  right      right      right      right      right      right     
+R1         right      right      right      right      right      right     
+R2         right      right      right      right      right      right     
+R3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R4         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R5         WRONG      WRONG      WRONG      WRONG      right      right     
+R-control  right      right      right      right      right      right     
+B1         right      WRONG      right      WRONG      right      right     
+B2         right      WRONG      right      WRONG      right      right     
+B-control  right      right      right      right      right      right     
+M1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M-control  right      right      right      right      right      right     
+C1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+C-control  right      right      right      right      right      right     
+P1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+P-control  right      right      right      right      right      right     
+H1         WRONG      WRONG      WRONG      WRONG      right      right     
+H2         WRONG      WRONG      WRONG      WRONG      right      right     
+H-control  right      right      right      right      right      right     
+K1         right      right      right      right      WRONG      WRONG     
+K2         right      right      right      right      WRONG      WRONG     
+K-control  right      right      right      right      right      right     
+D1         right      right      right      right      WRONG      WRONG     
+D-control  right      right      right      right      right      right     
+A1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+
+           mine/bmg   mine/bmg   mine/ptl   mine/ptl   mine/dg2   mine/dg2  
+lanes      16         32         16         32         16         32        
+S1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S4         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S-control  right      right      right      right      right      right     
+R1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+R4         right      right      right      right      right      right     
+R5         WRONG      WRONG      WRONG      WRONG      right      right     
+R-control  right      right      right      right      right      right     
+M1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M-control  right      right      right      right      right      right     
+C1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+C-control  right      right      right      right      right      right     
+P1         right      right      right      right      right      right     
+P-control  right      right      right      right      right      right     
+H1         right      right      right      right      right      right     
+H2         WRONG      WRONG      WRONG      WRONG      right      right     
+H-control  right      right      right      right      right      right     
+K1         right      right      right      right      WRONG      WRONG     
+K2         right      right      right      right      WRONG      WRONG     
+K-control  right      right      right      right      right      right     
+D1         right      right      right      right      WRONG      WRONG     
+D-control  right      right      right      right      right      right     
+A1         right      right      right      right      right      right     
+
+           rotonly/bmg rotonly/bmg rotonly/ptl rotonly/ptl rotonly/dg2 rotonly/dg2
+lanes      16         32         16         32         16         32        
+S1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S3         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S4         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+S-control  right      right      right      right      right      right     
+R1         right      right      right      right      right      right     
+R2         right      right      right      right      right      right     
+R3         right      right      right      right      right      right     
+R4         right      right      right      right      right      right     
+R5         right      right      right      right      right      right     
+R-control  right      right      right      right      right      right     
+M1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M2         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+M-control  right      right      right      right      right      right     
+C1         WRONG      WRONG      WRONG      WRONG      WRONG      WRONG     
+C-control  right      right      right      right      right      right     
+P1         right      right      right      right      right      right     
+P-control  right      right      right      right      right      right     
+H1         right      right      right      right      right      right     
+H2         WRONG      WRONG      WRONG      WRONG      right      right     
+H-control  right      right      right      right      right      right     
+K1         right      right      right      right      WRONG      WRONG     
+K2         right      right      right      right      WRONG      WRONG     
+K-control  right      right      right      right      right      right     
+D1         right      right      right      right      WRONG      WRONG     
+D-control  right      right      right      right      right      right     
+A1         right      right      right      right      right      right     
+
+           fixed/bmg  fixed/bmg  fixed/ptl  fixed/ptl  fixed/dg2  fixed/dg2 
+lanes      16         32         16         32         16         32        
+S1         right      right      right      right      right      right     
+S2         right      right      right      right      right      right     
+S3         right      right      right      right      right      right     
+S4         right      right      right      right      right      right     
+S-control  right      right      right      right      right      right     
+R1         right      right      right      right      right      right     
+R2         right      right      right      right      right      right     
+R3         right      right      right      right      right      right     
+R4         right      right      right      right      right      right     
+R5         right      right      right      right      right      right     
+R-control  right      right      right      right      right      right     
+M1         right      right      right      right      right      right     
+M2         right      right      right      right      right      right     
+M-control  right      right      right      right      right      right     
+C1         right      right      right      right      right      right     
+C-control  right      right      right      right      right      right     
+P1         right      right      right      right      right      right     
+P-control  right      right      right      right      right      right     
+H1         right      right      right      right      right      right     
+H2         right      right      right      right      right      right     
+H-control  right      right      right      right      right      right     
+K1         right      right      right      right      right      right     
+K2         right      right      right      right      right      right     
+K-control  right      right      right      right      right      right     
+D1         right      right      right      right      right      right     
+D-control  right      right      right      right      right      right     
+A1         right      right      right      right      right      right     
+
+################ forms of rotate, bytes of two numbers (tools/intel-compiler-fuzzer/rotate_forms.py)
+
+case                   conda/bmg/16   conda/bmg/32   conda/ptl/16   conda/ptl/32   conda/dg2/16   conda/dg2/32  
+rot_plain              right          right          right          right          right          right         
+rot_neg                WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_32_minus_y         WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_minus_y            WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_abs_builtin        WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_abs_byhand         WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_abs_builtin_or1    WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_by_abs_builtin     WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_by_abs_byhand      WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_neg64              WRONG          WRONG          WRONG          WRONG          right          right         
+rot_neg16              WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rb_zyxw_if             right          right          right          right          right          right         
+rb_zyxw_noif           right          right          right          right          right          right         
+mix_bytes_if           WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+mix_bytes_noif         right          right          right          right          right          right         
+
+case                   ppa/bmg/16     ppa/bmg/32     ppa/ptl/16     ppa/ptl/32     ppa/dg2/16     ppa/dg2/32    
+rot_plain              right          right          right          right          right          right         
+rot_neg                WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_32_minus_y         right          right          right          right          right          right         
+rot_minus_y            right          right          right          right          right          right         
+rot_abs_builtin        WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_abs_byhand         WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_abs_builtin_or1    WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_by_abs_builtin     WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_by_abs_byhand      WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_neg64              WRONG          WRONG          WRONG          WRONG          right          right         
+rot_neg16              WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rb_zyxw_if             WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rb_zyxw_noif           right          right          right          right          right          right         
+mix_bytes_if           WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+mix_bytes_noif         right          right          right          right          right          right         
+
+case                   arch/bmg/16    arch/bmg/32    arch/ptl/16    arch/ptl/32    arch/dg2/16    arch/dg2/32   
+rot_plain              right          right          right          right          right          right         
+rot_neg                WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_32_minus_y         right          right          right          right          right          right         
+rot_minus_y            right          right          right          right          right          right         
+rot_abs_builtin        WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_abs_byhand         WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_abs_builtin_or1    WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_by_abs_builtin     WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_by_abs_byhand      WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_neg64              WRONG          WRONG          WRONG          WRONG          right          right         
+rot_neg16              WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rb_zyxw_if             WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rb_zyxw_noif           right          right          right          right          right          right         
+mix_bytes_if           WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+mix_bytes_noif         right          right          right          right          right          right         
+
+case                   mine/bmg/16    mine/bmg/32    mine/ptl/16    mine/ptl/32    mine/dg2/16    mine/dg2/32   
+rot_plain              right          right          right          right          right          right         
+rot_neg                WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_32_minus_y         WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_minus_y            WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_abs_builtin        right          right          right          right          right          right         
+rot_abs_byhand         WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_abs_builtin_or1    WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_by_abs_builtin     right          right          right          right          right          right         
+rot_by_abs_byhand      WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rot_neg64              WRONG          WRONG          WRONG          WRONG          right          right         
+rot_neg16              WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+rb_zyxw_if             right          right          right          right          right          right         
+rb_zyxw_noif           right          right          right          right          right          right         
+mix_bytes_if           WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+mix_bytes_noif         right          right          right          right          right          right         
+
+case                   rotonly/bmg/16 rotonly/bmg/32 rotonly/ptl/16 rotonly/ptl/32 rotonly/dg2/16 rotonly/dg2/32
+rot_plain              right          right          right          right          right          right         
+rot_neg                right          right          right          right          right          right         
+rot_32_minus_y         right          right          right          right          right          right         
+rot_minus_y            right          right          right          right          right          right         
+rot_abs_builtin        right          right          right          right          right          right         
+rot_abs_byhand         right          right          right          right          right          right         
+rot_abs_builtin_or1    right          right          right          right          right          right         
+rot_by_abs_builtin     right          right          right          right          right          right         
+rot_by_abs_byhand      right          right          right          right          right          right         
+rot_neg64              right          right          right          right          right          right         
+rot_neg16              right          right          right          right          right          right         
+rb_zyxw_if             right          right          right          right          right          right         
+rb_zyxw_noif           right          right          right          right          right          right         
+mix_bytes_if           WRONG          WRONG          WRONG          WRONG          WRONG          WRONG         
+mix_bytes_noif         right          right          right          right          right          right         
+
+case                   fixed/bmg/16   fixed/bmg/32   fixed/ptl/16   fixed/ptl/32   fixed/dg2/16   fixed/dg2/32  
+rot_plain              right          right          right          right          right          right         
+rot_neg                right          right          right          right          right          right         
+rot_32_minus_y         right          right          right          right          right          right         
+rot_minus_y            right          right          right          right          right          right         
+rot_abs_builtin        right          right          right          right          right          right         
+rot_abs_byhand         right          right          right          right          right          right         
+rot_abs_builtin_or1    right          right          right          right          right          right         
+rot_by_abs_builtin     right          right          right          right          right          right         
+rot_by_abs_byhand      right          right          right          right          right          right         
+rot_neg64              right          right          right          right          right          right         
+rot_neg16              right          right          right          right          right          right         
+rb_zyxw_if             right          right          right          right          right          right         
+rb_zyxw_noif           right          right          right          right          right          right         
+mix_bytes_if           right          right          right          right          right          right         
+mix_bytes_noif         right          right          right          right          right          right         
+
+################ byte orders inside if (tools/intel-compiler-fuzzer/byte_orders.py)
+
+case                   conda/bmg/16   conda/dg2/16  
+sh_zyxw                right          right         
+sh_wxyz                right          right         
+sh_yxwz                right          right         
+sh_wzyx                WRONG          WRONG         
+sh_yzwx                right          right         
+sh_xxzw                right          right         
+sh_yxzw                right          right         
+
+case                   ppa/bmg/16     ppa/dg2/16    
+sh_zyxw                WRONG          WRONG         
+sh_wxyz                WRONG          WRONG         
+sh_yxwz                WRONG          WRONG         
+sh_wzyx                WRONG          WRONG         
+sh_yzwx                WRONG          WRONG         
+sh_xxzw                right          right         
+sh_yxzw                WRONG          WRONG         
+
+case                   arch/bmg/16    arch/dg2/16   
+sh_zyxw                WRONG          WRONG         
+sh_wxyz                WRONG          WRONG         
+sh_yxwz                WRONG          WRONG         
+sh_wzyx                WRONG          WRONG         
+sh_yzwx                WRONG          WRONG         
+sh_xxzw                right          right         
+sh_yxzw                WRONG          WRONG         
+
+case                   mine/bmg/16    mine/dg2/16   
+sh_zyxw                right          right         
+sh_wxyz                right          right         
+sh_yxwz                right          right         
+sh_wzyx                WRONG          WRONG         
+sh_yzwx                right          right         
+sh_xxzw                right          right         
+sh_yxzw                right          right         

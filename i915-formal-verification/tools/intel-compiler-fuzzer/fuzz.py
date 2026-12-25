@@ -2,9 +2,9 @@
 """fuzz.py DEVICE FIRST COUNT [-n per file] [-o compiler options] [-z] : random kernels through Intel's compiler into the model"""
 import argparse, os, struct, subprocess, sys, tempfile, re, time
 import numpy as np, gen, zebin
-D = os.path.dirname(os.path.abspath(__file__)); PLAT = {'bmg': 'bmg', 'lnl': 'lnl', 'ptl': 'ptl'}
+D = os.path.dirname(os.path.abspath(__file__)); PLAT = {'bmg': 'bmg', 'lnl': 'lnl', 'ptl': 'ptl', 'dg2': 'dg2', 'mtl-u': 'mtl'}
 def comp(dev, src, d, opts='', internal=''):
-    f = d + '/k.cl'; open(f, 'w').write(src); c = [D + '/ocl.sh', dev, f, d + '/o', '-options', '-cl-std=CL3.0 -w ' + opts] + (['-internal_options', internal] if internal else [])
+    f = d + '/k.cl'; open(f, 'w').write(src); c = [D + '/ocl.sh', dev, f, d + '/o', '-options', '-cl-std=CL3.0 -w ' + ('-cl-intel-greater-than-4GB-buffer-required ' if dev in ('dg2', 'mtl-u') else '') + opts] + (['-internal_options', internal] if internal else [])
     for x in os.listdir(d + '/o') if os.path.isdir(d + '/o') else []: os.unlink(d + '/o/' + x)
     try: p = subprocess.run(c, capture_output=True, text=True, timeout=120)
     except subprocess.TimeoutExpired: return None, 'TIMEOUT'
@@ -22,10 +22,11 @@ def job(items, data):                                                          #
             elif t in ('local_size', 'enqueued_local_size'): ct[o:o + 12] = struct.pack('<III', 32, 1, 1)
             elif t == 'group_count': ct[o:o + 12] = struct.pack('<III', 1, 1, 1)
             elif t in ('global_id_offset', 'arg_bypointer'): pass
+            elif t == 'private_base_stateless': ct[o:o + 8] = struct.pack('<Q', 0x500000000)
             else: bad = t
         if bad: print(name, 'unknown argument', bad)
         inl = k['inline'] or 0; rem = max(0, (end - inl + 31) // 32 * 32) if end > inl else 0; ind = bytes(ct[inl:inl + rem])
-        for t in range(32 // k['simd']): ind += b''.join(struct.pack('<H', t * k['simd'] + i) for i in range(k['simd'])).ljust(64, b'\0') + bytes(int(k['pt'][0]['size']) - 64 if k['pt'] else 0)
+        for t in range(32 // k['simd']): ind += b''.join(struct.pack('<H', t * k['simd'] + i) for i in range(k['simd'])).ljust(int(k['pt'][0]['size']) if k['pt'] else 64, b'\0')
         r += [B(name.encode()), struct.pack('<II', k['simd'], k['grf']), B(k['code']), B(bytes(ct[:inl])), B(ind + bytes(64)), B(data), B(bytes([0xee]) * len(want)), B(want)]
     return b''.join(r)
 def execute(dev, items, data, d, extra=()):

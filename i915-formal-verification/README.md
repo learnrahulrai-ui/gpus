@@ -6,7 +6,7 @@ been run through a model checker. This directory runs it, and adds a second mode
 
 Run everything: `./run.sh` (Java 11+; downloads `tla2tools.jar` v1.8.0 on first run).
 
-**[ALL-BUGS.md](ALL-BUGS.md) lists all 49 bugs with their state. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads.**
+**[ALL-BUGS.md](ALL-BUGS.md) lists all 49 bugs with their state. [CONTINUE-HERE.md](CONTINUE-HERE.md) says what is open and how to go on. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads.**
 
 ## Start here
 
@@ -33,6 +33,7 @@ Other directories, on Intel's kernel driver xe and on Intel's compilers:
 | `intel-official-compiler/` | Wrong results from Intel's own compiler (IGC: OpenCL, SYCL, oneAPI): rotate, byte swap, broadcast, lost minus, clustered reduction, red and blue, 64-bit halves, byte product sign, dot product. Explanation, fact check, check program for a real GPU, draft fixes (all built and tested), and two write-ups: 4-HASHCAT.md (a real program, hashcat, misses passwords) and 5-BUILD-AND-TEST.md (build IGC from source, untouched and repaired, and reproduce). |
 | `tools/`, `hunt-logs/` | Random testers for both compilers, software model of an Intel GPU core, logs of the hunt. `tools/get-downloads.sh` fetches kernel source, Mesa and compiler builds again in the same versions. |
 | `xe-svm-stale-map/` | New bug: a prefetch of shared memory writes page table entries for pages which Linux has taken back, if a GPU page fault maps the same range again in between. TLA+ model, kernel patch, fact check. The driver's own code was run on a User Mode Linux kernel; the test is kept private, as kernel rules ask. Not run on Intel hardware. Start with `1-BUG-AND-FIX.md`. |
+| `network-hunt/` | Instructions for an agent which hunts logic faults in Linux networking code, with a packed kit of test tools. No finds in it. |
 | `xe-rediscovered/` | Two real, already-fixed xe races (ddb106d2120, 3ecbac2365b) found by TLC from a model of the code before each fix; current drm-xe-next passes. |
 
 ## What is modelled

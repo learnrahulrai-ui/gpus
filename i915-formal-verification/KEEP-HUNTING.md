@@ -16,6 +16,8 @@
 
 ## 2. Open leads, best first
 
+**Newest leads: part 2 of `CONTINUE-HERE.md`.** Best of them: 23 small kernels in `tools/intel-compiler-fuzzer/finds-2026-12-24/` which fail even with all draft fixes.
+
 **Intel's official compiler (IGC)**
 1. `tools/intel-compiler-fuzzer/failing-kernels-not-examined/`: 45 small kernels which gave a
    wrong answer in the last run (compiler 2.44.5, chips Battlemage and Panther Lake). Each
@@ -49,8 +51,8 @@
 
 **Ideas never started**
 9. Several cards sharing memory (`drm_pagemap`): read only, no test bench.
-10. New two-pass bind and "fine grained page fault locking" once Intel has merged it: new design,
-    new beliefs.
+10. "Fine grained page fault locking" is merged (6 August 2026) and gave bug 49 (`xe-svm-stale-map/`).
+    Its other parts are not searched yet. New two-pass bind: not searched.
 
 ## 3. Places which were searched and hold up (do not repeat)
 
@@ -59,8 +61,8 @@
   (experimental); throwing away buffers which Mesa marked as "not needed" while a job runs;
   amdgpu's budget for moving buffers.
 - IGC: 64-bit byte swap, PCG random generator, 16-lane broadcast, plain `+` with broadcast.
-- Real programs without damage from byte swap: hashcat (21 modules), darktable, pyFAI, silx,
-  pyopencl, ufo-filters.
+- Real programs without damage from byte swap: darktable, pyFAI, silx,
+  pyopencl, ufo-filters. (hashcat IS hit, see `intel-official-compiler/4-HASHCAT.md`.)
 - Details with times: `hunt-logs/`.
 
 ## 4. Tools and how to run them again

@@ -50,6 +50,6 @@ Put your fresh `libigc.so.*` in two folders, `lib-untouched` and `lib-repaired` 
 - `check/igc-check.c` runs every check kernel on a real Intel GPU and says right/wrong per bug.
 - To run without a GPU, feed final machine code to the model in `../tools/gpu-core-model/` (see `../tools/intel-compiler-fuzzer/`).
 
-Result I got: untouched today's master fails rotate, byte swap, lost minus, clustered reduction, 64-bit halves, byte-product sign, dot product; with the 8 patches, every check passes, on Battlemage, Panther Lake and Arc A-series. Large random testing on the repaired build finds no broad wrong answer.
+Result I got: untouched today's master fails rotate, byte swap, lost minus, clustered reduction, 64-bit halves, byte-product sign, dot product; with the 8 patches, every check passes, on Battlemage, Panther Lake and Arc A-series. Random testing on the repaired build found no broad wrong answer on 24 December. Correction of 25 December: of 142 wrong-answer finds of the night runs, 23 still fail with all drafts; they are not examined yet (`tools/intel-compiler-fuzzer/finds-2026-12-24/TABLE.txt`). The local build workarounds are in `draft-fix/LOCAL-BUILD-ONLY-ubuntu-llvm17.diff`.
 
 `../tools/get-downloads.sh` fetches these sources and ready-made compiler packages again in the same versions.

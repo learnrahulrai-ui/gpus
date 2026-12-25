@@ -321,8 +321,8 @@ Give the human the link and tell them:
   - Intel's automatic test system usually replies on the same thread with
     results (lines like "CI.Patch_applied", "Xe.CI.BAT").
   - Review replies go to their inbox. They answer them themselves, in
-    plain text, quoting the part they answer above their answer. Facts and
-    line numbers are in 2-FACT-CHECK.md, in the folder
+    plain text, quoting the part they answer above their answer. Answers
+    to likely questions are in 3-NITPICKERS.md, in the folder
     i915-formal-verification/xe-svm-stale-map of their public repository.
     Bring anything they cannot answer from the code to Claude before
     replying.
