@@ -1,0 +1,392 @@
+INSTRUCTIONS FOR AN AI AGENT: PREPARE ONE LINUX KERNEL PATCH FOR SUBMISSION
+(drm/xe: Hold range->lock of prefetched ranges until the PTEs are written)
+============================================================================
+
+You are helping a human submit ONE patch to the Intel xe GPU driver
+mailing list (intel-xe@lists.freedesktop.org). You prepare and check
+everything. The human signs and sends. Follow every step in order. Do
+not skip steps. Do not improvise.
+
+The patch is inside this file, as a block of base64 text at the very end
+(the "bundle").
+
+
+WHAT THE HUMAN WILL DO (so you know where you stop)
+---------------------------------------------------
+At CHECKPOINT A the human reads the patch and runs one command that adds
+their Signed-off-by line. At CHECKPOINT B the human runs every "b4"
+command, including the one that sends. You never do any of these.
+
+
+HARD RULES (break none of these, ever)
+--------------------------------------
+R1. Never add a Signed-off-by line. Never run "git commit -s",
+    "git commit --signoff", "git am -s" or "git format-patch -s". Linux
+    kernel rules (Documentation/process/coding-assistants.rst) forbid AI
+    agents from adding Signed-off-by; only the human may certify it.
+R2. Never send email by any means. Those same kernel rules say that an
+    assistant must never send anything itself. Never run "b4" ("b4 prep"
+    writes a Signed-off-by into its cover letter, "b4 send" sends),
+    "git send-email", "mail" or "sendmail". Only "b4 --version" is
+    allowed.
+R3. Never change the code or the commit message of the patch. Never
+    resolve a conflict by hand. Never run "git rebase".
+R4. Never push, post or upload anything anywhere.
+R5. Work only inside the folder ~/xe-prefetch. The only exception is
+    STEP 3, which may read an older kernel folder and add a work tree to
+    it.
+R6. Never use "sudo". If a tool or package is missing, STOP and tell the
+    human what is missing.
+R7. Never print a password. When you list git settings, filter out every
+    line that contains "pass".
+R8. After every command, show the human the full output.
+R9. When a step says STOP, stop immediately, tell the human exactly what
+    happened (paste the output), and wait for their reply. If anything
+    differs from what a step says to expect, STOP.
+R10. Shell variables may not survive between your commands, so always
+    use the full paths written below.
+R11. The human may have a file named
+    PRIVATE-prefetch-test-only-if-maintainers-ask.patch. It triggers the bug. Linux
+    kernel rules (Documentation/process/security-bugs.rst) say that such a
+    test for a bug found with AI help stays private until a maintainer
+    asks for it. Never commit it, never attach it, never quote it.
+
+
+STEP 1. Check the machine
+-------------------------
+Run:
+    uname -sm
+Expected: "Linux x86_64". If not, STOP.
+
+Run:
+    for t in git make gcc flex bison bc perl python3 sha256sum base64 tar gzip sed patch; do command -v "$t" >/dev/null || echo "MISSING: $t"; done
+Expected: no output. If anything prints MISSING, STOP.
+
+Run:
+    git config user.name
+    git config user.email
+Write down the name and the email. They must be the ones the human used
+for their earlier kernel patches. You will ask at CHECKPOINT A. If either
+is empty, STOP.
+
+Run:
+    command -v b4 && b4 --version
+If b4 is not installed, STOP and tell the human: "b4 is missing here. Use
+the machine you sent your earlier kernel patches from."
+
+
+STEP 2. Unpack the bundle
+-------------------------
+Run:
+    mkdir -p ~/xe-prefetch/files
+
+Find this instructions file on disk. If the human uploaded it or pasted
+it, your tool may have saved it as a file (look in your uploads folder);
+if you cannot find it, ask the human for its path. Then run, with
+INSTRUCTIONS_FILE replaced by that full path:
+    sed -n '/^-----BEGIN XE-PREFETCH BUNDLE-----$/,/^-----END XE-PREFETCH BUNDLE-----$/p' INSTRUCTIONS_FILE | sed '1d;$d' > ~/xe-prefetch/bundle.b64
+Only if this file is not on disk anywhere: use your file-writing tool to
+write every line between the two marker lines at the end of this file (not
+the marker lines themselves) into ~/xe-prefetch/bundle.b64, copying
+them exactly.
+
+Run:
+    base64 -d -i ~/xe-prefetch/bundle.b64 > ~/xe-prefetch/bundle.tgz && sha256sum ~/xe-prefetch/bundle.tgz
+Expected hash:
+    917627087163b8a747cbf743d936870b98e801a0c3a0fcee48f21765232ed093
+If the hash differs and you copied the lines by hand, copy them once
+more. If it still differs, STOP and ask the human to upload this
+instructions file as a file, so that you can use the sed command.
+
+Run:
+    tar -xzf ~/xe-prefetch/bundle.tgz -C ~/xe-prefetch/files && cd ~/xe-prefetch/files && sha256sum *.patch
+Expected exactly this line:
+    3d2d157541fe2f657249a3606462ed4eb578038100307c40b15927115f048cd2  0001-drm-xe-Hold-range-lock-of-prefetched-ranges-until-th.patch
+If it differs, STOP.
+
+
+STEP 3. Get the xe kernel source
+--------------------------------
+Run:
+    ls -d ~/xe-userptr/kernel/.git ~/xe-pagefault/kernel/.git 2>/dev/null | head -1
+
+If it prints a path, a tree from an earlier patch is there. Reuse it with
+a separate work tree, which does not touch the earlier work. OLDTREE is
+the printed path without "/.git" at the end:
+    cd OLDTREE && git fetch origin drm-xe-next
+    cd OLDTREE && git worktree add -b prefetch-lock ~/xe-prefetch/kernel origin/drm-xe-next
+
+If it prints nothing, download the tree. This is large and can take 10 to
+60 minutes. Allow it time.
+    cd ~/xe-prefetch && git clone --shallow-since=2026-07-01 --single-branch --branch drm-xe-next https://gitlab.freedesktop.org/drm/xe/kernel.git kernel
+    cd ~/xe-prefetch/kernel && git switch -c prefetch-lock
+
+If any of these fails, STOP.
+
+The commit which the patch names may be older than your copy of the
+history. Run:
+    cd ~/xe-prefetch/kernel && git cat-file -e '53e76bde11df43bc10a395a5ef7604ab96d56964^{commit}' 2>/dev/null || git fetch --depth 1 origin 53e76bde11df43bc10a395a5ef7604ab96d56964
+    cd ~/xe-prefetch/kernel && git log -1 --abbrev=12 --format='%h ("%s")' 53e76bde11df43bc10a395a5ef7604ab96d56964
+Expected from the second command, exactly:
+    53e76bde11df ("drm/xe: Allow prefetch-only VM bind IOCTLs to use VM read lock")
+Else STOP.
+
+
+STEP 4. Make sure the bug is still there
+----------------------------------------
+4a. Run these three, one at a time:
+    cd ~/xe-prefetch/kernel && git grep -c 'downgrade_write(&vm->lock)' HEAD -- drivers/gpu/drm/xe/xe_vm.c
+    cd ~/xe-prefetch/kernel && git grep -c 'the bind will be aborted anyway at commit time' HEAD -- drivers/gpu/drm/xe/xe_pt.c
+    cd ~/xe-prefetch/kernel && git grep -c 'guard(mutex)(&svm_range->lock)' HEAD -- drivers/gpu/drm/xe/xe_vm.c
+Expected exactly:
+    HEAD:drivers/gpu/drm/xe/xe_vm.c:1
+    HEAD:drivers/gpu/drm/xe/xe_pt.c:1
+    HEAD:drivers/gpu/drm/xe/xe_vm.c:1
+If one prints nothing or something else, STOP and tell the human: "The
+code this patch changes is different now. Ask Claude to re-check before
+sending."
+
+4b. The mailing list archive blocks programs, so do not search it
+yourself. At CHECKPOINT A you will give the human these links to open in a
+web browser:
+    https://lore.kernel.org/intel-xe/?q=dfn%3Axe_vm.c+prefetch
+    https://lore.kernel.org/intel-xe/?q=%22range-%3Elock%22
+
+
+STEP 5. Apply the patch
+-----------------------
+Run:
+    cd ~/xe-prefetch/kernel && git am ~/xe-prefetch/files/0001-drm-xe-Hold-range-lock-of-prefetched-ranges-until-th.patch
+Expected:
+    Applying: drm/xe: Hold range->lock of prefetched ranges until the PTEs are written
+and no error. If it fails, run "git am --abort" in ~/xe-prefetch/kernel
+and STOP. Do not try to fix a conflict.
+
+The patch file has a placeholder author ("REPLACE ME"). Replace it with
+the human's git identity (this is NOT a sign-off). Run:
+    cd ~/xe-prefetch/kernel && git commit --amend --reset-author --no-edit
+    cd ~/xe-prefetch/kernel && git log -1 --format='author: %an <%ae>'
+The author must match the name and email from STEP 1. If not, STOP.
+
+Run:
+    cd ~/xe-prefetch/kernel && git log -1 --format=%B | grep -c '^Signed-off-by:'
+Expected: 0 (grep exits with status 1 here; that is normal).
+
+Run:
+    cd ~/xe-prefetch/kernel && git diff --stat HEAD~1 HEAD
+Expected:
+     drivers/gpu/drm/xe/xe_svm.h |  6 +++++
+     drivers/gpu/drm/xe/xe_vm.c  | 62 +++++++++++++++++++++++++++++++++++++++++++++
+     2 files changed, 68 insertions(+)
+(the row of plus signs may be longer or shorter). Else STOP.
+
+
+STEP 6. Build the changed file with warnings as errors
+------------------------------------------------------
+The first build prepares the kernel build system and can take 1 to 30
+minutes. Run these one at a time:
+    cd ~/xe-prefetch/kernel && make -s O=../kbuild defconfig
+    cd ~/xe-prefetch/kernel && ./scripts/config --file ../kbuild/.config -e DRM -e DRM_XE -e PCI_IOV -e DRM_XE_DEBUG -e EXPERT -e WERROR -e MEMORY_HOTPLUG -e MEMORY_HOTREMOVE -e ZONE_DEVICE -e DRM_XE_GPUSVM
+    cd ~/xe-prefetch/kernel && make -s O=../kbuild olddefconfig
+    cd ~/xe-prefetch/kernel && grep -E '^CONFIG_(DRM_XE|DRM_XE_DEBUG|WERROR|DRM_XE_GPUSVM)=' ../kbuild/.config | sort
+The last command must print exactly these four lines:
+    CONFIG_DRM_XE=y
+    CONFIG_DRM_XE_DEBUG=y
+    CONFIG_DRM_XE_GPUSVM=y
+    CONFIG_WERROR=y
+If any is missing, STOP.
+
+Run:
+    cd ~/xe-prefetch/kernel && make -s O=../kbuild -j"$(nproc)" W=1 drivers/gpu/drm/xe/xe_vm.o drivers/gpu/drm/xe/xe_svm.o drivers/gpu/drm/xe/xe_pt.o; echo "exit status: $?"
+Expected: no warnings, no errors, "exit status: 0". If a program or header
+is missing (for example "libelf", "openssl", "gelf.h"), STOP and show the
+error; the human installs the package. If it fails for any other reason,
+STOP.
+
+
+STEP 7. Optional: run the private test
+--------------------------------------
+Do this step only if the human gives you the path of
+PRIVATE-prefetch-test-only-if-maintainers-ask.patch (see R11). Otherwise write
+"test not run on this machine" into your report and go on.
+It builds a small Linux kernel that runs as an ordinary program. It needs
+no GPU and no root, and takes a few minutes. Replace TEST_FILE with that
+path. Run:
+    cd ~/xe-prefetch/kernel && git worktree add --detach ~/xe-prefetch/testtree HEAD~1
+    cd ~/xe-prefetch/testtree && git apply TEST_FILE
+    cd ~/xe-prefetch/testtree && ./tools/testing/kunit/kunit.py run --raw_output --build_dir=../um-build --kunitconfig=drivers/gpu/drm/xe/.kunitconfig --kconfig_add CONFIG_DRM_XE_DEBUG=y --kconfig_add CONFIG_DRM_XE_GPUSVM=y "xe_pfrace.pr_prefetch*" > ../before.txt; grep -E '^ *(not )?ok ' ../before.txt
+Expected: "ok" for the cases 1, 2 and 3, "not ok" for the cases 4 and 5.
+"not ok" is right here: that is the bug. Warnings about "Missing outer
+runtime PM protection" come from the pretend device and are harmless.
+    cd ~/xe-prefetch/testtree && git apply ~/xe-prefetch/files/0001-drm-xe-Hold-range-lock-of-prefetched-ranges-until-th.patch
+    cd ~/xe-prefetch/testtree && ./tools/testing/kunit/kunit.py run --raw_output --build_dir=../um-build --kunitconfig=drivers/gpu/drm/xe/.kunitconfig --kconfig_add CONFIG_DRM_XE_DEBUG=y --kconfig_add CONFIG_DRM_XE_GPUSVM=y "xe_pfrace.pr_prefetch*" > ../after.txt; grep -E '^ *(not )?ok ' ../after.txt
+Expected: "ok" for all 5 cases.
+If this step fails for any other reason, do not try to repair it. Write
+the error into your report for CHECKPOINT A and go on.
+
+
+STEP 8. Run the kernel style checker before signing
+---------------------------------------------------
+Run:
+    cd ~/xe-prefetch/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: exactly one problem, "ERROR: Missing Signed-off-by: line(s)",
+and a summary line that starts with
+    total: 1 errors, 0 warnings, 0 checks
+That one error is expected; the human fixes it by signing. Anything else:
+STOP.
+
+
+CHECKPOINT A. STOP and report to the human
+------------------------------------------
+Tell the human, in this order:
+  1. The git identity from STEP 1. Ask: "Is this the name and email you
+     used for your earlier kernel patches?"
+  2. The two links from STEP 4b. Ask the human to open both and look for
+     any patch that already changes how a prefetch and a page fault share
+     a range, or that takes range->lock around the bind of a prefetch. If
+     there is one, everything stops here.
+  3. "This bug can damage memory of other programs, so somebody may call
+     it a security bug. Linux kernel rules (security-bugs.rst) say that a
+     bug found with AI help must be treated as public, so it goes to the
+     public list, and the test stays private. Do you agree? If not, stop
+     here."
+  4. That STEP 5 (apply), STEP 6 (build) and STEP 8 (style check) passed,
+     and the lines from STEP 7 (or that the test was not run here).
+  5. Then ask the human to read the patch they are about to certify, by
+     running:
+         cd ~/xe-prefetch/kernel && git log -1 -p
+     and, only if they agree with it and can explain it, to sign it by
+     typing themselves:
+         cd ~/xe-prefetch/kernel && git commit --amend -s --no-edit
+     and to reply "signed" when done.
+Wait. Do not continue until the human replies "signed".
+
+
+STEP 9. Verify the signature
+----------------------------
+Run:
+    cd ~/xe-prefetch/kernel && git log -1 --format=%B | grep -v '^$' | tail -2
+Expected: the line "Fixes: 53e76bde11df (...)", then one line
+"Signed-off-by: NAME <EMAIL>" with the name and email from STEP 1. Else
+STOP.
+
+Run:
+    cd ~/xe-prefetch/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: a summary line that starts with
+    total: 0 errors, 0 warnings, 0 checks
+Else STOP.
+
+
+CHECKPOINT B. The human runs every b4 command
+---------------------------------------------
+You run no b4 command (R2). Give the human these commands to run
+themselves, one at a time, in their terminal:
+    cd ~/xe-prefetch/kernel
+    b4 prep -e origin/drm-xe-next
+    b4 prep --auto-to-cc
+    b4 prep --check
+    b4 send --dry-run
+"b4 prep --check" should end with "Success: 1, Warning: 0, Error: 0". The
+last command sends nothing.
+Ask the human to paste you the full output of the last command. Check
+that it contains (each line of the message starts with "| "):
+  - "Subject: [PATCH] drm/xe: Hold range->lock of prefetched ranges until
+    the PTEs are written" (it may be split over two lines);
+  - "To:" with matthew.brost@intel.com, thomas.hellstrom@linux.intel.com
+    (the name may be shown as =?utf-8?q?Thomas_Hellstr=C3=B6m?=, that is
+    correct) and rodrigo.vivi@intel.com; more names are fine;
+  - "Cc:" with intel-xe@lists.freedesktop.org and the human's own address;
+  - the "Fixes: 53e76bde11df ..." line, directly followed by the human's
+    "Signed-off-by:" line, directly followed by a line that is only "---";
+  - exactly one "Signed-off-by:" line in the whole message;
+  - a "base-commit:" line near the end;
+  - "DRYRUN: Would have sent 1 messages".
+If anything differs, or b4 printed an error, STOP.
+Then tell the human:
+  "It looks right. Send it yourself with:
+       cd ~/xe-prefetch/kernel && b4 send
+   Then paste me the Message-ID. If b4 does not print it, open the copy of
+   the email in your inbox (in Gmail: the three dots, then 'Show
+   original') and copy the 'Message-ID:' line."
+Wait for the human.
+
+
+STEP 10. After the human has sent it
+------------------------------------
+From the Message-ID the human pastes, remove the angle brackets < and >
+and build this link:
+    https://lore.kernel.org/intel-xe/MESSAGE_ID_WITHOUT_BRACKETS/
+Give the human the link and tell them:
+  - The archive can take minutes to show it.
+  - Intel's automatic test system usually replies on the same thread with
+    results (lines like "CI.Patch_applied", "Xe.CI.BAT").
+  - Review replies go to their inbox. They answer them themselves, in
+    plain text, quoting the part they answer above their answer. Facts and
+    line numbers are in 2-FACT-CHECK.md, in the folder
+    i915-formal-verification/xe-svm-stale-map of their public repository.
+    Bring anything they cannot answer from the code to Claude before
+    replying.
+  - If a maintainer asks for the test, they send
+    PRIVATE-prefetch-test-only-if-maintainers-ask.patch to that person alone, not
+    to the list, unless the maintainer asks for the list.
+  - Do not send the patch again for at least a week.
+
+You are done. Do not do anything else.
+
+
+FACTS ABOUT THIS PATCH (for reference only, do not act on them)
+---------------------------------------------------------------
+- Checked on 2026-12-25: applies to drm-xe-next 18907c2ba144, builds with
+  W=1 and CONFIG_WERROR, and checkpatch reports only the missing
+  Signed-off-by before signing.
+- Not run on Intel hardware. The commit message says so.
+- The commit message already states that an AI coding assistant helped, as
+  the kernel's rules for tool-generated content require. Do not remove
+  those sentences.
+
+
+BUNDLE (base64 of a .tgz; used only by STEP 2)
+-----BEGIN XE-PREFETCH BUNDLE-----
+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
+-----END XE-PREFETCH BUNDLE-----

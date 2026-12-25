@@ -1,5 +1,0 @@
-# TLC, current discipline (SafeDiscipline=TRUE)
-Model checking completed. No error has been found.
-  because two distinct states had the same fingerprint:
-109 states generated, 54 distinct states found, 0 states left on queue.
-The depth of the complete state graph search is 8.

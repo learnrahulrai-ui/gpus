@@ -1,6 +1,6 @@
-# All 48 bugs in Intel GPU software found from 19 to 24 December 2026
+# All 49 bugs in Intel GPU software found from 19 to 25 December 2026
 
-State of 2026-12-24. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
+State of 2026-12-25. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
 formal model, by the driver's own code on a test kernel, or in machine code. Found and written with help
 of an AI coding assistant. Tests which trigger kernel bugs are not in this repository; kernel rules ask to keep
 them private and to hand them to maintainers who ask.
@@ -25,6 +25,7 @@ them private and to hand them to maintainers who ask.
 | 12 | Page tables: a hint cuts an empty mapping, a buffer placed there later is invisible to the GPU | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0004-drm-gpuvm-Don-t-split-DRM_GPUVA_SPARSE-mappings-for-.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
 | 13 | Page tables: shared memory plus filler pages reads zeros and loses writes | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0005-drm-xe-Reject-a-CPU-address-mirror-in-VMs-with-scrat.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
 | 14 | Page tables: a cut mapping never gets its entries | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0006-drm-xe-Don-t-skip-the-rebind-of-a-VMA-which-has-no-P.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
+| 49 | **Shared memory: a prefetch writes old pages into GPU page tables** when a GPU page fault maps same range again in between. GPU reads old data, its writes get lost. In released Linux 7.4 | not mailed | [explanation](xe-svm-stale-map/1-BUG-AND-FIX.md) | [patch](xe-svm-stale-map/0001-drm-xe-Hold-range-lock-of-prefetched-ranges-until-th.patch) | [steps](xe-svm-stale-map/AGENT-INSTRUCTIONS.txt) |
 
 ## Intel's official compiler (IGC)
 

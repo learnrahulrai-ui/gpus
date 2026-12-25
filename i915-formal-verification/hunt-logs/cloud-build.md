@@ -114,3 +114,11 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
   - Built from current master: rotate still drops the negation. Bug A is live and unreported to Intel.
 - Non-finding ruled out honestly: max(abs(x),2) "crash" was an ill-typed max(uint,int) in my test kernel, not a compiler bug.
 - Net: bug A is the most submission-ready find — live in today's source, confirmed on hardware by a third party, root cause + fix in hand, novel to Intel.
+
+## 25 December 2026: corrections, and a new bug
+- Entry "17:36 UTC TLA+: xe SVM bind, verified safe + why" above is wrong. Its model did not model any lock, it named a wrong lock mode and a wrong check, and it left out prefetch. Replaced.
+- While repairing it: new model with page fault worker and prefetch as separate actors. TLC: each alone holds, together broken. A prefetch drops range->lock after it has mapped pages, prepares and writes entries without it, and runs beside page faults since commit 53e76bde11df (6 August 2026).
+- Confirmed with xe's own code on User Mode Linux: with a hook 16 of 16 entries lead to old pages; without any waiting hook wrong entries within seconds on 4 CPUs. First tries without hook found nothing (1 CPU; then a GPU model whose threads were all stuck behind that same prefetch).
+- Repair (prefetch keeps range->lock until entries are written): all pass, lock checker quiet. See `xe-svm-stale-map/`.
+- Compiler pages: several "corrections" of 24 December were wrong (red/blue "fixed in master", rotate of abs "fixed", dot product "not on Battlemage", 8-bit product "not current"). Re-tested on Battlemage, Panther Lake, Arc A-series and repaired.
+- Rotate repair was built alone for the first time: all rotate forms right, nothing else changes.
