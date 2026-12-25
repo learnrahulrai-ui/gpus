@@ -10,8 +10,8 @@ Follow every step in order. Do not skip steps. Do not improvise.
 Why v2: Matthew Brost, who maintains this driver at Intel, answered v1 on
 2026-12-24. They wrote that they had thought about something similar, and
 that the new flag in v1 (pf_work->awake) is not needed: the driver can already
-tell from "cache.start" which worker is busy. v2 does it his way.
-His mail: https://lists.freedesktop.org/archives/intel-xe/2026-December/156749.html
+tell from "cache.start" which worker is busy. v2 does it their way.
+Their mail: https://lists.freedesktop.org/archives/intel-xe/2026-December/156749.html
 
 Everything you need is in this file: the steps, and at the very end a block of
 base64 text (the "bundle") with the v2 patch and the change notes.
@@ -55,7 +55,7 @@ STEP 0. Ask the human two things, and wait for both answers
 -----------------------------------------------------------
   1. "Have you answered Matthew Brost already? Your answer should go out before
      v2, the same day is fine."
-  2. "Did he write again, or did any other person write about this patch?
+  2. "Did they write again, or did any other person write about this patch?
      (Patchwork, sashiko-bot and LGCI are machines, they do not count.)"
 If a person wrote something new, STOP and tell the human: "Bring that mail to
 Claude first. v2 must fit to it."
