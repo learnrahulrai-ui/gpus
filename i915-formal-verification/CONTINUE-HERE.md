@@ -19,7 +19,7 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 | `network-hunt/NETWORK-HUNT.md` | instructions for a hunt in Linux networking code, with a packed tool kit |
 | `tools/` | random testers, software model of an Intel GPU core, `get-downloads.sh` |
 
-**Not here on purpose:** tests which trigger kernel bugs. Kernel rules (`Documentation/process/security-bugs.rst`) ask to keep them private. They were sent to human as files: `GPU-HANDOFF.zip` (24 December) and `PRIVATE-prefetch-test-only-if-maintainers-ask.patch` (25 December).
+**Not here on purpose:** tests which trigger kernel bugs. Kernel rules (`Documentation/process/security-bugs.rst`) ask to keep them private. Human has all of them in `GPU-HANDOFF.zip` of 25 December, folder `private-do-not-publish/`.
 
 ## 2. Open jobs, best first
 
