@@ -1,0 +1,97 @@
+From 38704c675101b1715807a479d438d9623ee2eea5 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Tue, 22 Dec 2026 14:31:37 +0000
+Subject: [PATCH] drm/xe/userptr: Wait for the deferred TLB invalidation before
+ unmapping
+
+In fault mode, xe_vma_userptr_do_inval() lets an invalidation that finds
+userptr->finish free defer its TLB wait: it zaps the PTEs, submits the
+TLB invalidation into userptr->inval_batch, marks the finish in use and
+returns it, and xe_vma_userptr_invalidate_finish() waits for the batch
+before unmapping the pages. A concurrent invalidation of the same
+userptr that finds the finish in use falls back to
+xe_vm_invalidate_vma(), which is meant to be the synchronous path.
+
+That fallback waits for nothing when the finish owner deferred its TLB
+wait. xe_vm_invalidate_vma_submit() already set vma->tile_invalidated
+for the owner, so xe_pt_zap_ptes() returns false for every tile,
+tile_mask stays 0, no TLB invalidation is submitted and the batch wait
+returns at once. The fallback then unmaps the pages and invalidate_start
+returns without a finish pass, so the notifier core lets its caller free
+or migrate the pages while the owner's TLB invalidation may still be in
+flight and the GPU may still reach the pages through stale TLB entries:
+
+  invalidation A                    invalidation B, same userptr
+  invalidate_start
+    finish free: zap PTEs,
+    submit TLB inval into
+    inval_batch, return &finish
+                                    invalidate_start
+                                      finish in use: fallback,
+                                      xe_vm_invalidate_vma():
+                                      nothing to zap, no wait
+                                      unmap pages, return NULL
+                                    caller frees the pages
+  (TLB invalidation in flight)
+  invalidate_finish
+    wait inval_batch, unmap pages
+
+The interval notifier covers the whole userptr VMA, so two threads
+unmapping or discarding different pages of one userptr at the same time
+are enough for both invalidations to reach it.
+
+In the fallback, wait for userptr->inval_batch when tlb_inval_submitted
+is set, before invalidating and unmapping. The fallback,
+xe_vma_userptr_invalidate_finish() and
+xe_vma_userptr_complete_tlb_inval() all run with the notifier lock held
+for write, so the batch cannot change under the waiter.
+xe_tlb_inval_batch_wait() leaves the batch empty, so the owner's later
+wait returns at once, and the owner still clears tlb_inval_submitted and
+finish_inuse in its finish pass.
+
+The problem was found by reading the code. It has not been reproduced:
+no hardware running fault mode VMs was available. A TLA+ model of the
+notifier passes for one userptr hit by concurrent invalidations, checked
+with the TLC model checker, reaches a state where an invalidation has
+returned while the TLB invalidation covering the pages is still in
+flight. With this change no such state is reachable for two or three
+concurrent invalidations, every invalidation returns, and the
+xe_assert()s on finish_inuse and tlb_inval_submitted hold. The change
+was built with W=1 and DRM_XE_DEBUG=y on x86_64 and passes
+checkpatch.pl --strict. It has not been run.
+
+The issue was found, and the model, this change and this message were
+drafted, with the help of AI coding assistants (including Claude Code,
+Anthropic).
+
+Fixes: f7093ebf612f ("drm/xe/userptr: Defer Waiting for TLB invalidation to the second pass if possible")
+---
+ drivers/gpu/drm/xe/xe_userptr.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/drivers/gpu/drm/xe/xe_userptr.c b/drivers/gpu/drm/xe/xe_userptr.c
+index 39806ca9f54a..f99e90a98578 100644
+--- a/drivers/gpu/drm/xe/xe_userptr.c
++++ b/drivers/gpu/drm/xe/xe_userptr.c
+@@ -166,6 +166,16 @@ xe_vma_userptr_do_inval(struct xe_vm *vm, struct xe_userptr_vma *uvma, bool is_d
+ 			XE_WARN_ON(err);
+ 			return &userptr->finish;
+ 		}
++		/*
++		 * A concurrent invalidation owns userptr->finish. If it
++		 * deferred its TLB wait, its PTE zap already marked the
++		 * tiles invalidated, so xe_vm_invalidate_vma() below zaps
++		 * nothing and submits no TLB invalidation. Wait for the
++		 * deferred one here, or the pages would be unmapped while
++		 * the GPU may still reach them through stale TLB entries.
++		 */
++		if (userptr->tlb_inval_submitted)
++			xe_tlb_inval_batch_wait(&userptr->inval_batch);
+ 		err = xe_vm_invalidate_vma(vma);
+ 		XE_WARN_ON(err);
+ 	}
+
+base-commit: 4c07419defdb41806bfb8d0d94264ac6e7ac76b9
+-- 
+2.43.0
+

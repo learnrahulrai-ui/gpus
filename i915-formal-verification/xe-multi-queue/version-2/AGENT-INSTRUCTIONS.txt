@@ -1,0 +1,389 @@
+INSTRUCTIONS FOR AN AI AGENT: PREPARE VERSION 2 OF ONE LINUX KERNEL PATCH
+([PATCH v2] drm/xe/pagefault: Wake a worker which is asleep for a new page fault)
+================================================================================
+
+You are helping a human prepare version 2 (v2) of ONE patch which they already
+sent to the Intel xe GPU driver mailing list (intel-xe@lists.freedesktop.org) as
+v1 on 2026-12-23. You prepare and check everything. The human signs and sends.
+Follow every step in order. Do not skip steps. Do not improvise.
+
+Why v2: Matthew Brost, who maintains this driver at Intel, answered v1 on
+2026-12-24. They wrote that they had thought about something similar, and
+that the new flag in v1 (pf_work->awake) is not needed: the driver can already
+tell from "cache.start" which worker is busy. v2 does it their way.
+Their mail: https://lists.freedesktop.org/archives/intel-xe/2026-December/156749.html
+
+Everything you need is in this file: the steps, and at the very end a block of
+base64 text (the "bundle") with the v2 patch and the change notes.
+
+
+WHAT THE HUMAN WILL DO (so you know where you stop)
+---------------------------------------------------
+At CHECKPOINT A the human reads the patch and runs one command that adds their
+Signed-off-by line. At CHECKPOINT B the human runs every "b4" command, including
+the one that sends. You never do any of these.
+
+
+HARD RULES (break none of these, ever)
+--------------------------------------
+R1. Never add a Signed-off-by line. Never run "git commit -s",
+    "git commit --signoff", "git am -s" or "git format-patch -s". Linux kernel
+    rules (Documentation/process/coding-assistants.rst) forbid AI agents from
+    adding Signed-off-by; only the human may certify it.
+R2. Never send email by any means. Never run "b4" ("b4 prep" writes a
+    Signed-off-by into its cover letter, "b4 send" sends), "git send-email",
+    "mail" or "sendmail". Only "b4 --version" is allowed. Never answer an email.
+R3. Never change the code or the commit message of the patch, or the change
+    notes. Never resolve a conflict by hand. Never run "git rebase".
+R4. Never push, post or upload anything anywhere.
+R5. Work only inside the folder ~/xe-pagefault. (Its kernel folder may be a git
+    work tree of ~/xe-userptr/kernel; that is fine.) Do not delete or change the
+    branch that was used for v1.
+R6. Never use "sudo". If a tool or package is missing, STOP and tell the human
+    what is missing.
+R7. Never print a password. When you list git settings, filter out every line
+    that contains "pass".
+R8. After every command, show the human the full output.
+R9. When a step says STOP, stop immediately, tell the human exactly what happened
+    (paste the output), and wait for their reply. If anything differs from what a
+    step says to expect, STOP.
+R10. Shell variables may not survive between your commands, so always use the
+    full paths written below.
+
+
+STEP 0. Ask the human two things, and wait for both answers
+-----------------------------------------------------------
+  1. "Have you answered Matthew Brost already? Your answer should go out before
+     v2, the same day is fine."
+  2. "Did they write again, or did any other person write about this patch?
+     (Patchwork, sashiko-bot and LGCI are machines, they do not count.)"
+If a person wrote something new, STOP and tell the human: "Bring that mail to
+Claude first. v2 must fit to it."
+
+
+STEP 1. Check the machine
+-------------------------
+Run:
+    uname -sm
+Expected: "Linux x86_64". If not, STOP.
+
+Run:
+    for t in git make gcc flex bison bc perl sha256sum base64 tar gzip sed patch; do command -v "$t" >/dev/null || echo "MISSING: $t"; done
+Expected: no output. If anything prints MISSING, STOP.
+
+Run:
+    git config user.name
+    git config user.email
+Write down the name and the email. They must be the ones used for v1. If either
+is empty, STOP.
+
+Run:
+    command -v b4 && b4 --version
+If b4 is not installed, STOP and tell the human: "b4 is missing here. Use the
+machine you sent v1 from."
+
+
+STEP 2. Unpack the bundle
+-------------------------
+Run:
+    mkdir -p ~/xe-pagefault/v2files
+
+Find this instructions file on disk. If the human uploaded it or pasted it, your
+tool may have saved it as a file (look in your uploads folder); if you cannot
+find it, ask the human for its path. Then run, with INSTRUCTIONS_FILE replaced by
+that full path:
+    sed -n '/^-----BEGIN XE-PAGEFAULT V2 BUNDLE-----$/,/^-----END XE-PAGEFAULT V2 BUNDLE-----$/p' INSTRUCTIONS_FILE | sed '1d;$d' > ~/xe-pagefault/bundle-v2.b64
+Only if this file is not on disk anywhere: use your file-writing tool to write
+every line between the two marker lines at the end of this file (not the marker
+lines themselves) into ~/xe-pagefault/bundle-v2.b64, copying them exactly.
+
+Run:
+    base64 -d -i ~/xe-pagefault/bundle-v2.b64 > ~/xe-pagefault/bundle-v2.tgz && sha256sum ~/xe-pagefault/bundle-v2.tgz
+Expected hash:
+    f940c0e8bbb3d0bf7324dbf80984eaeed8d04d028bfd5ed8e0546f501714c6b9
+If the hash differs and you copied the lines by hand, copy them once more. If it
+still differs, STOP and ask the human to upload this file as a file.
+
+Run:
+    tar -xzf ~/xe-pagefault/bundle-v2.tgz -C ~/xe-pagefault/v2files && cd ~/xe-pagefault/v2files && sha256sum *
+Expected exactly these two lines:
+    ab3f5c9264b372bb6112fdbe3afc183eb8c24f4b8e448ed3542ff0b4e7cf0a02  cover-v2.txt
+    6023d9fdd94269338c103f28bf243df9d3c8297053d1ea938e4a4290d40e1c80  v2-0001-drm-xe-pagefault-Wake-a-worker-which-is-asleep-fo.patch
+If they differ, STOP.
+
+
+STEP 3. Get the xe kernel source
+--------------------------------
+Run:
+    cd ~/xe-pagefault/kernel && git status --short && git branch --show-current
+
+If the folder is there (left from v1): "git status" must print no changed files.
+If it does, STOP. Then run:
+    cd ~/xe-pagefault/kernel && git fetch origin drm-xe-next
+
+If the folder does not exist, download the tree. This is large and can take 10 to
+60 minutes. Allow it time.
+    mkdir -p ~/xe-pagefault && cd ~/xe-pagefault && git clone --shallow-since=2026-07-01 --single-branch --branch drm-xe-next https://gitlab.freedesktop.org/drm/xe/kernel.git kernel
+
+In both cases run:
+    cd ~/xe-pagefault/kernel && git switch -c pagefault-wake-v2 origin/drm-xe-next
+    cd ~/xe-pagefault/kernel && git log -1 --abbrev=12 --format='%h ("%s")' 6c1004142270
+The last command must print exactly:
+    6c1004142270 ("drm/xe: Use a single page-fault queue with multiple workers")
+If any command fails, STOP.
+
+
+STEP 4. Make sure nobody changed this code since
+------------------------------------------------
+Run:
+    cd ~/xe-pagefault/kernel && git grep -c 'current_pf_work++' HEAD -- drivers/gpu/drm/xe/xe_pagefault.c
+Expected exactly:
+    HEAD:drivers/gpu/drm/xe/xe_pagefault.c:1
+Run:
+    cd ~/xe-pagefault/kernel && git grep -c -e 'queue_work_node' -e 'xe_pagefault_wake_worker' HEAD -- drivers/gpu/drm/xe/xe_pagefault.c
+Expected: no output (git exits with status 1 here; that is normal).
+If one of them differs, STOP and tell the human: "Somebody changed this code.
+Ask Claude to adapt v2 before you send it."
+
+
+STEP 5. Apply the v2 patch
+--------------------------
+Run:
+    cd ~/xe-pagefault/kernel && git am ~/xe-pagefault/v2files/v2-0001-drm-xe-pagefault-Wake-a-worker-which-is-asleep-fo.patch
+Expected:
+    Applying: drm/xe/pagefault: Wake a worker which is asleep for a new page fault
+and no error. If it fails, run "git am --abort" in ~/xe-pagefault/kernel and STOP.
+Do not try to fix a conflict.
+
+The patch file has a placeholder author ("REPLACE ME"). Replace it with the
+human's git identity (this is NOT a sign-off). Run:
+    cd ~/xe-pagefault/kernel && git commit --amend --reset-author --no-edit
+    cd ~/xe-pagefault/kernel && git log -1 --format='author: %an <%ae>'
+The author must match the name and email from STEP 1. If not, STOP.
+
+Run:
+    cd ~/xe-pagefault/kernel && git log -1 --format=%B | grep -c '^Signed-off-by:'
+Expected: 0 (grep exits with status 1 here; that is normal).
+
+Run:
+    cd ~/xe-pagefault/kernel && git diff --stat HEAD~1 HEAD | tail -1
+Expected:
+     1 file changed, 31 insertions(+), 17 deletions(-)
+Else STOP.
+
+
+STEP 6. Build the changed file with warnings as errors
+------------------------------------------------------
+If ~/xe-pagefault/kbuild/.config exists from v1, skip to the "grep" command.
+Otherwise run these one at a time:
+    cd ~/xe-pagefault/kernel && make -s O=../kbuild defconfig
+    cd ~/xe-pagefault/kernel && ./scripts/config --file ../kbuild/.config -e DRM -e DRM_XE -e PCI_IOV -e DRM_XE_DEBUG -e EXPERT -e WERROR -e MEMORY_HOTPLUG -e MEMORY_HOTREMOVE -e ZONE_DEVICE -e DRM_XE_GPUSVM
+    cd ~/xe-pagefault/kernel && make -s O=../kbuild olddefconfig
+Then run:
+    cd ~/xe-pagefault/kernel && grep -E '^CONFIG_(DRM_XE|DRM_XE_DEBUG|WERROR|DRM_XE_GPUSVM)=' ../kbuild/.config | sort
+It must print exactly these four lines:
+    CONFIG_DRM_XE=y
+    CONFIG_DRM_XE_DEBUG=y
+    CONFIG_DRM_XE_GPUSVM=y
+    CONFIG_WERROR=y
+If any is missing, STOP.
+
+Run (1 to 30 minutes):
+    cd ~/xe-pagefault/kernel && make -s O=../kbuild olddefconfig && make -s O=../kbuild -j"$(nproc)" W=1 drivers/gpu/drm/xe/xe_pagefault.o; echo "exit status: $?"
+Expected: no warnings, no errors, "exit status: 0". If a program or header is
+missing, STOP and show the error; the human installs the package. If it fails for
+any other reason, STOP.
+
+
+STEP 7. Run the test that shows the bug and the fix
+---------------------------------------------------
+This builds a small Linux kernel that runs as an ordinary program. It needs no
+GPU and no root, and takes a few minutes. It uses its own copy of the source.
+
+If ~/xe-pagefault/gpus does not exist (it does if you did this step for v1), run:
+    git clone --depth 1 --branch claude/awesome-hawking-mf13cx https://github.com/learnrahulrai-ui/gpus.git ~/xe-pagefault/gpus
+If ~/xe-pagefault/testtree does not exist, run:
+    cd ~/xe-pagefault/kernel && git worktree add --detach ~/xe-pagefault/testtree HEAD~1
+
+Run:
+    PATCH=~/xe-pagefault/v2files/v2-0001-drm-xe-pagefault-Wake-a-worker-which-is-asleep-fo.patch bash ~/xe-pagefault/gpus/i915-formal-verification/xe-multi-queue/test/run.sh ~/xe-pagefault/testtree ~/xe-pagefault/um-build 2>&1 | tee ~/xe-pagefault/test-output-v2.txt
+Expected, among many other lines:
+    driver file under test is byte for byte tree's own
+    not ok 1 pf_driver_as_is
+    ok 1 pf_with_fix
+"not ok" for "pf_driver_as_is" is right: that is the bug. Show the human the two
+lines that contain "A held open 3 s", and the lines that contain "mixed_block" and
+"8 workers". The first of each kind is the driver as it is, the second is with v2.
+If this step fails for any reason, do not try to repair it. Write "test not run"
+and the error into your report for CHECKPOINT A and go on.
+
+
+STEP 8. Run the kernel style checker before signing
+---------------------------------------------------
+Run:
+    cd ~/xe-pagefault/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: exactly one problem, "ERROR: Missing Signed-off-by: line(s)", and
+    total: 1 errors, 0 warnings, 0 checks, 78 lines checked
+That one error is expected; the human fixes it by signing. Anything else: STOP.
+
+
+STEP 9. Look at the change notes
+--------------------------------
+Run:
+    cat ~/xe-pagefault/v2files/cover-v2.txt
+They say what is new in v2 and link to v1. b4 puts them below the "---" line of
+the email, where reviewers read them and git drops them.
+
+
+CHECKPOINT A. STOP and report to the human
+------------------------------------------
+Tell the human, in this order:
+  1. The git identity from STEP 1. Ask: "Is this the name and email you used for
+     v1?"
+  2. That STEP 4 (nobody changed the code), STEP 5 (apply), STEP 6 (build) and
+     STEP 8 (style check) passed, and the lines from STEP 7 (or why the test was
+     not run).
+  3. The change notes from STEP 9.
+  4. Then ask the human to read the patch they are about to certify, by running:
+         cd ~/xe-pagefault/kernel && git log -1 -p
+     and, only if they agree with it and can explain it, to sign it by typing
+     themselves:
+         cd ~/xe-pagefault/kernel && git commit --amend -s --no-edit
+     and to reply "signed" when done.
+Wait. Do not continue until the human replies "signed".
+
+
+STEP 10. Verify the signature
+-----------------------------
+Run:
+    cd ~/xe-pagefault/kernel && git log -1 --format=%B | grep -v '^$' | tail -2
+Expected: the line "Fixes: 6c1004142270 (...)", then one line
+"Signed-off-by: NAME <EMAIL>" with the name and email from STEP 1. Else STOP.
+
+Run:
+    cd ~/xe-pagefault/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected summary:
+    total: 0 errors, 0 warnings, 0 checks, 78 lines checked
+Else STOP.
+
+
+CHECKPOINT B. The human runs every b4 command
+---------------------------------------------
+You run no b4 command (R2). Give the human these commands to run themselves, one
+at a time, in their terminal (the GIT_EDITOR part copies the change notes into b4's
+cover letter without opening an editor):
+    cd ~/xe-pagefault/kernel
+    b4 prep -e origin/drm-xe-next
+    b4 prep --force-revision 2
+    GIT_EDITOR="cp $HOME/xe-pagefault/v2files/cover-v2.txt" b4 prep --edit-cover
+    b4 prep --auto-to-cc
+    b4 prep --check
+    b4 send --dry-run --cc matthew.auld@intel.com
+Expected along the way: "Will track 1 commits", "Forced revision to v2", "Cover
+letter updated.", a list of "+ To:" and "+ Cc:" lines, and "Success: 1, Warning: 0,
+Error: 0". The last command sends nothing.
+
+Ask the human to paste you the full output of the last command. Check that it
+contains (each line of the message starts with "| "):
+  - "Subject: [PATCH v2] drm/xe/pagefault: Wake a worker which is asleep for a"
+    followed on the next line by "new page fault";
+  - "To:" with matthew.brost@intel.com, thomas.hellstrom@linux.intel.com (the name
+    may be shown as =?utf-8?q?Thomas_Hellstr=C3=B6m?=, that is correct) and
+    rodrigo.vivi@intel.com; more names are fine;
+  - "Cc:" with intel-xe@lists.freedesktop.org, matthew.auld@intel.com and the
+    human's own address;
+  - this order of lines: the "Fixes: 6c1004142270 ..." line, the human's
+    "Signed-off-by:" line, a line that is only "---", then "Changes in v2:", the
+    line that names Matthew Brost, "- Link to v1: https://lore.kernel.org/r/...",
+    another line that is only "---", then
+    " drivers/gpu/drm/xe/xe_pagefault.c | 48 ...";
+  - exactly one "Signed-off-by:" line in the whole message;
+  - "DRYRUN: Would have sent 1 messages".
+If anything differs, or b4 printed an error, STOP.
+
+Then tell the human:
+  "It looks right. Send it yourself with:
+       cd ~/xe-pagefault/kernel && b4 send --cc matthew.auld@intel.com
+   Then paste me the Message-ID. If b4 does not print it, open the copy of the
+   email in your inbox (in Gmail: the three dots, then 'Show original') and copy
+   the 'Message-ID:' line."
+Wait for the human.
+
+
+STEP 11. After the human has sent it
+------------------------------------
+From the Message-ID, remove the angle brackets < and > and build this link:
+    https://lore.kernel.org/intel-xe/MESSAGE_ID_WITHOUT_BRACKETS/
+Give the human the link and tell them:
+  - Intel's test machines answer again; that is normal.
+  - When Matthew Brost or another person writes, bring the mail to Claude before
+    you answer, if you cannot answer it from the code yourself.
+You are done. Do not do anything else.
+
+
+FACTS ABOUT V2 (for reference only, do not act on them)
+-------------------------------------------------------
+- v2 changes one file instead of three. No new flag, no new field.
+- Checked on 2026-12-24: applies to drm-xe-next 98209c0af1b6, builds with W=1 and
+  CONFIG_WERROR, checkpatch reports only the missing Signed-off-by before signing
+  and nothing after, all five tests of STEP 7 pass with v2 (four fail without a
+  patch), and a b4 dry run with a test identity gave the mail described in
+  CHECKPOINT B.
+- The TLA+ model with Matthew Brost's rule: no error with 1, 2 and 3 workers.
+- The wakeup in xe_pagefault_queue_pop() is needed: without it, 16 faults which were
+  put back take 323 ms with 8 workers (one worker does all of them), with it 62 ms.
+- Not tested on Intel hardware. The commit message says so. Do not remove that.
+
+
+BUNDLE (base64 of a .tgz; used only by STEP 2)
+-----BEGIN XE-PAGEFAULT V2 BUNDLE-----
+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
+-----END XE-PAGEFAULT V2 BUNDLE-----

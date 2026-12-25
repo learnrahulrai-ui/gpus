@@ -1,0 +1,88 @@
+# All 49 bugs in Intel GPU software found from 19 to 25 December 2026
+
+State of 2026-12-25. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
+formal model, by the driver's own code on a test kernel, or in machine code. Found and written with help
+of an AI coding assistant. Tests which trigger kernel bugs are not in this repository; kernel rules ask to keep
+them private and to hand them to maintainers who ask.
+
+Kernel bugs 1 to 14 were checked against titles on Intel's and dri-devel's lists on 25 December: nobody else had posted them.
+Bug 49 was already known, see its row.
+
+"Steps" is a file for a coding agent: it prepares and checks everything and stops where a human signs and sends.
+
+## Linux kernel
+
+| nr | bug | state | explanation | patch or small program | steps |
+|---|---|---|---|---|---|
+| 1 | Page-fault worker: a request waits behind a busy worker while another worker sleeps | version 1 mailed, a maintainer at Intel proposed a simpler way, version 2 follows it | [explanation](xe-multi-queue/1-BUG-AND-FIX.md) | [patch](xe-multi-queue/version-2/v2-0001-drm-xe-pagefault-Wake-a-worker-which-is-asleep-fo.patch) | [steps](xe-multi-queue/version-2/AGENT-INSTRUCTIONS.txt) |
+| 2 | Userptr: memory goes back to the system while the GPU can still reach it | version 1 mailed, version 2 ready | [explanation](xe-userptr-tlb/README.md) | [patch](xe-userptr-tlb/v2-0001-drm-xe-userptr-Wait-for-the-deferred-TLB-invalida.patch) | [steps](xe-userptr-tlb/AGENT-INSTRUCTIONS-v2.txt) |
+| 3 | Timeout runs on the wrong queue | version 1 mailed, version 2 ready | [explanation](xe-tlb-timeout/README.md) | [patch](xe-tlb-timeout/v2-0001-drm-xe-Re-arm-TLB-invalidation-timeout-on-timeout.patch) | [steps](xe-tlb-timeout/AGENT-INSTRUCTIONS.txt) |
+| 4 | Reply credits are never given back, until a sender hangs | mailed, not visible in the archive of intel-xe | [explanation](xe-g2h-credits/README.md) | [patch](xe-g2h-credits/0001-drm-xe-guc-Return-G2H-credits-when-the-CT-is-stopped.patch) | [steps](xe-g2h-credits/AGENT-INSTRUCTIONS-SEND-AGAIN.txt) |
+| 5 | GPU cache is told to save the wrong pages (Nova Lake P) | not mailed | [explanation](xe-page-reclaim/1-BUG-AND-FIX.md) | [patch](xe-page-reclaim/0001-drm-xe-Don-t-build-a-page-reclaim-list-from-entries-.patch) | [steps](xe-page-reclaim/AGENT-INSTRUCTIONS.txt) |
+| 6 | Video memory: protection is skipped when two groups share no parent group | not mailed | [explanation](dmem-protection/1-BUG-AND-FIX.md) | [patch](dmem-protection/0001-cgroup-dmem-Respect-protection-if-only-the-root-cgro.patch) | [steps](dmem-protection/AGENT-INSTRUCTIONS.txt) |
+| 7 | Video memory: parallel requests overwrite each other's verdict | not mailed | [explanation](dmem-protection/1-BUG-AND-FIX.md) | [patch](dmem-protection/0002-cgroup-dmem-Don-t-store-the-calculated-protection-in.patch) | [steps](dmem-protection/AGENT-INSTRUCTIONS.txt) |
+| 8 | Video memory: asker and owner are judged by different rules, programs throw each other out without end | not mailed | [explanation](dmem-protection/1-BUG-AND-FIX.md) | [patch](dmem-protection/0003-drm-ttm-Check-the-protection-of-the-evictor-against-.patch) | [steps](dmem-protection/AGENT-INSTRUCTIONS.txt) |
+| 9 | Page tables: after a hint about part of a buffer, the GPU can write into memory of somebody else | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0001-drm-xe-madvise-Flush-the-TLB-for-everything-that-get.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
+| 10 | Page tables: after a hint nobody writes erased entries back | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0002-drm-xe-madvise-Rebind-zapped-VMAs-in-VMs-without-pag.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
+| 11 | Page tables: what is left of a cut mapping forgets that it was erased | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0003-drm-xe-Keep-tile_invalidated-when-a-remap-leaves-PTE.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
+| 12 | Page tables: a hint cuts an empty mapping, a buffer placed there later is invisible to the GPU | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0004-drm-gpuvm-Don-t-split-DRM_GPUVA_SPARSE-mappings-for-.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
+| 13 | Page tables: shared memory plus filler pages reads zeros and loses writes | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0005-drm-xe-Reject-a-CPU-address-mirror-in-VMs-with-scrat.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
+| 14 | Page tables: a cut mapping never gets its entries | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0006-drm-xe-Don-t-skip-the-rebind-of-a-VMA-which-has-no-P.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
+| 49 | **Shared memory: a prefetch writes old pages into GPU page tables** when a GPU page fault maps same range again in between. GPU reads old data, its writes get lost. In released Linux 7.4 | **known**: Intel posted [its own repair](https://lists.freedesktop.org/archives/intel-xe/2026-December/156309.html) on 22 December, before this find. [Tested](xe-svm-stale-map/4-TEST-OF-INTELS-REPAIR.md): it is right | [explanation](xe-svm-stale-map/1-BUG-AND-FIX.md) | own [patch](xe-svm-stale-map/0001-drm-xe-Hold-range-lock-of-prefetched-ranges-until-th.patch), do not send | [steps](xe-svm-stale-map/AGENT-INSTRUCTIONS.txt) for a test report |
+
+## Intel's official compiler (IGC)
+
+| nr | bug | state | explanation | patch or small program | steps |
+|---|---|---|---|---|---|
+| 15 | Rotate goes in the wrong direction | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (A) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-rotate.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 16 | Byte swap inside an `if` destroys data; **a real program is hit: hashcat misses passwords** | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (B) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-byte-swap.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 17 | Broadcast: some lanes take a value from a wrong lane | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (C) | [patch, compiled, test could not run here](intel-official-compiler/draft-fix/DRAFT-broadcast.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 18 | `add_sat(x, x)`, 64 bit, wrong for negative numbers | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 19 | `mad_sat(negative, 0, z)`, 64 bit | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | - |
+| 20 | Dot product of widened 16-bit numbers loses its sign | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | - |
+| 43 | **Minus sign gets lost**: `v = -q; s = 1 - q;` with 16-bit numbers inside an `if`. Every chip, every version | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (D) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-lost-minus.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 44 | **Clustered reduction destroys values of sleeping lanes** inside an `if`. Every chip, every version | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (E) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-clustered-reduction.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 45 | **Swap red and blue of a pixel destroys colors** inside an `if`: bytes are moved inside same register, piece by piece. Versions 2.40.14, 2.43.10, 2.44.5, nearly every chip; mixing bytes of two numbers also in today's source | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (F) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-pieces-in-place.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 46 | **Halves of a 64-bit number get mixed up** inside an `if` or a loop, for example `x = (x << 32) \| next`. Newer versions, newest chips and data center | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (G) | same patch as 45 | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 47 | **Sign of an 8-bit product is taken from wide product**: `q = x * 3; q / 4`, also `p < 0` and `p == 0`. Every version, Skylake to Meteor Lake and Arc A-series | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (H) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-byte-product-sign.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 48 | **Dot product reads a 16-bit input as if it had 32 bits**, in a form Intel's own documentation does not allow. Every version, Tiger Lake and newer (Lunar Lake, Battlemage, Panther Lake only if number was in a register before) | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (I) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-dot-product-input.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+
+## Mesa, old Intel shader compiler (brw)
+
+| nr | bug | state | explanation | patch or small program | steps |
+|---|---|---|---|---|---|
+| 21 | Clamped subtraction destroys an earlier yes / no answer | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (A) | [draft patch](shader-compiler/old-compiler-draft-fixes/0001-DRAFT-brw-clamped-subtraction-without-flag.patch) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 22 | Compiler reads an ingredient again after it has changed | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (B) | [draft patch](shader-compiler/old-compiler-draft-fixes/0003-DRAFT-brw-only-look-through-ALU-when-its-registers-a.patch) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 23 | "First lane decides for everybody" is ignored | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (C) | [draft patch](shader-compiler/old-compiler-draft-fixes/0004-DRAFT-brw-cmod-propagation-with-a-single-channel-as-.patch) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 24 | Shuffle inside an `if` overwrites its own source | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (D) | [draft patch](shader-compiler/old-compiler-draft-fixes/0005-DRAFT-brw-shuffle-in-place-needs-its-own-register.patch) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 25 | A parked value gets destroyed (rare) | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (E) | [draft patch](shader-compiler/old-compiler-draft-fixes/0006-DRAFT-brw-SUB_SAT-of-any-size-can-write-accumulator.patch) | - |
+
+## Mesa, new Intel shader compiler (Jay)
+
+Trial repairs which show the causes: [shader-compiler/new-compiler-trial-repairs/](shader-compiler/new-compiler-trial-repairs/README.md). For study only, not for submission; its README says what Mesa allows.
+
+| nr | bug | state | explanation | patch or small program | steps |
+|---|---|---|---|---|---|
+| 26 | Division inside a small `if` gives garbage | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (F) | [shader](shader-compiler/shaders/F-divide-by-ten-in-if.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 27 | Counting lanes inside an `if` counts lanes which never went in | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (G) | [shader](shader-compiler/shaders/G-ballot-in-if.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 28 | Missing waits after `if` and after loops | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (H) | [shader](shader-compiler/shaders/H1-value-after-loop.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 29 | A skipped store makes the compiler forget to wait for an older read | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (11) | [shader](shader-compiler/shaders/H2-fill-empty-slot.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 30 | Register which selects a buffer is overwritten without waiting | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (H) | - | - |
+| 31 | Adding certain big constants uses a wrong sign | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (2) | [shader](shader-compiler/shaders/J-64bit-constant.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 32 | Counting lanes with a shared condition also counts sleeping lanes | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (3) | [shader](shader-compiler/shaders/J-ballot-same-for-all.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 33 | Compiler itself crashes on a choice between two constants | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (5) | - | - |
+| 34 | Lane count used as shift amount reads a wrong register | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (6) | [shader](shader-compiler/shaders/J-ballot-as-shift.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 35 | "Not" of a zero constant is lost | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (7) | - | - |
+| 36 | Yes / no value as input of some instructions gives illegal machine code | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (8) | - | - |
+| 37 | Shuffle of a small value overwrites its neighbour | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (9) | - | - |
+| 38 | Lower part of a value is read where the upper part is needed (least checked) | not reported | [explanation](hunt-logs/shader-compiler.md) (22:57 UTC) | - | - |
+| 39 | A constant "yes" counts for a single lane only | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (12) | [patch](shader-compiler/new-compiler-trial-repairs/0011-wip-12-1-bit-true-read-as-lane-mask.patch) for study | - |
+| 40 | Comparison for all lanes runs for a single lane only | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (14) | [patch](shader-compiler/new-compiler-trial-repairs/0013-wip-14-per-lane-cmp-must-not-merge-into-scalar-def.patch) for study | - |
+| 41 | Constant as third input of a dot product (only read in the code) | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (15) | [patch](shader-compiler/new-compiler-trial-repairs/0014-wip-15-no-dp4a-src2-bfe-src2-immediates.patch) for study | - |
+| 42 | Absolute value of a constant (only read in the code) | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (16) | [patch](shader-compiler/new-compiler-trial-repairs/0015-wip-16-no-immediates-into-abs-sources.patch) for study | - |
+
+## Not counted
+
+- Patch 2/2 of the TLB series (signal fences only after a GT reset): on hold, an automatic reviewer found holes in it.
+- Bugs which Intel had already fixed or somebody else had already reported (some are listed in `hunt-logs/`).
+- `xe-rediscovered/`: two known bugs which a model found again.

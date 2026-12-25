@@ -1,0 +1,196 @@
+seed 24976 result 1
+simd32 lanes ffffffff
+   v2 = 0x1
+   v6 = uniform1.48
+   loop 4 {
+      continue if v6
+      v2(1) = vote_all v2
+      v6(1) = broadcast v2 lane 21
+      break if v2
+   }
+   out[lane].7 = v6
+shader: MESA_SHADER_COMPUTE
+name: fuzz
+workgroup_size: 32, 1, 1
+float_controls_execution_mode: 0x000001c7
+api_subgroup_size: 32
+max_subgroup_size: 32
+min_subgroup_size: 32
+decl_function main () (entrypoint)
+
+impl main {
+    decl_var  INTERP_MODE_NONE none uint v
+    decl_var  INTERP_MODE_NONE none uint v#0
+    decl_var  INTERP_MODE_NONE none bool v#1
+    decl_var  INTERP_MODE_NONE none uint v#2
+    decl_var  INTERP_MODE_NONE none uint16_t v#3
+    decl_var  INTERP_MODE_NONE none uint64_t v#4
+    decl_var  INTERP_MODE_NONE none bool v#5
+    decl_var  INTERP_MODE_NONE none uint8_t v#6
+    decl_var  INTERP_MODE_NONE none uint v#7
+    decl_var  INTERP_MODE_NONE none uint16_t v#8
+    decl_var  INTERP_MODE_NONE none uint64_t v#9
+    decl_var  INTERP_MODE_NONE none uint v#10
+    decl_var  INTERP_MODE_NONE none float v#11
+    decl_var  INTERP_MODE_NONE none float v#12
+    decl_var  INTERP_MODE_NONE none float v#13
+    decl_var  INTERP_MODE_NONE none float v#14
+    decl_var  INTERP_MODE_NONE none float16_t v#15
+    decl_var  INTERP_MODE_NONE none float16_t v#16
+    decl_var  INTERP_MODE_NONE none uint i
+    block b0:   // preds:
+    32     %0 = @load_subgroup_invocation
+    1      %1 = load_const (true)
+    32     %2 = deref_var &v#1 (function_temp bool)
+    64     %3 = load_const (0x0000000200000030 = 8589934640)
+    32     %4 = @load_global (%3 (0x200000030)) (access=none, align_mul=4, align_offset=0)
+    32     %5 = load_const (0x00000001)
+    32     %6 = iand %4, %5 (0x1)
+    32     %7 = load_const (0x00000000)
+    1      %8 = ine %6, %7 (0x0)
+    32     %9 = deref_var &v#5 (function_temp bool)
+    32    %10 = load_const (0x00000000)
+    32    %11 = deref_var &i (function_temp uint)
+                // succs: b1
+    loop {
+        block b1:   // preds: b0 b10
+        32    %12 = phi b0: %10 (0x0), b10: %21
+        1     %13 = phi b0: %8, b10: %37
+        1     %14 = phi b0: %1 (true), b10: %38
+        1     %15 = load_const (false)
+        32    %16 = deref_var &i (function_temp uint)
+        32    %17 = mov %12
+        32    %18 = load_const (0x00000004)
+        1     %19 = uge %17, %18 (0x4)
+                    // succs: b2 b3
+        if %19 {
+            block b2:// preds: b1
+            break
+            // succs: b11
+        } else {
+            block b3:  // preds: b1, succs: b4
+        }
+        block b4:   // preds: b3
+        32    %20 = load_const (0x00000001)
+        32    %21 = iadd %17, %20 (0x1)
+        32    %22 = deref_var &i (function_temp uint)
+        32    %23 = deref_var &v#5 (function_temp bool)
+        1     %24 = mov %13
+                    // succs: b5 b6
+        if %24 {
+            block b5:   // preds: b4
+            1     %25 = load_const (true)
+                        // succs: b10
+        } else {
+            block b6:   // preds: b4
+            32    %26 = deref_var &v#1 (function_temp bool)
+            1     %27 = mov %14
+            1     %28 = @vote_all (%27)
+            32    %29 = deref_var &v#1 (function_temp bool)
+            32    %30 = deref_var &v#1 (function_temp bool)
+            1     %31 = mov %28
+            32    %32 = load_const (0x00000015 = 0.000000 = 21)
+            1     %33 = @read_invocation (%31, %32 (0x15))
+            32    %34 = deref_var &v#5 (function_temp bool)
+            32    %35 = deref_var &v#1 (function_temp bool)
+            1     %36 = mov %28
+                        // succs: b7 b8
+            if %36 {
+                block b7:// preds: b6
+                break
+                // succs: b11
+            } else {
+                block b8:  // preds: b6, succs: b9
+            }
+            block b9:  // preds: b8, succs: b10
+        }
+        block b10:  // preds: b5 b9
+        1     %37 = phi b5: %13, b9: %33
+        1     %38 = phi b5: %14, b9: %28
+                    // succs: b1
+    }
+    block b11:  // preds: b2 b7
+    1     %39 = phi b2: %13, b7: %33
+    32    %40 = deref_var &v#5 (function_temp bool)
+    1     %41 = mov %39
+    32    %42 = load_const (0x0000000a = 10)
+    32    %43 = ishl %0, %42 (0xa)
+    64    %44 = u2u64 %43
+    64    %45 = load_const (0x0000000300000038 = 12884901944)
+    64    %46 = iadd %45 (0x300000038), %44
+    32    %47 = b2i32 %41
+                @store_global (%47, %46) (wrmask=x, access=none, align_mul=4, align_offset=0)
+                // succs: b12
+    block b12:
+}
+
+(W)     mov (1)                   r1:uq         0x0000000200000030:uq
+(W)     mov (8)                   r3:uw         0x76543210:uv
+(W)     mov (8)                   r3.8:uw       0xfedcba98:uv
+(W)     mov (1)                   r3.8          0x00200000
+(W)     mov (1)                   r5.2          0x00000000                        {Compacted}
+(W)     send.ugm (1)              r2      r1     null:0  0x00000000  0x02108580   {ExBSO,I@5,$0}  // wr:1+0, rd:1; load.ugm.d32x1t.a64
+(W)     add (16)                  r4.16:uw      r3:uw             16:uw           {I@3}
+(W)     and (1)                   r5            r3.8<0>           0x00000001      {I@3}
+(W)     mov (8)                   r3.8          r4.8                              {I@2}
+(W)     cmp (1)        (ne)f1.0   f0            r5<0>             0x00000000      {I@2}
+        mov (32)                  r12           r3:uw                             {I@2}
+(W)     and (1)                   r5.1          r2<0>             0x00000001      {$0.dst}
+(W)     cmp (1)        (ne)f3.0   f2            r5.1<0>           0x00000000      {I@1}
+(f2.0)  if (32)                               jip:L1              uip:L1
+(W)     sel (1)        (ge)f0.0   r5.3          r5.1<0>           r5<0>
+(W)     mov (1)                   f0            0x00000000
+(W)     cmp (1)        (eq)f1.0   r5.4:d        r5.3<0>:d         0:d             {I@2}
+        mov (32)       (ne)f0.0   null          0x00000001
+(W)     and (1)                   r5.5          f0<0>             r5.4<0>         {I@2}
+(W)     cmp (1)        (eq)f3.0   f2            r5.5<0>           0x00000000      {I@1}
+(W)     sel (1)        (ge)f0.0   r5.6          r5.5<0>           r5.3<0>
+(W)     cmp (32)       (ne)f0.0   null:d        r5.6<0>:d         0:d             {I@1}
+(W)     and (1)                   r5.7          f2<0>             0x00200000
+(W)     mov (1)                   f2            f0<0>
+(W)     cmp (1)        (ne)f1.0   f0            r5.7<0>           0x00000000      {I@2}
+(f2.0)  if (32)                               jip:L0              uip:L0
+(W)     sel (1)        (ge)f0.0   r5.8          r5.3<0>           r5.7<0>
+(W)     mov (1)                   f3            0x00000000
+(W)     cmp (1)        (eq)f2.0   r5.9:d        r5.8<0>:d         0:d             {I@2}
+        mov (32)       (ne)f3.0   null          0x00000001
+(W)     and (1)                   r5.10         f3<0>             r5.9<0>         {I@2}
+(W)     cmp (1)        (eq)f1.0   f0            r5.10<0>          0x00000000      {I@1}
+(W)     sel (1)        (ge)f0.0   r5.13         r5.10<0>          r5.8<0>
+(W)     and (1)                   r5.11         f0<0>             0x00200000
+(W)     cmp (1)        (eq)f0.0   r5.15:d       r5.13<0>:d        0:d             {I@2}
+(W)     sel (1)        (ge)f0.0   r5.12         r5.8<0>           r5.11<0>        {I@2}
+(W)     cmp (1)        (ne)f2.0   r5.14:d       r5.12<0>:d        0:d             {I@1}
+(W)     or (1)                    r6            r5.14<0>          r5.15<0>        {Compacted,I@1}
+(W)     and (32)       (eq)f3.0   null          f3<0>             -r6<0>          {I@1}
+(W)     and (1)                   r6.1          f3<0>             0x00200000
+(W)     and (1)                   r6.4          f3<0>             -r5.14<0>
+(W)     sel (1)        (ge)f0.0   r6.2          r5.12<0>          r6.1<0>         {I@2}
+(W)     cmp (1)        (ne)f2.0   f1            r6.1<0>           0x00000000
+(W)     cmp (1)        (ne)f0.0   r6.3:d        r6.2<0>:d         0:d             {I@2}
+(W)     and (1)                   r6.5          f1<0>             r6.4<0>
+(W)     cmp (1)        (ne)f0.0   f3            r5.11<0>          0x00000000
+(W)     bfn.(~a & b | c) (1)      r6.6          r6.4<0>           r6.3<0>           r6.5<0> {I@2}
+(W)     and (1)                   r6.8          -r5.15<0>         r6.6<0>         {I@1}
+(W)     and (1)                   r6.7          f3<0>             r5.15<0>
+(W)     or (1)                    f0            r6.7<0>           r6.8<0>         {I@1}
+
+L0:
+        endif (32)                            L1
+
+L1:
+        endif (32)                            L2
+
+L2:
+        shl (32)                  r16:d         r12:d             10:uw
+        mov (16)                  r68<2>        r16                               {Compacted,I@1}
+        mov (16|M16)              r70<2>        r17                               {Compacted}
+        mov (16)                  r64:uq        r68<2>                            {I@2}
+        mov (16|M16)              r66:uq        r70<2>                            {I@2}
+(W)     mov (1)                   r6.5:uq       0x0000000300000038:uq
+(~f0.0) sel (32)                  r18:d         r5.2<0>:d         1:d
+        add (16)                  r64:q         r6.5<0>:q         r64:q           {Compacted,I@2}
+        add (16|M16)              r66:q         r6.5<0>:q         r66:q           {Compacted}
+        send.ugm (32)             null    r64    r18:2   0x00000080  0x08000584   {ExBSO,I@1,$8}  // wr:4+2, rd:0; store.ugm.d32.a64
+(W)     send.gtwy (1)             null    r0     null:0  0x00000000  0x02000000   {EOT}  // wr:1+0, rd:0; open (1)
+result 1: lane 0 slot 7 (var 6, 1 bit): got 0x0 expected 0x1; lane 1 slot 7 (var 6, 1 bit): got 0x0 expected 0x1; lane 2 slot 7 (var 6, 1 bit): got 0x0 expected 0x1; lane 3 slot 7 (var 6, 1 bit): got 0x0 expected 0x1;  [simd32 lanes ffffffff, 63 instructions]

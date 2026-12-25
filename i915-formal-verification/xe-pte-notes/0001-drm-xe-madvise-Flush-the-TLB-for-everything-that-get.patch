@@ -1,0 +1,103 @@
+From 4baa8438241e9f0bcd904eb97cd83e4ab8734d03 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 16:08:46 +0000
+Subject: [PATCH 1/6] drm/xe/madvise: Flush the TLB for everything that gets
+ zapped
+
+A VMA with a BO is not split when a madvise covers only a part of it.
+xe_zap_ptes_in_madvise_range() zaps the PTEs of the whole VMA and sets
+tile_invalidated for it. But the TLB is flushed only for the range which
+was passed to the ioctl, so the GPU can go on using its TLB entries for
+the rest of the VMA.
+
+Everybody else takes tile_invalidated as a promise that the PTEs have been
+zapped and that the TLB has been flushed. If the BO is evicted later,
+xe_pt_zap_ptes() finds nothing to zap for this VMA, and
+xe_vm_invalidate_vma() does not flush the TLB either. Then the pages are
+freed while the GPU can still reach them:
+
+  VM_BIND map a BO at A                 (VM in fault mode)
+  GPU accesses all of it
+  MADVISE atomic or PAT for a part of it
+  the shrinker swaps the BO out         <- no TLB flush
+  GPU writes to the rest of it          <- to pages of somebody else
+
+The migration of a BO to VRAM relies on tile_invalidated in the same way.
+
+Flush the TLB for all VMAs which have been zapped, not only for the range
+of the madvise.
+
+This was tested without hardware: the ioctls, the page fault worker and
+the shrinker of the driver were run for a fake device in User Mode Linux,
+with a simple model of the page table walk and the TLB of the GPU. After
+a madvise for 64K of a 256K BO and swapping the BO out, 48 of 64 writes
+of the GPU ended up in pages which belonged to somebody else by then.
+With this change none do. The test is available on request. It has not
+been tested on hardware.
+
+The problem was found, and the test, this change and this message were
+written with the help of an AI coding assistant (Claude Code, Anthropic).
+
+Fixes: ada7486c5668 ("drm/xe: Implement madvise ioctl for xe")
+---
+ drivers/gpu/drm/xe/xe_vm_madvise.c | 17 ++++++++++++++---
+ 1 file changed, 14 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_vm_madvise.c b/drivers/gpu/drm/xe/xe_vm_madvise.c
+index 4bb544ee168b..1977aa78bdf8 100644
+--- a/drivers/gpu/drm/xe/xe_vm_madvise.c
++++ b/drivers/gpu/drm/xe/xe_vm_madvise.c
+@@ -273,8 +273,14 @@ static const madvise_func madvise_funcs[] = {
+ 	[DRM_XE_VMA_ATTR_PURGEABLE_STATE] = madvise_purgeable,
+ };
+ 
+-static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 start, u64 end)
++/*
++ * VMAs with a BO are not split at the boundaries of the madvise range, and
++ * their PTEs are always zapped as a whole. Extend @start and @end to cover
++ * everything that has been zapped.
++ */
++static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 *start, u64 *end)
+ {
++	u64 zap_start = *start, zap_end = *end;
+ 	struct drm_gpuva *gpuva;
+ 	struct xe_tile *tile;
+ 	u8 id, tile_mask = 0;
+@@ -286,7 +292,7 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 start, u64 end)
+ 				  false, MAX_SCHEDULE_TIMEOUT) <= 0)
+ 		XE_WARN_ON(1);
+ 
+-	drm_gpuvm_for_each_va_range(gpuva, &vm->gpuvm, start, end) {
++	drm_gpuvm_for_each_va_range(gpuva, &vm->gpuvm, *start, *end) {
+ 		struct xe_vma *vma = gpuva_to_vma(gpuva);
+ 
+ 		if (vma->skip_invalidation || xe_vma_is_null(vma))
+@@ -300,6 +306,8 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 start, u64 end)
+ 			for_each_tile(tile, vm->xe, id) {
+ 				if (xe_pt_zap_ptes(tile, vma)) {
+ 					tile_mask |= BIT(id);
++					zap_start = min(zap_start, xe_vma_start(vma));
++					zap_end = max(zap_end, xe_vma_end(vma));
+ 
+ 					/*
+ 					 * WRITE_ONCE pairs with READ_ONCE
+@@ -312,12 +320,15 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 start, u64 end)
+ 		}
+ 	}
+ 
++	*start = zap_start;
++	*end = zap_end;
++
+ 	return tile_mask;
+ }
+ 
+ static int xe_vm_invalidate_madvise_range(struct xe_vm *vm, u64 start, u64 end)
+ {
+-	u8 tile_mask = xe_zap_ptes_in_madvise_range(vm, start, end);
++	u8 tile_mask = xe_zap_ptes_in_madvise_range(vm, &start, &end);
+ 	struct xe_tlb_inval_batch batch;
+ 	int err;
+ 
+-- 
+2.43.0
+

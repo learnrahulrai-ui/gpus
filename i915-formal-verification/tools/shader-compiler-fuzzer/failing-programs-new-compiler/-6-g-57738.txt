@@ -1,0 +1,126 @@
+seed 57738 result 106
+simd16 lanes ffffffff
+   v1 = uniform32.8
+   v3 = input32[lane].24
+   v4(16) = iabs v9  [16]
+   v6(1) = inverse_ballot(read_first) v11
+   if v6 {
+      v1(32) = bcsel v6 v3 v8  [32]
+      v4(16) = unpack_32_2x16_split_y v1  [32]
+      v3 = 0x1
+   } else {
+      out[lane].5 = v3
+   }
+   out[lane].8 = v1
+   out[lane].10 = v3
+   out[lane].11 = v4
+shader: MESA_SHADER_COMPUTE
+name: fuzz
+workgroup_size: 16, 1, 1
+float_controls_execution_mode: 0x000001c7
+api_subgroup_size: 16
+max_subgroup_size: 16
+min_subgroup_size: 16
+decl_function main () (entrypoint)
+
+impl main {
+    decl_var  INTERP_MODE_NONE none uint v
+    decl_var  INTERP_MODE_NONE none uint v#0
+    decl_var  INTERP_MODE_NONE none bool v#1
+    decl_var  INTERP_MODE_NONE none uint v#2
+    decl_var  INTERP_MODE_NONE none uint16_t v#3
+    decl_var  INTERP_MODE_NONE none uint v#4
+    decl_var  INTERP_MODE_NONE none bool v#5
+    decl_var  INTERP_MODE_NONE none uint8_t v#6
+    decl_var  INTERP_MODE_NONE none uint v#7
+    decl_var  INTERP_MODE_NONE none uint16_t v#8
+    decl_var  INTERP_MODE_NONE none uint v#9
+    decl_var  INTERP_MODE_NONE none uint v#10
+    block b0:   // preds:
+    32     %0 = undefined
+    32     %1 = undefined
+    16     %2 = undefined
+    32     %3 = @load_subgroup_invocation
+    64     %4 = load_const (0x0000000200000008 = 8589934600)
+    32     %5 = @load_global (%4 (0x200000008)) (access=none, align_mul=4, align_offset=0)
+    32     %6 = deref_var &v#0 (function_temp uint)
+    32     %7 = load_const (0x00000008)
+    32     %8 = ishl %3, %7 (0x8)
+    64     %9 = u2u64 %8
+    64    %10 = load_const (0x0000000100000018 = 4294967320)
+    64    %11 = iadd %10 (0x100000018), %9
+    32    %12 = @load_global (%11) (access=none, align_mul=4, align_offset=0)
+    32    %13 = deref_var &v#2 (function_temp uint)
+    32    %14 = deref_var &v#8 (function_temp uint16_t)
+    16    %15 = mov %2
+    16    %16 = iabs %15
+    32    %17 = deref_var &v#3 (function_temp uint16_t)
+    32    %18 = deref_var &v#10 (function_temp uint)
+    32    %19 = mov %1
+    32    %20 = @read_first_invocation (%19)
+    1     %21 = @inverse_ballot (%20)
+    32    %22 = deref_var &v#5 (function_temp bool)
+    32    %23 = deref_var &v#5 (function_temp bool)
+    1     %24 = mov %21
+                // succs: b1 b2
+    if %24 {
+        block b1:   // preds: b0
+        32    %25 = deref_var &v#5 (function_temp bool)
+        1     %26 = mov %21
+        32    %27 = deref_var &v#2 (function_temp uint)
+        32    %28 = mov %12
+        32    %29 = deref_var &v#7 (function_temp uint)
+        32    %30 = mov %0
+        32    %31 = bcsel %26, %28, %30
+        32    %32 = deref_var &v#0 (function_temp uint)
+        32    %33 = deref_var &v#0 (function_temp uint)
+        32    %34 = mov %31
+        16    %35 = unpack_32_2x16_split_y %34
+        32    %36 = deref_var &v#3 (function_temp uint16_t)
+        32    %37 = load_const (0x00000001)
+        32    %38 = deref_var &v#2 (function_temp uint)
+                    // succs: b3
+    } else {
+        block b2:   // preds: b0
+        32    %39 = deref_var &v#2 (function_temp uint)
+        32    %40 = mov %12
+        32    %41 = load_const (0x0000000a = 10)
+        32    %42 = ishl %3, %41 (0xa)
+        64    %43 = u2u64 %42
+        64    %44 = load_const (0x0000000300000028 = 12884901928)
+        64    %45 = iadd %44 (0x300000028), %43
+                    @store_global (%40, %45) (wrmask=x, access=none, align_mul=4, align_offset=0)
+                    // succs: b3
+    }
+    block b3:   // preds: b1 b2
+    16    %46 = phi b1: %35, b2: %16
+    32    %47 = phi b1: %37 (0x1), b2: %12
+    32    %48 = phi b1: %31, b2: %5
+    32    %49 = deref_var &v#0 (function_temp uint)
+    32    %50 = mov %48
+    32    %51 = load_const (0x0000000a = 10)
+    32    %52 = ishl %3, %51 (0xa)
+    64    %53 = u2u64 %52
+    64    %54 = load_const (0x0000000300000040 = 12884901952)
+    64    %55 = iadd %54 (0x300000040), %53
+                @store_global (%50, %55) (wrmask=x, access=none, align_mul=4, align_offset=0)
+    32    %56 = deref_var &v#2 (function_temp uint)
+    32    %57 = mov %47
+    32    %58 = load_const (0x0000000a = 10)
+    32    %59 = ishl %3, %58 (0xa)
+    64    %60 = u2u64 %59
+    64    %61 = load_const (0x0000000300000050 = 12884901968)
+    64    %62 = iadd %61 (0x300000050), %60
+                @store_global (%57, %62) (wrmask=x, access=none, align_mul=4, align_offset=0)
+    32    %63 = deref_var &v#3 (function_temp uint16_t)
+    16    %64 = mov %46
+    32    %65 = load_const (0x0000000a = 10)
+    32    %66 = ishl %3, %65 (0xa)
+    64    %67 = u2u64 %66
+    64    %68 = load_const (0x0000000300000058 = 12884901976)
+    64    %69 = iadd %68 (0x300000058), %67
+                @store_global (%64, %69) (wrmask=x, access=none, align_mul=2, align_offset=0)
+                // succs: b4
+    block b4:
+}
+

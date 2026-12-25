@@ -1,0 +1,8 @@
+drm/xe/userptr: Wait for the deferred TLB invalidation before unmapping
+
+Changes in v2:
+- Wait for the deferred batch instead of also calling
+  xe_vm_invalidate_vma(), which has nothing to zap there and whose
+  CONFIG_PROVE_LOCKING dma-resv check could fire spuriously after the
+  wait (Sashiko)
+- Link to v1: https://lore.kernel.org/r/V1_MESSAGE_ID

@@ -1,0 +1,33 @@
+KTAP version 1
+    KTAP version 1
+    # Subtest: pf_driver_as_is
+    # default_pair_of_workers: before C: worker0 busy, worker1 asleep
+    # default_pair_of_workers: 50 ms after C: C WAITING, worker0 busy, worker1 asleep
+    # default_pair_of_workers: A slow 403882 us | B 426 us | C 380251 us
+    not ok 1 default_pair_of_workers
+    # closed_loop_thread: 2 workers:   1 faults answered while slow one ran, longest wait 406257 us
+    # closed_loop_thread: 3 workers:   2 faults answered while slow one ran, longest wait 405643 us
+    # closed_loop_thread: 4 workers:   3 faults answered while slow one ran, longest wait 405164 us
+    # closed_loop_thread: 5 workers:   4 faults answered while slow one ran, longest wait 404527 us
+    # closed_loop_thread: 6 workers:   5 faults answered while slow one ran, longest wait 403982 us
+    # closed_loop_thread: 7 workers:   6 faults answered while slow one ran, longest wait 402822 us
+    # closed_loop_thread: 8 workers:   7 faults answered while slow one ran, longest wait 401926 us
+    not ok 2 closed_loop_thread
+    # unrelated_fault_needs_no_help: A held open 3 s: C NEVER answered, worker1 found asleep in 300 of 300 looks
+    not ok 3 unrelated_fault_needs_no_help
+    # mixed_block_shares_work: 2 workers, 16 faults of 20 ms each: 323 ms, at most 1 served at once
+    # mixed_block_shares_work: 4 workers, 16 faults of 20 ms each: 323 ms, at most 1 served at once
+    # mixed_block_shares_work: 8 workers, 16 faults of 20 ms each: 323 ms, at most 1 served at once
+    not ok 4 mixed_block_shares_work
+    # storm_every_fault_answered: 1 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 2 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 3 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 4 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 5 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 6 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 7 workers: 4096 faults, 0 not answered exactly one time
+    # storm_every_fault_answered: 8 workers: 4096 faults, 0 not answered exactly one time
+    ok 5 storm_every_fault_answered
+# pf_driver_as_is: pass:1 fail:4 skip:0 total:5
+# Totals: pass:1 fail:4 skip:0 total:5
+not ok 1 pf_driver_as_is

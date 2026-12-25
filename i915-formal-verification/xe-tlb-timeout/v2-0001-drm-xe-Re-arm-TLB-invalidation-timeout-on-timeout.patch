@@ -1,0 +1,50 @@
+From c419cf242f58d4d31fb4339a421c92ebe3972c05 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Thu, 24 Dec 2026 07:47:55 +0000
+Subject: [PATCH v2] drm/xe: Re-arm TLB invalidation timeout on timeout_wq
+
+xe_gt_tlb_inval_init_early() sets tlb_inval->timeout_wq to gt->ordered_wq
+so that fence_tdr is serialized with gt_reset_worker() and
+gt_wedge_worker(), and every other caller in xe_tlb_inval.c queues or
+modifies fence_tdr on timeout_wq. xe_tlb_inval_reset_timeout(), called
+when a G2H ack arrives with TLB_INVALIDATION_SEQNO_INVALID, passes
+system_wq instead.
+
+After such an ack, fence_tdr runs on system_wq and can overlap
+gt_reset_worker(). That lets fence_tdr signal -ETIME fences before
+do_gt_reset() completes and capture a devcoredump mid-reset, violating
+the serialized gt_reset expectation documented on __xe_devcoredump().
+Re-arm on tlb_inval->timeout_wq to match xe_tlb_inval_done_handler() and
+keep fence_tdr serialized with GT resets.
+
+Note that xe_tlb_inval_reset() still uses cancel_delayed_work() rather
+than cancel_delayed_work_sync(); teardown draining in tlb_inval_fini()
+is left unchanged here.
+
+This bug was found by reading the code and has not been reproduced on
+hardware. xe_tlb_inval.o was built with W=1, CONFIG_DRM_XE=m, and
+CONFIG_DRM_XE_DEBUG=y on x86_64 with no warnings, and the change has not
+been run. This patch and message were drafted with help from an AI
+coding assistant.
+
+Fixes: a3753a331989 ("drm/xe: Replace use of system_wq with tlb_inval->timeout_wq")
+---
+ drivers/gpu/drm/xe/xe_tlb_inval.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_tlb_inval.c b/drivers/gpu/drm/xe/xe_tlb_inval.c
+index 1fd39434dc0e..72fc6b4dc92f 100644
+--- a/drivers/gpu/drm/xe/xe_tlb_inval.c
++++ b/drivers/gpu/drm/xe/xe_tlb_inval.c
+@@ -267,7 +267,7 @@ static void xe_tlb_inval_reset_timeout(struct xe_tlb_inval *tlb_inval)
+ {
+ 	lockdep_assert_held(&tlb_inval->pending_lock);
+ 
+-	mod_delayed_work(system_wq, &tlb_inval->fence_tdr,
++	mod_delayed_work(tlb_inval->timeout_wq, &tlb_inval->fence_tdr,
+ 			 tlb_inval->ops->timeout_delay(tlb_inval));
+ }
+ 
+-- 
+2.43.0
+

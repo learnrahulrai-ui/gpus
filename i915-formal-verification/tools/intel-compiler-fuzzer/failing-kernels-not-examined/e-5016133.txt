@@ -1,0 +1,15 @@
+// bmg WRONG seed 5016133 batch 5016100: simd16 WRONG first at output 1 byte 0: got 4b want b5, 128 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(16)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   int v0 = ((global const int *)a)[lid + 0u];
+   int v1 = (int)0x0u;
+   v1 = (int)0x1u;
+   if ((v0 < (int)0x0u)) {
+      ((global int *)(r + 0))[lid] = v1;
+      v0 = (int)(-(uint)(int)(short)v0);
+      v1 = add_sat(v1, v0);
+   }
+   ((global int *)(r + 64))[lid] = v0;
+   ((global int *)(r + 128))[lid] = v1;
+}

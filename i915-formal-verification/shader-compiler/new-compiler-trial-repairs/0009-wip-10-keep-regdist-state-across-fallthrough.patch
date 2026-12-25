@@ -1,0 +1,50 @@
+From 8b334d76c13d92261efb53776e7e395b5e079184 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:51:28 +0000
+Subject: [TRIAL] wip 10: keep regdist state across fallthrough
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_lower_scoreboard.c | 21 +++++++------------
+ 1 file changed, 7 insertions(+), 14 deletions(-)
+
+diff --git a/src/intel/compiler/jay/jay_lower_scoreboard.c b/src/intel/compiler/jay/jay_lower_scoreboard.c
+index 4e37e8c..e0c3d25 100644
+--- a/src/intel/compiler/jay/jay_lower_scoreboard.c
++++ b/src/intel/compiler/jay/jay_lower_scoreboard.c
+@@ -776,22 +776,15 @@ jay_lower_scoreboard(jay_shader *shader)
+ 
+       /* RegDist scoreboarding is global but requires no dataflow analysis,
+        * because taking a branch stalls all ALU pipelines. Therefore, it
+-       * suffices to propagate scoreboard state along fallthrough edges. We
+-       * implement that backwards: state is preserved (correctness), except we
+-       * clear regdists[] when entering blocks that are unreachable by falling
+-       * through from the previous source-order block and hence must be branch
+-       * targets coming in with a clear scoreboard.
++       * suffices to propagate scoreboard state along fallthrough edges.
++       *
++       * The CFG does not tell which blocks fall through to the next one:
++       * jay_opt_predicate removes ELSE and folds BREAK into WHILE without
++       * touching the CFG, and a loop exit is not the first successor. So just
++       * keep the state across all blocks. That is always correct, since the
++       * pipelines are idle if we did take a branch.
+        */
+-      jay_block *next = NULL;
+-
+       jay_foreach_block(f, block) {
+-         if (!list_is_empty(&block->instructions) && next != block) {
+-            memset(regdists, 0,
+-                   sizeof(*regdists) * jay_footprint_base(shader, ~0));
+-         }
+-
+-         next = jay_first_successor(block, UGPR);
+-
+          jay_foreach_inst_in_block_safe(block, I) {
+             if (I->op == JAY_OPCODE_SYNC) {
+                regdist_state.last_sync = I;
+-- 
+2.43.0
+

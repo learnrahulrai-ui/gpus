@@ -1,0 +1,123 @@
+-- xe GuC CT reply-room protocol, as a state machine, with machine-checked
+-- theorems for every capacity and every send size. Check with ./check.sh.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.List use get_elem?, length, take
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+from std.Logic use inl, inr, ◌≢◌, ◌⊎◌
+from native.Bool use ltb
+from std.Bool use cond, true, false
+
+abbrev pub sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+
+pub sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+sum-append [] ys = grind
+sum-append (x ∷ xs) ys = grind (sum-append xs ys)
+
+-- Popping the last of a list of pending replies takes exactly its room.
+pub sum-last : (xs : List ℕ) (i x : ℕ) → get_elem? xs i ≡ some x → suc i ≡ length xs
+    → sum xs ≡ sum (take i xs) + x
+sum-last [] _ _ found _ = absurd (grind only found)
+sum-last (y ∷ []) zero x found _ = grind only found
+sum-last (_ ∷ _ ∷ _) zero _ _ last = absurd (omega only last)
+sum-last (y ∷ rest) (suc i) x found last = grind (sum-last rest i x found (omega only last))
+
+-- ── xe's reply channel, as a state machine ─────────────────────────────────
+
+
+-- Free room, and room set aside for each pending reply.
+pub record St : Type 0 where
+  pub free : ℕ
+  pub pending : List ℕ
+
+abbrev pub st : ℕ → List ℕ → St
+st f p = record { free = f; pending = p }
+
+-- Every bit of room is free or set aside for a pending reply.
+abbrev pub Conserved : ℕ → St → Type 0
+Conserved c s = s.free + sum s.pending ≡ c
+
+-- xe's send path (__guc_ct_send_locked, guc_ct_send_wait_for_retry): if more
+-- room is free than `n`, set `n` aside; if not and a reply is pending, read
+-- it, give its room back, and retry; if not and none is pending, xe's wait
+-- returns at once and nothing frees room, so it retries forever: `none`.
+abbrev pub send : ℕ → ℕ → List ℕ → Option St
+send n f [] = cond (ltb n f) (some (st (f - n) [ n ])) none
+send n f (x ∷ r) = cond (ltb n f) (some (st (f - n) ((x ∷ r) ++ [ n ]))) (send n (f + x) r)
+
+-- ── Theorems ────────────────────────────────────────────────────────────────
+
+-- With the rule in force, xe's retry loop always ends with `n` set aside, for
+-- every capacity and every send smaller than it.
+pub send-ends : (c n f : ℕ) (p : List ℕ) → f + sum p ≡ c → n < c → send n f p ≢ none
+send-ends c n f [] keep below spins = grind only (keep, below, spins)
+send-ends c n f (x ∷ r) keep below spins =
+  let cases : (n < f) ⊎ (f ≤ n) = omega in
+  elim cases [ inl lt ↦ grind only (lt, spins)
+             | inr ge ↦ send-ends c n (f + x) r (omega only keep) below (grind only (ge, spins)) ]
+
+-- xe's stop (guc_ct_change_state) forgets pending replies and keeps their room
+-- set aside. From an idle channel of capacity `c`: send once with `k`; stop as
+-- xe does; then a send of `c - k`, smaller than capacity, spins forever, while
+-- after a stop that gives back all room (our fix) the same send ends.
+pub xe-trace : (c k : ℕ) → 0 < k → k < c →
+    (send k c [] ≡ some (st (c - k) [ k ]))
+  × (Conserved c (st (c - k) [ k ]))
+  × (¬ (Conserved c (st (c - k) [])))
+  × (send (c - k) (c - k) [] ≡ none)
+  × (send (c - k) c [] ≢ none)
+xe-trace c k some_room fits = ( grind only (fits)
+                              , grind only (fits)
+                              , λ kept. omega only (some_room, fits, kept)
+                              , grind
+                              , grind only (some_room, fits) )
+
+-- ── Every history ───────────────────────────────────────────────────────────
+
+-- What can happen to a channel: a send sets room aside, a reply is read, or
+-- the channel is stopped. `stop` here is our fixed stop: all room comes back.
+pub data Op : Type 0 where
+  reserve : ℕ → Op
+  receive : Op
+  stop : Op
+
+abbrev pub recv : ℕ → List ℕ → St
+recv f [] = st f []
+recv f (x ∷ r) = st (f + x) r
+
+abbrev pub step : ℕ → Op → St → St
+step c (reserve n) s = cond (ltb n s.free) (st (s.free - n) (s.pending ++ [ n ])) s
+step c receive s = recv s.free s.pending
+step c stop _ = st c []
+
+abbrev pub run : ℕ → List Op → St → St
+run c [] s = s
+run c (o ∷ os) s = run c os (step c o s)
+
+recv-keeps : (c f : ℕ) (p : List ℕ) → f + sum p ≡ c → Conserved c (recv f p)
+recv-keeps c f [] keep = keep
+recv-keeps c f (x ∷ r) keep = omega only keep
+
+pub step-keeps : (c : ℕ) (o : Op) (s : St) → Conserved c s → Conserved c (step c o s)
+step-keeps c (reserve n) s keep =
+  let cases : (n < s.free) ⊎ (s.free ≤ n) = omega in
+  elim cases [ inl lt ↦ grind (lt, keep, sum-append s.pending [ n ])
+             | inr ge ↦ grind (ge, keep) ]
+step-keeps c receive s keep = recv-keeps c s.free s.pending keep
+step-keeps c stop _ _ = grind
+
+pub run-keeps : (c : ℕ) (os : List Op) (s : St) → Conserved c s → Conserved c (run c os s)
+run-keeps c [] s keep = keep
+run-keeps c (o ∷ os) s keep = run-keeps c os (step c o s) (step-keeps c o s keep)
+
+-- Our fix's whole guarantee: after any history from an idle channel, a send
+-- smaller than capacity ends.
+pub always-ends : (c n : ℕ) (os : List Op) → n < c →
+    send n (run c os (st c [])).free (run c os (st c [])).pending ≢ none
+always-ends c n os below =
+  send-ends c n (run c os (st c [])).free (run c os (st c [])).pending
+    (run-keeps c os (st c []) (grind)) below

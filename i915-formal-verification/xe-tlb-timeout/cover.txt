@@ -1,0 +1,6 @@
+drm/xe: Re-arm TLB invalidation timeout on timeout_wq
+
+Changes in v2:
+- Fixes tag: cite the conversion to timeout_wq (Sashiko)
+- Sent on its own. Patch 2/2 of v1 stays on hold.
+- Link to v1: https://lore.kernel.org/r/20261221-fix-tlb-inval-reset-order-v1-0-345ba3e9df51@gmail.com

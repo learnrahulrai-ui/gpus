@@ -1,0 +1,117 @@
+From c58d0f017279a12c3f943e86569f4e59ae24c21f Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 11:52:07 +0000
+Subject: [PATCH] drm/xe: Don't build a page reclaim list from entries not
+ written yet
+
+With page reclaim hardware assist, an unbind hands a list of the pages
+it unmaps to GuC, and only those are flushed from PPC, instead of all of
+it. The list is built from page table memory while the unbind is
+prepared.
+
+A previous bind of the same address may still be queued at that time,
+because it waits for an in-fence for example, so its entries are not in
+page table memory yet. add_pte_to_prl() falls back to a full flush if it
+finds a zero entry. But an entry which is not written yet is only zero if
+nothing was mapped at the address before. Otherwise it still is what the
+queued bind is about to replace:
+
+ - The entry of another BO. Its pages end up in the list.
+ - An entry with XE_PTE_NULL set, if there was a NULL mapping, or nothing
+   in a VM with scratch pages. Page 0 ends up in the list.
+ - A pointer to a page table, where the queued bind puts a 2M page. This
+   does fall back to a full flush, but it also triggers the assert in
+   add_pte_to_prl().
+
+In the first two cases the pages which get unmapped are not flushed:
+
+  VM_BIND map X at A
+  VM_BIND map Y at A, wait for fence F
+  EXEC which writes to A, wait for the second bind
+  VM_BIND unmap A, wait for the exec       <- list has the pages of X
+  close Y
+
+After that the pages of Y are free, while PPC may still have dirty lines
+for them. As described in xe_device_is_l2_flush_optimized(), those can be
+written back at any time, and hit whoever uses the pages by then.
+
+If Y is also mapped at another address, its pages are flushed when that
+mapping is removed, which hides the problem. Mesa's Vulkan driver, which
+queues binds on top of NULL mappings for sparse resources, does map each
+BO like that.
+
+Don't derive the state of the bind from the entries. Look for an update
+of the range which is still pending, and fall back to a full flush if
+there is one. The check for zero entries stays, since entries are also
+zero after xe_pt_zap_ptes().
+
+This was tested without hardware: the bind code of the driver, from the
+operations which are created by the VM_BIND ioctl down to the TLB
+invalidation request, was run for a fake device in User Mode Linux, with
+simple models of PPC and GuC. In the sequence above all pages of Y are
+still dirty in PPC when they are freed. With this change none are. Random
+sequences of map, NULL map and unmap, in one or several ioctls, queued or
+not, also leave dirty pages behind without this change and none with it.
+A list is still used whenever nothing is pending. The test is available
+on request. It has not been tested on hardware.
+
+The problem was found, and the test, this change and this message were
+written with the help of an AI coding assistant (Claude Code, Anthropic).
+
+Fixes: b912138df299 ("drm/xe: Create page reclaim list on unbind")
+---
+ drivers/gpu/drm/xe/xe_pt.c | 31 +++++++++++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)
+
+diff --git a/drivers/gpu/drm/xe/xe_pt.c b/drivers/gpu/drm/xe/xe_pt.c
+index 76066cb22fc8..6a0892e86a53 100644
+--- a/drivers/gpu/drm/xe/xe_pt.c
++++ b/drivers/gpu/drm/xe/xe_pt.c
+@@ -2257,6 +2257,32 @@ static int bind_range_prepare(struct xe_vm *vm, struct xe_tile *tile,
+ 	return err;
+ }
+ 
++/*
++ * The entries of a VMA are written when its bind job runs, which can be long
++ * after the VMA was created, since the job may have to wait for in-fences.
++ * Until then, page table memory shows what was mapped before: nothing, but also
++ * another BO which is being replaced, a NULL mapping, scratch, or a page table.
++ */
++static bool xe_pt_vma_update_pending(struct xe_tile *tile, struct xe_vma *vma)
++{
++	struct xe_vm *vm = xe_vma_vm(vma);
++	u64 start = xe_vma_start(vma), last = xe_vma_end(vma) - 1;
++	struct xe_range_fence *rtfence;
++
++	xe_vm_assert_held(vm);
++
++	/* Bound by a previous op of the same VMA ops, which did not run yet */
++	if (vma->tile_staged & BIT(tile->id))
++		return true;
++
++	for (rtfence = xe_range_fence_tree_first(&vm->rftree, start, last); rtfence;
++	     rtfence = xe_range_fence_tree_next(rtfence, start, last))
++		if (!dma_fence_is_signaled(rtfence->fence))
++			return true;
++
++	return false;
++}
++
+ static int unbind_op_prepare(struct xe_tile *tile,
+ 			     struct xe_vm_pgtable_update_ops *pt_update_ops,
+ 			     struct xe_vma *vma)
+@@ -2291,6 +2317,11 @@ static int unbind_op_prepare(struct xe_tile *tile,
+ 	pt_op->prl = (xe_page_reclaim_list_valid(&pt_update_ops->prl) &&
+ 		     !xe_page_reclaim_skip(tile, vma)) ? &pt_update_ops->prl : NULL;
+ 
++	/* Can't tell which pages to flush from entries which aren't there yet, flush all */
++	if (pt_op->prl && xe_pt_vma_update_pending(tile, vma))
++		xe_page_reclaim_list_abort(tile->primary_gt, pt_op->prl,
++					   "update pending at addr=%#llx", xe_vma_start(vma));
++
+ 	err = vma_reserve_fences(tile_to_xe(tile), vma);
+ 	if (err)
+ 		return err;
+-- 
+2.43.0
+

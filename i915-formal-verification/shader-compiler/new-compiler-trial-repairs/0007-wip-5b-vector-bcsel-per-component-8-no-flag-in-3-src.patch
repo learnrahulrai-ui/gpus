@@ -1,0 +1,60 @@
+From 019205e8050f827047f9a10604608d80651e8d3b Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:42:20 +0000
+Subject: [TRIAL] wip 5b: vector bcsel per component; 8: no flag in 3-src
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_from_nir.c      | 11 +++++++++++
+ src/intel/compiler/jay/jay_opt_propagate.c |  3 ++-
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/src/intel/compiler/jay/jay_from_nir.c b/src/intel/compiler/jay/jay_from_nir.c
+index c936de5..fb11727 100644
+--- a/src/intel/compiler/jay/jay_from_nir.c
++++ b/src/intel/compiler/jay/jay_from_nir.c
+@@ -809,6 +809,17 @@ jay_emit_alu(struct nir_to_jay_state *nj, nir_alu_instr *alu)
+          type = jay_type_rebase(type, JAY_TYPE_F);
+       }
+ 
++      /* A SEL has one flag, so a vector takes one SEL per component. Late
++       * constant folding produces those, e.g. unpack_32_2x16(bcsel(a, #b, #c)).
++       */
++      if (alu->def.num_components > 1) {
++         for (unsigned c = 0; c < alu->def.num_components; ++c) {
++            jay_SEL(b, type, jay_extract(dst, c), jay_extract(src[1], c),
++                    jay_extract(src[2], c), src[0]);
++         }
++         break;
++      }
++
+       jay_SEL(b, type, dst, src[1], src[2], src[0]);
+       break;
+ 
+diff --git a/src/intel/compiler/jay/jay_opt_propagate.c b/src/intel/compiler/jay/jay_opt_propagate.c
+index f79d292..1e66d6b 100644
+--- a/src/intel/compiler/jay/jay_opt_propagate.c
++++ b/src/intel/compiler/jay/jay_opt_propagate.c
+@@ -262,7 +262,7 @@ propagate_forwards(jay_function *f)
+             /* Default values must have the same file as their dest, do not
+              * propagate invalid there.
+              *
+-             * Only source 0 can read ARF.
++             * Only source 0 can read ARF, and only with less than 3 sources.
+              *
+              * ISA restrictions forbid 8-bit immediates, don't even try.
+              *
+@@ -281,6 +281,7 @@ propagate_forwards(jay_function *f)
+                    s == 2 &&
+                    !jay_is_flag(def->src[0])) &&
+                  !(def->src[0].file == J_ARF && s != 0) &&
++                 !(jay_is_flag(def->src[0]) && jay_num_isa_srcs(I) == 3) &&
+                  !(I->op == JAY_OPCODE_UNPACK) &&
+                  !(jay_is_imm(def->src[0]) && I->src[s].negate) &&
+                  (jay_num_values(I->src[s]) == jay_num_values(def->src[0]) ||
+-- 
+2.43.0
+

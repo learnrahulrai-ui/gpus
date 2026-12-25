@@ -1,0 +1,16 @@
+FaultsOnly         expected holds            got holds             36430 states  ok
+PrefetchAlone      expected holds            got holds              1411 states  ok
+FaultAndPrefetch   expected NoStalePage      got NoStalePage        2226 states  ok
+    prefetch: Note; prefetch: Read; prefetch: Map; prefetch: Stage; Linux: takes page back; fault: Note; fault: Read; fault: Map; prefetch: AskAgain; prefetch: Write
+RepairKeepRange    expected holds            got holds             36430 states  ok
+RepairAskSame      expected holds            got holds             62429 states  ok
+FaultsNoSeqCheck   expected NoStalePage      got NoStalePage         316 states  ok
+    fault1: Note; fault1: Read; Linux: takes page back; fault1: Map; fault1: Stage; fault1: AskAgain; fault1: Write
+FaultsNoQuestion   expected NoStalePage      got NoStalePage         335 states  ok
+    fault1: Note; fault1: Read; fault1: Map; fault1: Stage; Linux: takes page back; fault1: AskAgain; fault1: Write
+FaultsWrongMark    expected NoStalePage      got NoStalePage         335 states  ok
+    fault1: Note; fault1: Read; fault1: Map; fault1: Stage; Linux: takes page back; fault1: AskAgain; fault1: Write
+FaultsDropLock     expected NoStalePage      got NoStalePage         342 states  ok
+    fault1: Note; fault1: Read; fault1: Map; fault1: Stage; fault1: AskAgain; Linux: takes page back; fault1: Write
+Reaches            expected NeverBindsAgain  got NeverBindsAgain     670 states  ok
+    Linux: takes page back; Linux: takes page back; fault1: Note; fault1: Read; fault1: Map; fault1: Stage; fault1: AskAgain; fault1: Write; fault1: Mark

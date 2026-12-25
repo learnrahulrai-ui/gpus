@@ -1,0 +1,8 @@
+// dg2 WRONG seed 11500831 batch 11500800: simd32 WRONG first at output 8 byte 1: got 08 want f8, 8 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(32)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   char v5 = ((global const char *)a)[lid + 0u];
+   v5 = (char)((char)((uint)(char)((uint)v5 * (uint)(char)0xffu) << ((uint)0x6u & 7)) >> ((uint)0x4u & 7));
+   ((global char *)(r + 512))[lid] = v5;
+}

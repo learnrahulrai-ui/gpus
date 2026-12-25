@@ -1,0 +1,6 @@
+drm/xe/pagefault: Wake a worker which is asleep for a new page fault
+
+Changes in v2:
+- Drop pf_work->awake. Keep xe->usm.current_pf_work and move on to the
+  next worker if the cache of the chosen one is valid (Matthew Brost)
+- Link to v1: https://lore.kernel.org/r/20261223-pagefault-wake-v1-1-c4412fc147e5@gmail.com

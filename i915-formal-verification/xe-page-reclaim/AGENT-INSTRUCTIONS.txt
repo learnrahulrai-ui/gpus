@@ -1,0 +1,388 @@
+INSTRUCTIONS FOR AN AI AGENT: PREPARE ONE LINUX KERNEL PATCH FOR SUBMISSION
+(drm/xe: Don't build a page reclaim list from entries not written yet)
+============================================================================
+
+You are helping a human submit ONE patch to the Intel xe GPU driver
+mailing list (intel-xe@lists.freedesktop.org). You prepare and check
+everything. The human signs and sends. Follow every step in order. Do
+not skip steps. Do not improvise.
+
+The patch is inside this file, as a block of base64 text at the very end
+(the "bundle").
+
+
+WHAT THE HUMAN WILL DO (so you know where you stop)
+---------------------------------------------------
+At CHECKPOINT A the human reads the patch and runs one command that adds
+their Signed-off-by line. At CHECKPOINT B the human runs every "b4"
+command, including the one that sends. You never do any of these.
+
+
+HARD RULES (break none of these, ever)
+--------------------------------------
+R1. Never add a Signed-off-by line. Never run "git commit -s",
+    "git commit --signoff", "git am -s" or "git format-patch -s". Linux
+    kernel rules (Documentation/process/coding-assistants.rst) forbid AI
+    agents from adding Signed-off-by; only the human may certify it.
+R2. Never send email by any means. Those same kernel rules say that an
+    assistant must never send anything itself. Never run "b4" ("b4 prep"
+    writes a Signed-off-by into its cover letter, "b4 send" sends),
+    "git send-email", "mail" or "sendmail". Only "b4 --version" is
+    allowed.
+R3. Never change the code or the commit message of the patch. Never
+    resolve a conflict by hand. Never run "git rebase".
+R4. Never push, post or upload anything anywhere.
+R5. Work only inside the folder ~/xe-page-reclaim. The only exception is
+    STEP 3, which may read an older kernel folder and add a work tree to
+    it.
+R6. Never use "sudo". If a tool or package is missing, STOP and tell the
+    human what is missing.
+R7. Never print a password. When you list git settings, filter out every
+    line that contains "pass".
+R8. After every command, show the human the full output.
+R9. When a step says STOP, stop immediately, tell the human exactly what
+    happened (paste the output), and wait for their reply. If anything
+    differs from what a step says to expect, STOP.
+R10. Shell variables may not survive between your commands, so always
+    use the full paths written below.
+R11. The human may have a file named
+    PRIVATE-test-only-if-maintainers-ask.patch. It triggers the bug. Linux
+    kernel rules (Documentation/process/security-bugs.rst) say that such a
+    test for a bug found with AI help stays private until a maintainer
+    asks for it. Never commit it, never attach it, never quote it.
+
+
+STEP 1. Check the machine
+-------------------------
+Run:
+    uname -sm
+Expected: "Linux x86_64". If not, STOP.
+
+Run:
+    for t in git make gcc flex bison bc perl python3 sha256sum base64 tar gzip sed patch; do command -v "$t" >/dev/null || echo "MISSING: $t"; done
+Expected: no output. If anything prints MISSING, STOP.
+
+Run:
+    git config user.name
+    git config user.email
+Write down the name and the email. They must be the ones the human used
+for their earlier kernel patches. You will ask at CHECKPOINT A. If either
+is empty, STOP.
+
+Run:
+    command -v b4 && b4 --version
+If b4 is not installed, STOP and tell the human: "b4 is missing here. Use
+the machine you sent your earlier kernel patches from."
+
+
+STEP 2. Unpack the bundle
+-------------------------
+Run:
+    mkdir -p ~/xe-page-reclaim/files
+
+Find this instructions file on disk. If the human uploaded it or pasted
+it, your tool may have saved it as a file (look in your uploads folder);
+if you cannot find it, ask the human for its path. Then run, with
+INSTRUCTIONS_FILE replaced by that full path:
+    sed -n '/^-----BEGIN XE-PAGE-RECLAIM BUNDLE-----$/,/^-----END XE-PAGE-RECLAIM BUNDLE-----$/p' INSTRUCTIONS_FILE | sed '1d;$d' > ~/xe-page-reclaim/bundle.b64
+Only if this file is not on disk anywhere: use your file-writing tool to
+write every line between the two marker lines at the end of this file (not
+the marker lines themselves) into ~/xe-page-reclaim/bundle.b64, copying
+them exactly.
+
+Run:
+    base64 -d -i ~/xe-page-reclaim/bundle.b64 > ~/xe-page-reclaim/bundle.tgz && sha256sum ~/xe-page-reclaim/bundle.tgz
+Expected hash:
+    6e0477b46c3c6be88680ffe36e133f963508cdd05820c3eaa4b89ca2e0457dd8
+If the hash differs and you copied the lines by hand, copy them once
+more. If it still differs, STOP and ask the human to upload this
+instructions file as a file, so that you can use the sed command.
+
+Run:
+    tar -xzf ~/xe-page-reclaim/bundle.tgz -C ~/xe-page-reclaim/files && cd ~/xe-page-reclaim/files && sha256sum *.patch
+Expected exactly this line:
+    a255a82528f8ee6fce2f73fdd380c230741f14b4ca6dc34249ef10374402062a  0001-drm-xe-Don-t-build-a-page-reclaim-list-from-entries-.patch
+If it differs, STOP.
+
+
+STEP 3. Get the xe kernel source
+--------------------------------
+Run:
+    ls -d ~/xe-userptr/kernel/.git ~/xe-pagefault/kernel/.git 2>/dev/null | head -1
+
+If it prints a path, a tree from an earlier patch is there. Reuse it with
+a separate work tree, which does not touch the earlier work. OLDTREE is
+the printed path without "/.git" at the end:
+    cd OLDTREE && git fetch origin drm-xe-next
+    cd OLDTREE && git worktree add -b page-reclaim ~/xe-page-reclaim/kernel origin/drm-xe-next
+
+If it prints nothing, download the tree. This is large and can take 10 to
+60 minutes. Allow it time.
+    cd ~/xe-page-reclaim && git clone --shallow-since=2026-07-01 --single-branch --branch drm-xe-next https://gitlab.freedesktop.org/drm/xe/kernel.git kernel
+    cd ~/xe-page-reclaim/kernel && git switch -c page-reclaim
+
+If any of these fails, STOP.
+
+The commit which the patch names may be older than your copy of the
+history. Run:
+    cd ~/xe-page-reclaim/kernel && git cat-file -e 'b912138df2993b6271500e5ecbd933acff14ac43^{commit}' 2>/dev/null || git fetch --depth 1 origin b912138df2993b6271500e5ecbd933acff14ac43
+    cd ~/xe-page-reclaim/kernel && git log -1 --abbrev=12 --format='%h ("%s")' b912138df2993b6271500e5ecbd933acff14ac43
+Expected from the second command, exactly:
+    b912138df299 ("drm/xe: Create page reclaim list on unbind")
+Else STOP.
+
+
+STEP 4. Make sure the bug is still there
+----------------------------------------
+4a. Run:
+    cd ~/xe-page-reclaim/kernel && git grep -c 'pte may not be written yet due to racy conditions' HEAD -- drivers/gpu/drm/xe/xe_pt.c
+Expected exactly:
+    HEAD:drivers/gpu/drm/xe/xe_pt.c:1
+If it prints nothing or something else, STOP and tell the human: "The code
+this patch changes is different now. Ask Claude to re-check before
+sending."
+
+4b. The mailing list archive blocks programs, so do not search it
+yourself. At CHECKPOINT A you will give the human these links to open in a
+web browser:
+    https://lore.kernel.org/intel-xe/?q=dfn%3Axe_pt.c
+    https://lore.kernel.org/intel-xe/?q=%22page+reclaim%22
+
+
+STEP 5. Apply the patch
+-----------------------
+Run:
+    cd ~/xe-page-reclaim/kernel && git am ~/xe-page-reclaim/files/0001-drm-xe-Don-t-build-a-page-reclaim-list-from-entries-.patch
+Expected:
+    Applying: drm/xe: Don't build a page reclaim list from entries not written yet
+and no error. If it fails, run "git am --abort" in ~/xe-page-reclaim/kernel
+and STOP. Do not try to fix a conflict.
+
+The patch file has a placeholder author ("REPLACE ME"). Replace it with
+the human's git identity (this is NOT a sign-off). Run:
+    cd ~/xe-page-reclaim/kernel && git commit --amend --reset-author --no-edit
+    cd ~/xe-page-reclaim/kernel && git log -1 --format='author: %an <%ae>'
+The author must match the name and email from STEP 1. If not, STOP.
+
+Run:
+    cd ~/xe-page-reclaim/kernel && git log -1 --format=%B | grep -c '^Signed-off-by:'
+Expected: 0 (grep exits with status 1 here; that is normal).
+
+Run:
+    cd ~/xe-page-reclaim/kernel && git diff --stat HEAD~1 HEAD
+Expected:
+     drivers/gpu/drm/xe/xe_pt.c | 31 +++++++++++++++++++++++++++++++
+     1 file changed, 31 insertions(+)
+Else STOP.
+
+
+STEP 6. Build the changed file with warnings as errors
+------------------------------------------------------
+The first build prepares the kernel build system and can take 1 to 30
+minutes. Run these one at a time:
+    cd ~/xe-page-reclaim/kernel && make -s O=../kbuild defconfig
+    cd ~/xe-page-reclaim/kernel && ./scripts/config --file ../kbuild/.config -e DRM -e DRM_XE -e PCI_IOV -e DRM_XE_DEBUG -e EXPERT -e WERROR -e MEMORY_HOTPLUG -e MEMORY_HOTREMOVE -e ZONE_DEVICE -e DRM_XE_GPUSVM
+    cd ~/xe-page-reclaim/kernel && make -s O=../kbuild olddefconfig
+    cd ~/xe-page-reclaim/kernel && grep -E '^CONFIG_(DRM_XE|DRM_XE_DEBUG|WERROR|DRM_XE_GPUSVM)=' ../kbuild/.config | sort
+The last command must print exactly these four lines:
+    CONFIG_DRM_XE=y
+    CONFIG_DRM_XE_DEBUG=y
+    CONFIG_DRM_XE_GPUSVM=y
+    CONFIG_WERROR=y
+If any is missing, STOP.
+
+Run:
+    cd ~/xe-page-reclaim/kernel && make -s O=../kbuild -j"$(nproc)" W=1 drivers/gpu/drm/xe/xe_pt.o; echo "exit status: $?"
+Expected: no warnings, no errors, "exit status: 0". If a program or header
+is missing (for example "libelf", "openssl", "gelf.h"), STOP and show the
+error; the human installs the package. If it fails for any other reason,
+STOP.
+
+
+STEP 7. Optional: run the private test
+--------------------------------------
+Do this step only if the human gives you the path of
+PRIVATE-test-only-if-maintainers-ask.patch (see R11). Otherwise write
+"test not run on this machine" into your report and go on.
+It builds a small Linux kernel that runs as an ordinary program. It needs
+no GPU and no root, and takes a few minutes. Replace TEST_FILE with that
+path. Run:
+    cd ~/xe-page-reclaim/kernel && git worktree add --detach ~/xe-page-reclaim/testtree HEAD~1
+    cd ~/xe-page-reclaim/testtree && git apply TEST_FILE
+    cd ~/xe-page-reclaim/testtree && ./tools/testing/kunit/kunit.py run --raw_output --build_dir=../um-build --kunitconfig=drivers/gpu/drm/xe/.kunitconfig --kconfig_add CONFIG_DRM_XE_DEBUG=y xe_prl.prl_unmap_flushes_buffer > ../test-without-fix.txt 2>&1; grep -E '^ +(not )?ok [0-9]+ map' ../test-without-fix.txt
+Expected: 12 lines. "not ok" for the cases 6, 7, 9, 10 and 11, "ok" for
+the others. "not ok" is right here: that is the bug.
+    cd ~/xe-page-reclaim/testtree && git apply ~/xe-page-reclaim/files/0001-drm-xe-Don-t-build-a-page-reclaim-list-from-entries-.patch
+    cd ~/xe-page-reclaim/testtree && ./tools/testing/kunit/kunit.py run --raw_output --build_dir=../um-build --kunitconfig=drivers/gpu/drm/xe/.kunitconfig --kconfig_add CONFIG_DRM_XE_DEBUG=y xe_prl > ../test-with-fix.txt 2>&1; grep -E '^ +(not )?ok [0-9]+ |^# Totals' ../test-with-fix.txt
+Expected: every line says "ok", and "# Totals: pass:18 fail:0 skip:0 total:18".
+If this step fails for any other reason, do not try to repair it. Write
+the error into your report for CHECKPOINT A and go on.
+
+
+STEP 8. Run the kernel style checker before signing
+---------------------------------------------------
+Run:
+    cd ~/xe-page-reclaim/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: exactly one problem, "ERROR: Missing Signed-off-by: line(s)",
+and a summary line that starts with
+    total: 1 errors, 0 warnings, 0 checks
+That one error is expected; the human fixes it by signing. Anything else:
+STOP.
+
+
+CHECKPOINT A. STOP and report to the human
+------------------------------------------
+Tell the human, in this order:
+  1. The git identity from STEP 1. Ask: "Is this the name and email you
+     used for your earlier kernel patches?"
+  2. The two links from STEP 4b. Ask the human to open both and look for
+     any patch from the last days that already changes how the page reclaim
+     list is made while a bind is still pending. If there is one,
+     everything stops here.
+  3. "This bug can damage memory of other programs, so somebody may call
+     it a security bug. Linux kernel rules (security-bugs.rst) say that a
+     bug found with AI help must be treated as public, so it goes to the
+     public list, and the test stays private. Do you agree? If not, stop
+     here."
+  4. That STEP 5 (apply), STEP 6 (build) and STEP 8 (style check) passed,
+     and the lines from STEP 7 (or that the test was not run here).
+  5. Then ask the human to read the patch they are about to certify, by
+     running:
+         cd ~/xe-page-reclaim/kernel && git log -1 -p
+     and, only if they agree with it and can explain it, to sign it by
+     typing themselves:
+         cd ~/xe-page-reclaim/kernel && git commit --amend -s --no-edit
+     and to reply "signed" when done.
+Wait. Do not continue until the human replies "signed".
+
+
+STEP 9. Verify the signature
+----------------------------
+Run:
+    cd ~/xe-page-reclaim/kernel && git log -1 --format=%B | grep -v '^$' | tail -2
+Expected: the line "Fixes: b912138df299 (...)", then one line
+"Signed-off-by: NAME <EMAIL>" with the name and email from STEP 1. Else
+STOP.
+
+Run:
+    cd ~/xe-page-reclaim/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: a summary line that starts with
+    total: 0 errors, 0 warnings, 0 checks
+Else STOP.
+
+
+CHECKPOINT B. The human runs every b4 command
+---------------------------------------------
+You run no b4 command (R2). Give the human these commands to run
+themselves, one at a time, in their terminal:
+    cd ~/xe-page-reclaim/kernel
+    b4 prep -e origin/drm-xe-next
+    b4 prep --auto-to-cc
+    b4 prep --check
+    b4 send --dry-run
+"b4 prep --check" should end with "Success: 1, Warning: 0, Error: 0". The
+last command sends nothing.
+Ask the human to paste you the full output of the last command. Check
+that it contains (each line of the message starts with "| "):
+  - "Subject: [PATCH] drm/xe: Don't build a page reclaim list from entries
+    not" followed on the next line by "written yet";
+  - "To:" with matthew.brost@intel.com, thomas.hellstrom@linux.intel.com
+    (the name may be shown as =?utf-8?q?Thomas_Hellstr=C3=B6m?=, that is
+    correct) and rodrigo.vivi@intel.com; more names are fine;
+  - "Cc:" with intel-xe@lists.freedesktop.org and the human's own address;
+  - the "Fixes: b912138df299 ..." line, directly followed by the human's
+    "Signed-off-by:" line, directly followed by a line that is only "---";
+  - exactly one "Signed-off-by:" line in the whole message;
+  - a "base-commit:" line near the end;
+  - "DRYRUN: Would have sent 1 messages".
+If anything differs, or b4 printed an error, STOP.
+Then tell the human:
+  "It looks right. Send it yourself with:
+       cd ~/xe-page-reclaim/kernel && b4 send
+   Then paste me the Message-ID. If b4 does not print it, open the copy of
+   the email in your inbox (in Gmail: the three dots, then 'Show
+   original') and copy the 'Message-ID:' line."
+Wait for the human.
+
+
+STEP 10. After the human has sent it
+------------------------------------
+From the Message-ID the human pastes, remove the angle brackets < and >
+and build this link:
+    https://lore.kernel.org/intel-xe/MESSAGE_ID_WITHOUT_BRACKETS/
+Give the human the link and tell them:
+  - The archive can take minutes to show it.
+  - Intel's automatic test system usually replies on the same thread with
+    results (lines like "CI.Patch_applied", "Xe.CI.BAT").
+  - Review replies go to their inbox. They answer them themselves, in
+    plain text, quoting the part they answer above their answer. Answers
+    to likely questions are in 3-NITPICKERS.md, in the folder
+    i915-formal-verification/xe-page-reclaim of their public repository.
+    Bring anything they cannot answer from the code to Claude before
+    replying.
+  - If a maintainer asks for the test, they send
+    PRIVATE-test-only-if-maintainers-ask.patch to that person alone, not
+    to the list, unless the maintainer asks for the list.
+  - Do not send the patch again for at least a week.
+
+You are done. Do not do anything else.
+
+
+FACTS ABOUT THIS PATCH (for reference only, do not act on them)
+---------------------------------------------------------------
+- Checked on 2026-12-23: applies to drm-xe-next 98209c0af1b6, builds with
+  W=1 and CONFIG_WERROR, and checkpatch reports only the missing
+  Signed-off-by before signing.
+- Not run on Intel hardware. The commit message says so.
+- The commit message already states that an AI coding assistant helped, as
+  the kernel's rules for tool-generated content require. Do not remove
+  those sentences.
+
+
+BUNDLE (base64 of a .tgz; used only by STEP 2)
+-----BEGIN XE-PAGE-RECLAIM BUNDLE-----
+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
+cv3vrX8B6frWZAAoAAA=
+-----END XE-PAGE-RECLAIM BUNDLE-----

@@ -1,0 +1,48 @@
+cgroup/dmem, drm/ttm: Fix the protection of cgroups against each other
+
+Since commit 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and
+evictee as limit pool"), TTM looks at the protection of an evictee from
+the nearest cgroup which it has in common with the evictor, and not from
+the root cgroup anymore. That is needed to let a cgroup with dmem.low win
+against siblings without it. But three places still expect that everything
+is seen from the root:
+
+1. If evictor and evictee have only the root cgroup in common, an old
+   shortcut ignores dmem.min and dmem.low.
+2. The result of the calculation is stored in the pool of the evictee.
+   Evictions which run in parallel overwrite each other's results.
+3. The protection of the evictor is still calculated from the root. So
+   the unprotected children of a protected cgroup count as protected when
+   they allocate, and evict each other without end.
+
+Each patch fixes one of them. They are independent of each other, except
+that patch 2 also makes the additional calculation in patch 3 cheap.
+
+Current desktops can run into this. dmemcg-booster sets dmem.low for the
+slices and for system services, and the foreground booster for KDE sets it
+for the application in the foreground. With the same cgroups and settings,
+and more buffers than VRAM:
+
+- A system service which allocates 40 of 64 buffers of VRAM pushes the
+  application in the foreground from 48 down to 8 (patch 1).
+- Two applications in the background evict each other's buffers in each
+  job, 400 evictions in ten rounds of jobs (patch 3).
+
+Neither happens with this series, nor before the commit mentioned above.
+
+All of this was found and tested without hardware: TTM and the dmem
+controller were run in User Mode Linux with a fake device, and processes
+in real cgroups. The KUnit tests of TTM pass. There are also two small
+TLA+ models of the rules for evictions. The fake device is available on
+request. None of it has been tested on hardware, so a run on a real GPU
+would be very welcome.
+
+The problems were found, and the tests, the patches and this text were
+written with the help of an AI coding assistant (Claude Code, Anthropic).
+
+Not part of this series: buffers which are moved back to VRAM by a kernel
+worker are charged to the root cgroup, see "cgroup/dmem: which cgroup
+should a buffer moved back by another ..." by Brian Witte. Patch 1 changes
+what such a worker may evict.
+
+Cc: intel-xe@lists.freedesktop.org

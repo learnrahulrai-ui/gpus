@@ -1,0 +1,9 @@
+// dg2 WRONG seed 9508728 batch 9508700: simd16 WRONG first at output 1 byte 2: got ee want 00, 1 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(16)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   char v0 = ((global const char *)a)[lid + 96u];
+   if (((char)(-(uint)(char)((uint)v0 << ((uint)0x4u & 7))) < (char)0x1u)) {
+      ((global char *)(r + 64))[lid] = (char)0x0u;
+   }
+}

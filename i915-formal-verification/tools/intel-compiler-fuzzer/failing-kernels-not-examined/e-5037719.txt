@@ -1,0 +1,8 @@
+// bmg WRONG seed 5037719 batch 5037700: simd16 WRONG first at output 3 byte 0: got 00 want ff, 18 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(16)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   short v2 = ((global const short *)a)[lid + 32u];
+   v2 = (short)(~mad_sat((short)((uint)v2 << ((uint)0xeu & 15)), v2, (short)(-(uint)v2)));
+   ((global short *)(r + 192))[lid] = v2;
+}

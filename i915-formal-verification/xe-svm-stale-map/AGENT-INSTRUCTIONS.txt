@@ -1,0 +1,107 @@
+TEST INTEL'S OWN REPAIR OF THE PREFETCH BUG, THEN TELL THEM
+
+For an AI agent on the human's laptop. Linux, no Intel GPU needed, no root.
+
+DO NOT SEND the patch 0001-drm-xe-Hold-range-lock-of-prefetched-ranges-until-th.patch
+of this folder. Matthew Brost at Intel posted a repair of the same bug on
+22 December 2026, before we found it:
+https://lists.freedesktop.org/archives/intel-xe/2026-December/156309.html
+
+What is useful instead: test their repair and report the result.
+
+RULES
+- You never send anything. The human reads, changes and sends the mail.
+- You never write Signed-off-by, Tested-by or Reviewed-by for the human.
+- The test is private: do not put it on GitHub, on a list or in a paste service.
+- Something looks different from what is written here: stop, show it, ask.
+
+STEP 1. Is there a newer version?
+    Look for "Bind prefetched SVM ranges" in this month and last month:
+    https://lists.freedesktop.org/archives/intel-xe/
+    (or run known.py from tools/patch-mail: python3 known.py 'Bind prefetched SVM' 2)
+    Newer version there: test that one, and use its link below. Already merged:
+    stop and tell the human, there is nothing left to report.
+
+STEP 2. Tree and patch
+    mkdir -p ~/xe-prefetch && cd ~/xe-prefetch
+    git clone --filter=blob:none --branch drm-xe-next \
+        https://gitlab.freedesktop.org/drm/xe/kernel.git linux
+    cd linux && git checkout 18907c2ba144
+    curl -sL -o ../intel.mbox \
+        https://patchwork.freedesktop.org/api/1.0/series/182400/revisions/1/mbox/
+    git apply --check ../intel.mbox          (no output = good)
+
+STEP 3. Test without their repair. Two cases must fail.
+    The human has the private test in GPU-HANDOFF.zip, folder
+    private-do-not-publish, file
+    PRIVATE-prefetch-test-only-if-maintainers-ask.patch
+    git apply PATH/TO/PRIVATE-prefetch-test-only-if-maintainers-ask.patch
+    ./tools/testing/kunit/kunit.py run --raw_output \
+      --kunitconfig=drivers/gpu/drm/xe/.kunitconfig \
+      --kconfig_add CONFIG_DRM_XE_DEBUG=y --kconfig_add CONFIG_DRM_XE_GPUSVM=y \
+      --kconfig_add CONFIG_SMP=y --kconfig_add CONFIG_NR_CPUS=4 \
+      --kernel_args seccomp=on --kernel_args ncpus=4 \
+      --kernel_args xe.pf_areas=96 --kernel_args xe.pf_pause_us=1500 \
+      --kernel_args xe.pf_seconds=90 "xe_pfrace*" | tee ../without.txt
+    grep -E '^ *(not )?ok |looked at' ../without.txt
+    Expected: "not ok 4" and "not ok 5" in pr_prefetch_against_fault.
+    pr_free_running may be ok or not ok, that one is luck.
+    Many warnings "Missing outer runtime PM protection": the pretend device,
+    ignore them.
+
+STEP 4. Test with their repair. All must be ok.
+    git apply ../intel.mbox
+    same command as in step 3, but "| tee ../with.txt"
+    grep -E '^ *(not )?ok |looked at' ../with.txt
+    Expected: no "not ok", and "0 ranges with 0 wrong pages".
+
+STEP 5. Mail. Fill in the numbers of STEP 3 and 4 if they differ.
+    The human sends it from Gmail, "Plain text mode":
+    To:      the address of Matthew Brost in the mail linked above
+    Cc:      intel-xe@lists.freedesktop.org, and the people on Cc there
+    Subject: Re: [PATCH] drm/xe: Bind prefetched SVM ranges under the range lock
+
+------------------------------------------------------------------------
+Hi Matthew,
+
+I ran into the same bug and wrote a test for it, before I saw your patch.
+Your patch fixes it. No hardware was used: the VM_BIND ioctl, the page
+fault worker and the SVM code of the driver run for a fake device in User
+Mode Linux, with a simple model of the page table walk and the TLB.
+
+                                          drm-xe-next      with your patch
+                                          (18907c2ba144)
+  pages taken back and faulted in again
+  after the prefetch built its PTEs       16 of 16 wrong   ok
+  same, while it builds them              1 of 16 wrong    ok
+  nothing forced, 4 CPUs, 90 seconds      4 of 14900       0 of 24560
+                                          ranges wrong
+
+If I drop range->lock before prefetch_range_bind(), the first two fail
+again.
+
+There is a second effect besides the use-after-free. If the fault has
+already mapped the new pages, xe_svm_range_pages_valid() is true again at
+commit, and the PTEs which were built from the old pages get written. The
+fault worker replaces them later, but without a TLB invalidation, so in
+the test the GPU still read the old page after both were done. That is
+silent, so it may be worth a sentence in the commit message.
+
+The test needs some hooks in the driver, so I did not post it. I can send
+it to you if it is useful.
+
+I found this, and wrote the test, with the help of an AI coding assistant.
+
+Thanks,
+YOUR NAME
+------------------------------------------------------------------------
+
+    If STEP 3 and 4 gave the expected result on this laptop, the human may add
+    a line with their own name and address, before "Thanks":
+        Tested-by: NAME <ADDRESS> # KUnit on UML, no hardware
+    It says: I ran this myself. Without own run, leave it out.
+
+WHAT IT MEANS, FOR THE HUMAN
+    Read 1-BUG-AND-FIX.md and 4-TEST-OF-INTELS-REPAIR.md before you send. If
+    Matthew asks something, answer only what you understand, or say that you
+    will look at it.

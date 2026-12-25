@@ -1,0 +1,34 @@
+From 43eed34367f1061aa7dc4469a5fb2d335d9720ba Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:57:57 +0000
+Subject: [TRIAL] wip 14: per-lane cmp must not merge into scalar def
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_opt_propagate.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/intel/compiler/jay/jay_opt_propagate.c b/src/intel/compiler/jay/jay_opt_propagate.c
+index bd7f6f2..609530a 100644
+--- a/src/intel/compiler/jay/jay_opt_propagate.c
++++ b/src/intel/compiler/jay/jay_opt_propagate.c
+@@ -60,6 +60,13 @@ propagate_cmod(jay_function *func,
+    if (!def || !jay_is_null(def->cond_flag) || !jay_opcode_infos[def->op].cmod)
+       return false;
+ 
++   /* A uniform def only runs for a single lane, that is not enough if we need a
++    * result for every lane. That happens if NIR did not know that the sources
++    * of the comparison are uniform.
++    */
++   if (def->uniform && !I->uniform)
++      return false;
++
+    /* bfn bspec says "only zero(ze), greater-than(gt), and less-than(lt)
+     * conditional modifiers are valid."
+     */
+-- 
+2.43.0
+

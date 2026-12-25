@@ -1,0 +1,185 @@
+INSTRUCTIONS FOR AN AI AGENT: PREPARE ONE LINUX KERNEL PATCH FOR SENDING
+(@@subject@@)
+========================================================================
+
+You are helping a human send ONE patch to the Intel xe GPU driver mailing list
+(intel-xe@lists.freedesktop.org). You prepare and check everything. The human
+signs and sends. Follow every step in order. Do not skip steps. Do not improvise.
+
+@@why@@
+
+Everything you need is in this file: the steps, and at the very end a block of
+base64 text (the "bundle") with the patch and the notes for reviewers.
+
+
+HARD RULES (break none of these, ever)
+--------------------------------------
+R1. Never add a Signed-off-by line. Never run "git commit -s",
+    "git commit --signoff", "git am -s" or "git format-patch -s". Linux kernel
+    rules (Documentation/process/coding-assistants.rst) forbid AI agents from
+    adding Signed-off-by; only the human may certify it.
+R2. Never send email by any means. Never run "b4" (only "b4 --version" is
+    allowed), "git send-email", "mail" or "sendmail". Never answer an email.
+R3. Never change the code, the commit message or the notes. Never resolve a
+    conflict by hand. Never run "git rebase".
+R4. Never push, post or upload anything anywhere.
+R5. Work only inside the folder ~/@@folder@@. The only exception is STEP 3, which
+    may add a git work tree to a kernel folder that is already there.
+R6. Never use "sudo". If a tool or package is missing, STOP and tell the human.
+R7. Never print a password. When you list git settings, filter out every line
+    that contains "pass".
+R8. After every command, show the human the full output.
+R9. When a step says STOP, stop immediately, tell the human exactly what happened
+    (paste the output), and wait. If anything differs from what a step says to
+    expect, STOP.
+R10. Shell variables may not survive between your commands, so always use the
+    full paths written below.
+
+
+STEP 0. Ask the human, and wait for the answer
+----------------------------------------------
+@@ask@@
+
+
+STEP 1. Check the machine
+-------------------------
+Run:
+    uname -sm
+    for t in git make gcc flex bison bc perl sha256sum base64 tar gzip sed; do command -v "$t" >/dev/null || echo "MISSING: $t"; done
+    git config user.name
+    git config user.email
+    command -v b4 && b4 --version
+Expected: "Linux x86_64", no line with MISSING, the name and email which the human
+uses for kernel patches, and a b4 version. Else STOP.
+
+
+STEP 2. Unpack the bundle
+-------------------------
+Find this instructions file on disk. If the human uploaded it or pasted it, your
+tool may have saved it as a file (look in your uploads folder); if you cannot find
+it, ask the human for its path. Then run, with INSTRUCTIONS_FILE replaced by that
+full path:
+    mkdir -p ~/@@folder@@/files
+    sed -n '/^-----BEGIN @@TAG@@ BUNDLE-----$/,/^-----END @@TAG@@ BUNDLE-----$/p' INSTRUCTIONS_FILE | sed '1d;$d' | base64 -d -i > ~/@@folder@@/bundle.tgz && sha256sum ~/@@folder@@/bundle.tgz
+Expected hash:
+    @@SHA@@
+If it differs, STOP and ask the human for this file as a file.
+
+Run:
+    tar -xzf ~/@@folder@@/bundle.tgz -C ~/@@folder@@/files && cd ~/@@folder@@/files && sha256sum *
+Expected exactly these lines:
+@@SUMS@@
+If they differ, STOP.
+
+
+STEP 3. Get the xe kernel source
+--------------------------------
+Run:
+    ls -d ~/xe-pagefault/kernel ~/xe-userptr/kernel 2>/dev/null
+If it prints a path, a kernel tree from an earlier patch is there. Take the first
+path, call it OLDTREE, and run:
+    cd OLDTREE && git fetch origin drm-xe-next && git worktree add -b @@branch@@ ~/@@folder@@/kernel origin/drm-xe-next
+If it prints nothing, download the tree (large, 10 to 60 minutes):
+    cd ~/@@folder@@ && git clone --shallow-since=2026-01-01 --single-branch --branch drm-xe-next https://gitlab.freedesktop.org/drm/xe/kernel.git kernel
+    cd ~/@@folder@@/kernel && git switch -c @@branch@@ origin/drm-xe-next
+If any command fails, STOP.
+
+
+STEP 4. Make sure nobody fixed this since
+-----------------------------------------
+Run:
+    cd ~/@@folder@@/kernel && @@check@@
+Expected:
+@@checkout@@
+If it differs, STOP and tell the human: "This code has changed. Somebody may have
+fixed it already."
+
+
+STEP 5. Apply the patch
+-----------------------
+Run:
+    cd ~/@@folder@@/kernel && git am ~/@@folder@@/files/@@PATCH@@
+If it fails, run "git am --abort" in ~/@@folder@@/kernel and STOP.
+The patch file has a placeholder author ("REPLACE ME"). Replace it with the human's
+git identity (this is NOT a sign-off). Run:
+    cd ~/@@folder@@/kernel && git commit --amend --reset-author --no-edit
+    cd ~/@@folder@@/kernel && git log -1 --format='author: %an <%ae>'
+    cd ~/@@folder@@/kernel && git log -1 --format=%B | grep -c '^Signed-off-by:'
+    cd ~/@@folder@@/kernel && git diff --stat HEAD~1 HEAD | tail -1
+Expected: the name and email from STEP 1; then 0 (grep ends with status 1 here,
+that is normal); then
+    @@stat@@
+Else STOP.
+
+
+STEP 6. Build the changed file with warnings as errors
+------------------------------------------------------
+Run these one at a time (first build 1 to 30 minutes):
+    cd ~/@@folder@@/kernel && make -s O=../kbuild defconfig
+    cd ~/@@folder@@/kernel && ./scripts/config --file ../kbuild/.config -e DRM -e DRM_XE -e PCI_IOV -e DRM_XE_DEBUG -e EXPERT -e WERROR
+    cd ~/@@folder@@/kernel && make -s O=../kbuild olddefconfig
+    cd ~/@@folder@@/kernel && make -s O=../kbuild -j"$(nproc)" W=1 @@object@@; echo "exit status: $?"
+Expected: no warnings, no errors, "exit status: 0". If a program or header is
+missing, or it fails for another reason, STOP and show the error.
+
+
+STEP 7. Run the kernel style checker before signing
+---------------------------------------------------
+Run:
+    cd ~/@@folder@@/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: exactly one problem, "ERROR: Missing Signed-off-by: line(s)", and a line
+that starts with
+    total: 1 errors, 0 warnings, 0 checks
+That one error is expected; the human fixes it by signing. Anything else: STOP.
+
+
+CHECKPOINT A. STOP and report to the human
+------------------------------------------
+Tell the human:
+  1. The git identity from STEP 1. Ask: "Is this right?"
+  2. That STEP 4 (not fixed yet), 5 (apply), 6 (build) and 7 (style) passed.
+  3. The notes for reviewers: cat ~/@@folder@@/files/cover.txt
+  4. Ask the human to read the patch they are about to certify:
+         cd ~/@@folder@@/kernel && git log -1 -p
+     and, only if they agree with it and can explain it, to sign it by typing
+     themselves:
+         cd ~/@@folder@@/kernel && git commit --amend -s --no-edit
+     and to reply "signed".
+Wait. Do not continue until the human replies "signed". Then run:
+    cd ~/@@folder@@/kernel && git log -1 --format=%B | grep -v '^$' | tail -1
+    cd ~/@@folder@@/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: one "Signed-off-by: NAME <EMAIL>" line with the human's name, and
+"total: 0 errors, 0 warnings, 0 checks". Else STOP.
+
+
+CHECKPOINT B. The human runs every b4 command
+---------------------------------------------
+You run no b4 command (R2). Give the human these commands to run themselves, one at
+a time (the GIT_EDITOR part copies the notes into b4 without opening an editor):
+    cd ~/@@folder@@/kernel
+    b4 prep -e origin/drm-xe-next
+    @@b4extra@@
+    GIT_EDITOR="cp $HOME/@@folder@@/files/cover.txt" b4 prep --edit-cover
+    b4 prep --auto-to-cc
+    b4 prep --check
+    b4 send --dry-run
+The last command sends nothing. Ask the human to paste its full output. Check:
+  - the subject starts with "[@@prefix@@]" and names this patch;
+  - "To:" contains matthew.brost@intel.com and rodrigo.vivi@intel.com;
+  - "Cc:" contains intel-xe@lists.freedesktop.org;
+  - exactly one "Signed-off-by:" line in the whole message;
+  - the notes from cover.txt stand below a line that is only "---";
+  - "DRYRUN: Would have sent 1 messages".
+If anything differs, or b4 printed an error, STOP. Else tell the human: "It looks
+right. Send it yourself with:  cd ~/@@folder@@/kernel && b4 send"
+Afterwards build the link https://lore.kernel.org/intel-xe/MESSAGE_ID/ from the
+Message-ID (without < and >) and give it to the human. You are done.
+
+
+FACTS (for reference only, do not act on them)
+----------------------------------------------
+@@facts@@
+
+
+BUNDLE (base64 of a .tgz; used only by STEP 2)
+-----BEGIN @@TAG@@ BUNDLE-----

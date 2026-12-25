@@ -1,0 +1,30 @@
+From 88a57d61a0d36e9f90c5b699a8145f48dc3d529f Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:57:42 +0000
+Subject: [TRIAL] wip 13: upper half still live
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_assign_accumulators.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/intel/compiler/jay/jay_assign_accumulators.c b/src/intel/compiler/jay/jay_assign_accumulators.c
+index b13868e..22f8436 100644
+--- a/src/intel/compiler/jay/jay_assign_accumulators.c
++++ b/src/intel/compiler/jay/jay_assign_accumulators.c
+@@ -110,7 +110,8 @@ postra_liveness(jay_function *func)
+ static bool
+ source_killed(BITSET_WORD *live, const jay_inst *I, unsigned s)
+ {
+-   return !BITSET_TEST(live, liveness_key(I->src[s])) ||
++   return !BITSET_TEST_COUNT(live, liveness_key(I->src[s]),
++                             liveness_width(I->src[s])) ||
+           (I->dst.file == GPR &&
+            I->src[s].reg >= I->dst.reg &&
+            (I->src[s].reg - I->dst.reg) < jay_num_regs(I->dst));
+-- 
+2.43.0
+

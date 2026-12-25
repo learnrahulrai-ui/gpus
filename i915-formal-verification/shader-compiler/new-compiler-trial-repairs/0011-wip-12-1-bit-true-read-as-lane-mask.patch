@@ -1,0 +1,42 @@
+From da4b6c18b6e54f312498225e19b94d52746823cf Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:57:41 +0000
+Subject: [TRIAL] wip 12: 1-bit true read as lane mask
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_opt_propagate.c | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/src/intel/compiler/jay/jay_opt_propagate.c b/src/intel/compiler/jay/jay_opt_propagate.c
+index 1e66d6b..bd7f6f2 100644
+--- a/src/intel/compiler/jay/jay_opt_propagate.c
++++ b/src/intel/compiler/jay/jay_opt_propagate.c
+@@ -293,7 +293,20 @@ propagate_forwards(jay_function *f)
+                    !imm_extends_like_u64(jay_src_type(I, s),
+                                          jay_as_uint(def->src[0]))))) {
+ 
+-               jay_replace_src(&I->src[s], def->src[0]);
++               jay_def repl = def->src[0];
++
++               /* A 1-bit true is 1, but anyone reading a flag as an integer
++                * expects a lane mask.
++                */
++               if (jay_is_imm(repl) &&
++                   def->type == JAY_TYPE_U1 &&
++                   jay_src_type(I, s) != JAY_TYPE_U1) {
++
++                  unsigned bits = jay_type_size_bits(jay_src_type(I, s));
++                  repl = jay_imm(jay_as_uint(repl) ? BITFIELD_MASK(bits) : 0);
++               }
++
++               jay_replace_src(&I->src[s], repl);
+             }
+          } else if (def->op == JAY_OPCODE_MODIFIER && !jay_uses_flag(def)) {
+             propagate_modifier(I, s, def);
+-- 
+2.43.0
+

@@ -1,0 +1,190 @@
+seed 2106119 result 1
+simd16 lanes ffffffff
+   v1 = uniform32.8
+   v2 = uniform1.16
+   v14 = uniform32.112
+   v15 = uniform32.120
+   v18 = uniform32.144
+   v1(32) = sdot_4x8_iadd v18 v15 v1  [32]
+   v15(32) = ior v1 v1  [32]
+   v8(32) = ixor v14 v1  [32]
+   if v2 {
+      out[lane].18 = v6
+      v15 = 0xa5578f2
+   }
+   v14(32) = sudot_4x8_iadd v15 v3 v15  [32]
+   v8(32) = inot v8  [32]
+   out[lane].28 = v8
+   out[lane].34 = v14
+shader: MESA_SHADER_COMPUTE
+name: fuzz
+workgroup_size: 16, 1, 1
+float_controls_execution_mode: 0x000001c7
+api_subgroup_size: 16
+max_subgroup_size: 16
+min_subgroup_size: 16
+decl_function main () (entrypoint)
+
+impl main {
+    decl_var  INTERP_MODE_NONE none uint v
+    decl_var  INTERP_MODE_NONE none uint v#0
+    decl_var  INTERP_MODE_NONE none bool v#1
+    decl_var  INTERP_MODE_NONE none uint v#2
+    decl_var  INTERP_MODE_NONE none uint16_t v#3
+    decl_var  INTERP_MODE_NONE none uint64_t v#4
+    decl_var  INTERP_MODE_NONE none bool v#5
+    decl_var  INTERP_MODE_NONE none uint8_t v#6
+    decl_var  INTERP_MODE_NONE none uint v#7
+    decl_var  INTERP_MODE_NONE none uint16_t v#8
+    decl_var  INTERP_MODE_NONE none uint64_t v#9
+    decl_var  INTERP_MODE_NONE none uint v#10
+    decl_var  INTERP_MODE_NONE none bool v#11
+    decl_var  INTERP_MODE_NONE none uint8_t v#12
+    decl_var  INTERP_MODE_NONE none uint v#13
+    decl_var  INTERP_MODE_NONE none uint v#14
+    decl_var  INTERP_MODE_NONE none uint v#15
+    decl_var  INTERP_MODE_NONE none bool v#16
+    decl_var  INTERP_MODE_NONE none uint v#17
+    decl_var  INTERP_MODE_NONE none uint16_t v#18
+    block b0:   // preds:
+    32     %0 = undefined
+    1      %1 = undefined
+    32     %2 = @load_subgroup_invocation
+    64     %3 = load_const (0x0000000200000008 = 8589934600)
+    32     %4 = @load_global (%3 (0x200000008)) (access=none, align_mul=4, align_offset=0)
+    32     %5 = deref_var &v#0 (function_temp uint)
+    64     %6 = load_const (0x0000000200000010 = 8589934608)
+    32     %7 = @load_global (%6 (0x200000010)) (access=none, align_mul=4, align_offset=0)
+    32     %8 = load_const (0x00000001)
+    32     %9 = iand %7, %8 (0x1)
+    32    %10 = load_const (0x00000000)
+    1     %11 = ine %9, %10 (0x0)
+    32    %12 = deref_var &v#1 (function_temp bool)
+    64    %13 = load_const (0x0000000200000070 = 8589934704)
+    32    %14 = @load_global (%13 (0x200000070)) (access=none, align_mul=4, align_offset=0)
+    32    %15 = deref_var &v#13 (function_temp uint)
+    64    %16 = load_const (0x0000000200000078 = 8589934712)
+    32    %17 = @load_global (%16 (0x200000078)) (access=none, align_mul=4, align_offset=0)
+    32    %18 = deref_var &v#14 (function_temp uint)
+    64    %19 = load_const (0x0000000200000090 = 8589934736)
+    32    %20 = @load_global (%19 (0x200000090)) (access=none, align_mul=4, align_offset=0)
+    32    %21 = deref_var &v#17 (function_temp uint)
+    32    %22 = deref_var &v#17 (function_temp uint)
+    32    %23 = mov %20
+    32    %24 = deref_var &v#14 (function_temp uint)
+    32    %25 = mov %17
+    32    %26 = deref_var &v#0 (function_temp uint)
+    32    %27 = mov %4
+    32    %28 = sdot_4x8_iadd %23, %25, %27
+    32    %29 = deref_var &v#0 (function_temp uint)
+    32    %30 = deref_var &v#0 (function_temp uint)
+    32    %31 = mov %28
+    32    %32 = deref_var &v#0 (function_temp uint)
+    32    %33 = mov %28
+    32    %34 = ior %31, %33
+    32    %35 = deref_var &v#14 (function_temp uint)
+    32    %36 = deref_var &v#13 (function_temp uint)
+    32    %37 = mov %14
+    32    %38 = deref_var &v#0 (function_temp uint)
+    32    %39 = mov %28
+    32    %40 = ixor %37, %39
+    32    %41 = deref_var &v#7 (function_temp uint)
+    32    %42 = deref_var &v#1 (function_temp bool)
+    1     %43 = mov %11
+                // succs: b1 b2
+    if %43 {
+        block b1:   // preds: b0
+        32    %44 = deref_var &v#5 (function_temp bool)
+        1     %45 = mov %1
+        32    %46 = load_const (0x0000000a = 10)
+        32    %47 = ishl %2, %46 (0xa)
+        64    %48 = u2u64 %47
+        64    %49 = load_const (0x0000000300000090 = 12884902032)
+        64    %50 = iadd %49 (0x300000090), %48
+        32    %51 = b2i32 %45
+                    @store_global (%51, %50) (wrmask=x, access=none, align_mul=4, align_offset=0)
+        32    %52 = load_const (0x0a5578f2 = 173373682)
+        32    %53 = deref_var &v#14 (function_temp uint)
+                    // succs: b3
+    } else {
+        block b2:  // preds: b0, succs: b3
+    }
+    block b3:   // preds: b1 b2
+    32    %54 = phi b1: %52 (0xa5578f2), b2: %34
+    32    %55 = deref_var &v#14 (function_temp uint)
+    32    %56 = mov %54
+    32    %57 = deref_var &v#2 (function_temp uint)
+    32    %58 = mov %0
+    32    %59 = deref_var &v#14 (function_temp uint)
+    32    %60 = mov %54
+    32    %61 = sudot_4x8_iadd %56, %58, %60
+    32    %62 = deref_var &v#13 (function_temp uint)
+    32    %63 = deref_var &v#7 (function_temp uint)
+    32    %64 = mov %40
+    32    %65 = inot %64
+    32    %66 = deref_var &v#7 (function_temp uint)
+    32    %67 = deref_var &v#7 (function_temp uint)
+    32    %68 = mov %65
+    32    %69 = load_const (0x0000000a = 10)
+    32    %70 = ishl %2, %69 (0xa)
+    64    %71 = u2u64 %70
+    64    %72 = load_const (0x00000003000000e0 = 12884902112)
+    64    %73 = iadd %72 (0x3000000e0), %71
+                @store_global (%68, %73) (wrmask=x, access=none, align_mul=4, align_offset=0)
+    32    %74 = deref_var &v#13 (function_temp uint)
+    32    %75 = mov %61
+    32    %76 = load_const (0x0000000a = 10)
+    32    %77 = ishl %2, %76 (0xa)
+    64    %78 = u2u64 %77
+    64    %79 = load_const (0x0000000300000110 = 12884902160)
+    64    %80 = iadd %79 (0x300000110), %78
+                @store_global (%75, %80) (wrmask=x, access=none, align_mul=4, align_offset=0)
+                // succs: b4
+    block b4:
+}
+
+(W)     and (1)                   cr0           cr0<0>            0xfffffb0f      {A@1}
+(W)     or (1)                    cr0           cr0<0>            0x000004c0      {A@1}
+(W)     sync.nop (1)                            null                              {Compacted,A@1}
+(W)     mov (16)                  r2:q          0x0000000200000008:q
+(W)     mov (16)                  r4:q          0x0000000200000070:q
+(W)     mov (16)                  r7:q          0x0000000200000090:q
+(W)     mov (8)                   r24:uw        0x76543210:v
+        mov (16)                  r27:q         r2<0>:q                           {I@4}
+        mov (16)                  r29:q         r4<0>:q                           {I@4}
+        mov (16)                  r31:q         r7<0>:q                           {I@4}
+(W)     add (8)                   r24.8:uw      r24:uw            8:uw            {I@4}
+        send.ugm (16)             r3      r27    null:0  0x00000000  0x04302580   {ExBSO,I@3,$0}  // wr:2+0, rd:3; load.ugm.d32x3.a64
+        send.ugm (16)             r6      r29    null:0  0x00000000  0x04302580   {ExBSO,I@2,$1}  // wr:2+0, rd:3; load.ugm.d32x3.a64
+        send.ugm (16)             r9      r31    null:0  0x00000000  0x04100580   {ExBSO,I@2,$2}  // wr:2+0, rd:1; load.ugm.d32.a64
+        mov (16)                  r1            r24:uw                            {I@1}
+        and (16)       (ne)f0.0   null          r5                0x00000001      {$0.dst}
+(W)     sync.nop (1)                            null                              {Compacted,$1.dst}
+        dp4a (16)                 r34:d         r3:d              r9:d              r8<1>:d {$2.dst}
+(f0.0)  if (16)                               jip:L0              uip:L0
+(W)     mov (16)                  r10:q         0x0000000300000090:q
+        shl (16)                  r25:d         r1:d              0x0000000a      {I@5}
+        mov (16)                  r32           0x00000000                        {Compacted,$2.src}
+        mov (16)                  r34           0x0a5578f2                        {I@5}
+        mov (16)                  r35<2>        r25                               {Compacted,I@3}
+        mov (16)                  r12:uq        r35<2>                            {I@1}
+        add (16)                  r14:q         r10<0>:q          r12:q           {Compacted,I@1}
+        send.ugm (16)             null    r14    r32:1   0x00000040  0x04000584   {ExBSO,I@1,$2}  // wr:2+1, rd:0; store.ugm.d32.a64
+
+L0:
+        endif (16)                            L1
+
+L1:
+(W)     mov (16)                  r15:q         0x00000003000000e0:q              {$2.src}
+        shl (16)                  r26:d         r1:d              0x0000000a      {I@6}
+        xor (16)                  r33:d         -r6:d             r34:d           {Compacted,@5,$1.dst}
+(W)     mov (16)                  r21:q         0x0000000300000110:q
+(W)     mov (16)                  r127          r0                                {Compacted}
+        mov (16)                  r36<2>        r26                               {Compacted,I@4}
+        mov (16)                  r17:uq        r36<2>                            {I@1}
+        add (16)                  r19:q         r15<0>:q          r17:q           {Compacted,I@1}
+        add (16)                  r23:q         r21<0>:q          r17:q           {Compacted,I@5}
+        send.ugm (16)             null    r19    r33:1   0x00000040  0x04000584   {ExBSO,I@2,$3}  // wr:2+1, rd:0; store.ugm.d32.a64
+        send.ugm (16)             null    r23    r34:1   0x00000040  0x04000584   {ExBSO,I@1,$4}  // wr:2+1, rd:0; store.ugm.d32.a64
+(W)     send.gtwy (16)            null    r127   null:0  0x00000000  0x02000000   {EOT,I@5}  // wr:1+0, rd:0; open (16)
+result 1: lane 0 slot 28 (var 8, 32 bit): got 0xf5aa870d expected 0xffffef00; lane 1 slot 28 (var 8, 32 bit): got 0xf5aa870d expected 0xffffef00; lane 2 slot 28 (var 8, 32 bit): got 0xf5aa870d expected 0xffffef00; lane 3 slot 28 (var 8, 32 bit): got 0xf5aa870d expected 0xffffef00;  [simd16 lanes 0000ffff, 40 instructions]

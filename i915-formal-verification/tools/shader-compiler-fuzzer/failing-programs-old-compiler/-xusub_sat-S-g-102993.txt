@@ -1,0 +1,69 @@
+seed 102993 result 106
+simd16 lanes ffffffff
+   v2 = uniform1.16
+   v4(16) = b2i16 v2  [1]
+   v9 = 0x9e25
+   v4(16) = uabs_isub v4 v9  [16]
+   v4(16) = isub v9 v4  [16]
+   out[lane].9 = v4
+shader: MESA_SHADER_COMPUTE
+name: fuzz
+workgroup_size: 16, 1, 1
+float_controls_execution_mode: 0x000001c7
+api_subgroup_size: 16
+max_subgroup_size: 16
+min_subgroup_size: 16
+decl_function main () (entrypoint)
+
+impl main {
+    decl_var  INTERP_MODE_NONE none uint v
+    decl_var  INTERP_MODE_NONE none uint v#0
+    decl_var  INTERP_MODE_NONE none bool v#1
+    decl_var  INTERP_MODE_NONE none uint v#2
+    decl_var  INTERP_MODE_NONE none uint16_t v#3
+    decl_var  INTERP_MODE_NONE none uint64_t v#4
+    decl_var  INTERP_MODE_NONE none bool v#5
+    decl_var  INTERP_MODE_NONE none uint8_t v#6
+    decl_var  INTERP_MODE_NONE none uint v#7
+    decl_var  INTERP_MODE_NONE none uint16_t v#8
+    decl_var  INTERP_MODE_NONE none uint64_t v#9
+    decl_var  INTERP_MODE_NONE none uint v#10
+    block b0:   // preds:
+    32     %0 = @load_subgroup_invocation
+    64     %1 = load_const (0x0000000200000010 = 8589934608)
+    32     %2 = @load_global (%1 (0x200000010)) (access=none, align_mul=4, align_offset=0)
+    32     %3 = load_const (0x00000001)
+    32     %4 = iand %2, %3 (0x1)
+    32     %5 = load_const (0x00000000)
+    1      %6 = ine %4, %5 (0x0)
+    32     %7 = deref_var &v#1 (function_temp bool)
+    32     %8 = deref_var &v#1 (function_temp bool)
+    1      %9 = mov %6
+    16    %10 = b2i16 %9
+    32    %11 = deref_var &v#3 (function_temp uint16_t)
+    16    %12 = load_const (0x9e25 = -25051 = 40485)
+    32    %13 = deref_var &v#8 (function_temp uint16_t)
+    32    %14 = deref_var &v#3 (function_temp uint16_t)
+    16    %15 = mov %10
+    32    %16 = deref_var &v#8 (function_temp uint16_t)
+    16    %17 = mov %12 (0x9e25)
+    16    %18 = uabs_isub %15, %17
+    32    %19 = deref_var &v#3 (function_temp uint16_t)
+    32    %20 = deref_var &v#8 (function_temp uint16_t)
+    16    %21 = mov %12 (0x9e25)
+    32    %22 = deref_var &v#3 (function_temp uint16_t)
+    16    %23 = mov %18
+    16    %24 = isub %21, %23
+    32    %25 = deref_var &v#3 (function_temp uint16_t)
+    32    %26 = deref_var &v#3 (function_temp uint16_t)
+    16    %27 = mov %24
+    32    %28 = load_const (0x0000000a = 10)
+    32    %29 = ishl %0, %28 (0xa)
+    64    %30 = u2u64 %29
+    64    %31 = load_const (0x0000000300000048 = 12884901960)
+    64    %32 = iadd %31 (0x300000048), %30
+                @store_global (%27, %32) (wrmask=x, access=none, align_mul=2, align_offset=0)
+                // succs: b1
+    block b1:
+}
+

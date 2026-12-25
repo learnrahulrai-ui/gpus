@@ -1,0 +1,70 @@
+DRAFT. Compiled and tested on 2026-12-24: today's master with LLVM 17, together with
+all other drafts in this folder. All C tests of check/igc-check.c about it are right in a chip model for
+Battlemage, Panther Lake and Arc A-series; without it they are wrong.
+Not tested on a real chip.
+Made with help of an AI. Read it, understand it, build it and test it before
+you offer it. Write commit text yourself. Add your own Signed-off-by, project
+asks for it (CONTRIBUTING.md). Made against master branch (f690610e1848,
+2026-12-24).
+
+Title:  Only write active lanes in the last step of a clustered reduction
+Text:   (write this yourself)
+
+--- a/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
++++ b/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
+@@ -14827,8 +14827,11 @@ void EmitPass::ReductionClusteredExpandHelper(e_opcode op, VISA_Type type, SIMDM
+       const uint srcSubReg = i * (clusterSize == 8 ? 2 : 0);
+ 
+       m_encoder->SetSimdSize(lanesToSIMDMode(numLanes(simd) / numInst));
+-      m_encoder->SetNoMask();
+-      const e_mask mask = secondHalf ? (i == 1 ? EMASK_Q4 : EMASK_Q3) : (i == 1 ? EMASK_Q2 : EMASK_Q1);
++      // Dst may share its register with a value that lanes which are not active
++      // still need, so only write the active ones.
++      const e_mask mask = simd == SIMDMode::SIMD32 ? (i == 1 ? EMASK_H2 : EMASK_H1)
++                          : secondHalf             ? (i == 1 ? EMASK_Q4 : EMASK_Q3)
++                                                   : (i == 1 ? EMASK_Q2 : EMASK_Q1);
+       m_encoder->SetMask(mask);
+       m_encoder->SetSrcRegion(0, 2, clusterSize, 0);
+       m_encoder->SetSrcSubReg(0, srcSubReg);
+@@ -14874,7 +14877,8 @@ void EmitPass::emitReductionClusteredInPlace(e_opcode op, VISA_Type type, uint c
+   IGC_ASSERT(lanes / instsPerStep >= clusterSize);
+ 
+   // Emits one reduction step:  d<dstStride> = src.src0SubReg<src0Region> op src.src1SubReg<src1Region>
+-  // execLanes is the total number of lanes of the step.
++  // execLanes is the total number of lanes of the step. The last step writes to dst, which may share its register with a
++  // value that lanes which are not active still need, so it only writes the active ones (noMask = false).
+   // An operand must not span more than 2 GRFs. If it would, the step is emitted as 2 instructions: the first one
+   // works on lanes 0-15 (first 2 GRFs of src and d), the second one on lanes 16-31 (next 2 GRFs). Both use the
+   // same subregisters, counted from the start of their own GRFs.
+@@ -14882,10 +14886,11 @@ void EmitPass::emitReductionClusteredInPlace(e_opcode op, VISA_Type type, uint c
+   //   add (M1_NM, 8) A(0,0)<2> A(0,1)<2;1,0> A(0,0)<2;1,0>
+   //   add (M5_NM, 8) A(2,0)<2> A(2,1)<2;1,0> A(2,0)<2;1,0>
+   auto emitParts = [&](CVariable *d, uint execLanes, uint dstStride, uint src0SubReg, const uint(&src0Region)[3],
+-                       uint src1SubReg, const uint(&src1Region)[3]) {
++                       uint src1SubReg, const uint(&src1Region)[3], bool noMask = true) {
+     for (uint i = 0; i < instsPerStep; ++i) {
+       m_encoder->SetSimdSize(lanesToSIMDMode(execLanes / instsPerStep));
+-      m_encoder->SetNoMask();
++      if (noMask)
++        m_encoder->SetNoMask();
+       m_encoder->SetMask(i == 1 ? EMASK_H2 : EMASK_H1);
+       m_encoder->SetSrcRegion(0, src0Region[0], src0Region[1], src0Region[2]);
+       m_encoder->SetSrcSubVar(0, i * 2);
+@@ -14924,7 +14929,7 @@ void EmitPass::emitReductionClusteredInPlace(e_opcode op, VISA_Type type, uint c
+     // Last step - reduce two values (lanes 0 and c/2) and broadcast the result in one instruction:
+     //   add (N) B.0<1> = A.(c/2)<c;c,0> + A.0<c;c,0>
+     const uint region[3] = {clusterSize, clusterSize, 0};
+-    emitParts(dst, lanes, 1, clusterSize / 2, region, 0, region);
++    emitParts(dst, lanes, 1, clusterSize / 2, region, 0, region, false);
+     return;
+   }
+ 
+@@ -14940,7 +14945,7 @@ void EmitPass::emitReductionClusteredInPlace(e_opcode op, VISA_Type type, uint c
+   // Last step - reduce the two values of each pair and broadcast the result in one instruction:
+   //   add (N)   B.0<1> = A.1<2;16,0> + A.0<2;16,0>
+   const uint packedRegion[3] = {2 * packedStride, clusterSize, 0};
+-  emitParts(dst, lanes, 1, packedStride, packedRegion, 0, packedRegion);
++  emitParts(dst, lanes, 1, packedStride, packedRegion, 0, packedRegion, false);
+ }
+ 
+ void EmitPass::emitReductionTree(e_opcode op, VISA_Type type, CVariable *src, CVariable *dst) {

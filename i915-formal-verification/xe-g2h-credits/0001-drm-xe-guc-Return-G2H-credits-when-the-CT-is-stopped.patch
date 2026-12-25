@@ -1,0 +1,74 @@
+From 2680b524eea8600ede254f0f5b18820bb4800467 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Sat, 19 Dec 2026 14:44:32 +0000
+Subject: [PATCH] drm/xe/guc: Return G2H credits when the CT is stopped
+
+guc_ct_change_state() zeroes ct->g2h_outstanding when the CT is stopped,
+but leaves ct->ctbs.g2h.info.space reduced by the credits that were
+reserved for those G2H. Once nothing is outstanding, nothing will ever
+give those credits back.
+
+Until commit 16b6dd1a906f ("drm/xe/vf: Start CTs before resfix VF post
+migration recovery") a stopped CT was only started again through
+xe_guc_ct_enable(), whose guc_ct_ctb_g2h_init() re-initialised the
+credits. That change added xe_guc_ct_restart(), which VF post-migration
+recovery uses to start the CT again without touching the CTB state, so
+the lost credits are now carried over. The H2Gs whose G2H was pending
+are reverted and replayed by the submission code, and reserve their
+credits a second time.
+
+Every recovery with G2H in flight therefore lowers the G2H credits for
+good, by GUC_CTB_HXG_MSG_MAX_LEN for each blocking send that was waiting
+and by the G2H length for each fast send. Once the credits drop to the
+size of a blocking send, the CT can no longer send one while nothing is
+outstanding: guc_ct_send_wait_for_retry() does not sleep in that state,
+because the wait for !ct->g2h_outstanding returns at once and no G2H is
+there to free credits, so guc_ct_send_locked() retries forever while
+holding ct->lock. The G2H worker and a GT reset then block on the same
+lock.
+
+Return all G2H credits at the point where g2h_outstanding is cleared.
+Both locks are held there, and g2h_read() and __guc_ct_send_locked()
+check ct->state under them, so no credit can be reserved or released
+while the CT is stopped. The values are the ones guc_ct_ctb_g2h_init()
+sets, and the ones xe_guc_ct_runtime_suspend() asserts.
+
+The problem was found by reading the code and confirmed with a TLA+
+model of the G2H credit accounting across stop and restart, checked
+with the TLC model checker: without the change a blocking send can stop
+making progress after two recoveries, and with it credit conservation
+and progress hold. The issue has not been reproduced on hardware. The
+change was built with W=1 and DRM_XE_DEBUG=y on x86_64 and passes
+checkpatch.pl --strict. It has not been run.
+
+The issue was found, and the model, this change and this message were
+drafted, with the help of an AI coding assistant (Claude Code,
+Anthropic), from a request to find a logic bug in the GuC CT code.
+
+Fixes: 16b6dd1a906f ("drm/xe/vf: Start CTs before resfix VF post migration recovery")
+---
+ drivers/gpu/drm/xe/xe_guc_ct.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/drivers/gpu/drm/xe/xe_guc_ct.c b/drivers/gpu/drm/xe/xe_guc_ct.c
+index 121955ac4ab..aa3600d1c6c 100644
+--- a/drivers/gpu/drm/xe/xe_guc_ct.c
++++ b/drivers/gpu/drm/xe/xe_guc_ct.c
+@@ -641,6 +641,14 @@ static void guc_ct_change_state(struct xe_guc_ct *ct,
+ 		xe_pm_runtime_put(ct_to_xe(ct));
+ 	ct->g2h_outstanding = 0;
+ 
++	/*
++	 * No G2H is expected any more, so no G2H credit is reserved either.
++	 * xe_guc_ct_restart() keeps the CTB state, so return the credits here
++	 * or those reserved for the dropped G2H are lost for good.
++	 */
++	ct->ctbs.g2h.info.space = CIRC_SPACE(0, 0, CTB_G2H_BUFFER_DWORDS) -
++				  G2H_ROOM_BUFFER_DWORDS;
++
+ 	/*
+ 	 * WRITE_ONCE pairs with READ_ONCEs in xe_guc_ct_initialized and
+ 	 * xe_guc_ct_enabled.
+-- 
+2.43.0
+
