@@ -1,0 +1,8 @@
+IS_Legacy | Model checking completed. No error has been found. | 27 states generated, 18 distinct states found, 0 | depth 6
+IS_LegacyOverlap | Error: Invariant NeverOverlap is violated. | 9 states generated, 9 distinct states found, 4 | depth 4
+IS_Timeline | Error: Invariant AwaitOnlyWait is violated. | 4 states generated, 4 distinct states found, 1 | depth 3
+IS_TimelineFix | Model checking completed. No error has been found. | 27 states generated, 18 distinct states found, 0 | depth 6
+IS_TimelineFixOverlap | Error: Invariant NeverOverlap is violated. | 9 states generated, 9 distinct states found, 4 | depth 4
+IS_TimelineOverlap | Model checking completed. No error has been found. | 26 states generated, 19 distinct states found, 0 | depth 6
+IS_Xe | Model checking completed. No error has been found. | 27 states generated, 18 distinct states found, 0 | depth 6
+IS_XeOverlap | Error: Invariant NeverOverlap is violated. | 9 states generated, 9 distinct states found, 4 | depth 4

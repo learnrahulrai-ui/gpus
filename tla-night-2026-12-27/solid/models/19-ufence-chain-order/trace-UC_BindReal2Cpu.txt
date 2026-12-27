@@ -1,0 +1,199 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -XX:+IgnoreUnrecognizedVMOptions -XX:-UseBASE64Intrinsics -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=32811 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+TLC2 Version 2026.12.27.014309 (rev: 52a6ba2)
+Running breadth-first search Model-Checking with fp 106 and seed 3110886269744889795 with 2 workers on 4 cores with 3040MB heap and 64MB offheap memory [pid: 15906] (Linux 6.18.44-fc-v5796 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/huntJ-run/UfenceChain.tla
+Parsing file /tmp/tlc-10228778804532430544/Naturals.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-10228778804532430544/Sequences.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-10228778804532430544/FiniteSets.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-10228778804532430544/_TLCTrace.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-10228778804532430544/TLC.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-10228778804532430544/TLCExt.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-10228778804532430544/Integers.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module UfenceChain
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module UfenceChain
+Starting... (2026-12-27 15:50:32)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-27 15:50:32.
+Error: Invariant WriteOrder is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ batch = <<<<>>, <<>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, FALSE>>
+/\ stack = <<<<>>, <<>>>>
+/\ mem = 0
+/\ fsig = <<FALSE, FALSE>>
+/\ csig = <<FALSE, FALSE>>
+/\ pend = {}
+/\ pc = 1
+/\ fcb = <<<<>>, <<>>>>
+/\ wlog = <<>>
+/\ wq = <<>>
+
+State 2: <Produce(1) line 84, col 3 to line 99, col 54 of module UfenceChain>
+/\ batch = <<<<>>, <<>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, FALSE>>
+/\ stack = <<<<>>, <<>>>>
+/\ mem = 0
+/\ fsig = <<FALSE, FALSE>>
+/\ csig = <<FALSE, FALSE>>
+/\ pend = {}
+/\ pc = 2
+/\ fcb = <<<<1>>, <<>>>>
+/\ wlog = <<>>
+/\ wq = <<>>
+
+State 3: <Produce(1) line 84, col 3 to line 99, col 54 of module UfenceChain>
+/\ batch = <<<<>>, <<>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, FALSE>>
+/\ stack = <<<<>>, <<>>>>
+/\ mem = 0
+/\ fsig = <<FALSE, FALSE>>
+/\ csig = <<FALSE, FALSE>>
+/\ pend = {}
+/\ pc = 3
+/\ fcb = <<<<1>>, <<2>>>>
+/\ wlog = <<>>
+/\ wq = <<>>
+
+State 4: <Signal({1},1) line 105, col 3 to line 131, col 45 of module UfenceChain>
+/\ batch = <<<<>>, <<>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, FALSE>>
+/\ stack = <<<<<<"A", 1>>>>, <<>>>>
+/\ mem = 0
+/\ fsig = <<FALSE, FALSE>>
+/\ csig = <<TRUE, FALSE>>
+/\ pend = {}
+/\ pc = 3
+/\ fcb = <<<<1>>, <<2>>>>
+/\ wlog = <<>>
+/\ wq = <<>>
+
+State 5: <Signal({2},2) line 105, col 3 to line 131, col 45 of module UfenceChain>
+/\ batch = <<<<>>, <<>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, FALSE>>
+/\ stack = <<<<<<"A", 1>>>>, <<<<"A", 2>>>>>>
+/\ mem = 0
+/\ fsig = <<FALSE, FALSE>>
+/\ csig = <<TRUE, TRUE>>
+/\ pend = {}
+/\ pc = 3
+/\ fcb = <<<<1>>, <<2>>>>
+/\ wlog = <<>>
+/\ wq = <<>>
+
+State 6: <Take(1) line 135, col 3 to line 138, col 70 of module UfenceChain>
+/\ batch = <<<<<<"A", 1>>>>, <<>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, FALSE>>
+/\ stack = <<<<>>, <<<<"A", 2>>>>>>
+/\ mem = 0
+/\ fsig = <<FALSE, FALSE>>
+/\ csig = <<TRUE, TRUE>>
+/\ pend = {}
+/\ pc = 3
+/\ fcb = <<<<1>>, <<2>>>>
+/\ wlog = <<>>
+/\ wq = <<>>
+
+State 7: <RunOne(1) line 143, col 3 to line 163, col 38 of module UfenceChain>
+/\ batch = <<<<>>, <<>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, FALSE>>
+/\ stack = <<<<<<"N", 1>>>>, <<<<"A", 2>>>>>>
+/\ mem = 0
+/\ fsig = <<TRUE, FALSE>>
+/\ csig = <<TRUE, TRUE>>
+/\ pend = {}
+/\ pc = 3
+/\ fcb = <<<<>>, <<2>>>>
+/\ wlog = <<>>
+/\ wq = <<>>
+
+State 8: <Take(2) line 135, col 3 to line 138, col 70 of module UfenceChain>
+/\ batch = <<<<>>, <<<<"A", 2>>>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, FALSE>>
+/\ stack = <<<<<<"N", 1>>>>, <<>>>>
+/\ mem = 0
+/\ fsig = <<TRUE, FALSE>>
+/\ csig = <<TRUE, TRUE>>
+/\ pend = {}
+/\ pc = 3
+/\ fcb = <<<<>>, <<2>>>>
+/\ wlog = <<>>
+/\ wq = <<>>
+
+State 9: <RunOne(2) line 143, col 3 to line 163, col 38 of module UfenceChain>
+/\ batch = <<<<>>, <<>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, FALSE>>
+/\ stack = <<<<<<"N", 1>>>>, <<<<"N", 2>>>>>>
+/\ mem = 0
+/\ fsig = <<TRUE, TRUE>>
+/\ csig = <<TRUE, TRUE>>
+/\ pend = {}
+/\ pc = 3
+/\ fcb = <<<<>>, <<>>>>
+/\ wlog = <<>>
+/\ wq = <<>>
+
+State 10: <Take(2) line 135, col 3 to line 138, col 70 of module UfenceChain>
+/\ batch = <<<<>>, <<<<"N", 2>>>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, FALSE>>
+/\ stack = <<<<<<"N", 1>>>>, <<>>>>
+/\ mem = 0
+/\ fsig = <<TRUE, TRUE>>
+/\ csig = <<TRUE, TRUE>>
+/\ pend = {}
+/\ pc = 3
+/\ fcb = <<<<>>, <<>>>>
+/\ wlog = <<>>
+/\ wq = <<>>
+
+State 11: <RunOne(2) line 143, col 3 to line 163, col 38 of module UfenceChain>
+/\ batch = <<<<>>, <<>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, TRUE>>
+/\ stack = <<<<<<"N", 1>>>>, <<>>>>
+/\ mem = 0
+/\ fsig = <<TRUE, TRUE>>
+/\ csig = <<TRUE, TRUE>>
+/\ pend = {}
+/\ pc = 3
+/\ fcb = <<<<>>, <<>>>>
+/\ wlog = <<>>
+/\ wq = <<2>>
+
+State 12: <Write line 166, col 3 to line 177, col 74 of module UfenceChain>
+/\ batch = <<<<>>, <<>>>>
+/\ ucb = <<FALSE, FALSE>>
+/\ nsig = <<FALSE, TRUE>>
+/\ stack = <<<<<<"N", 1>>>>, <<>>>>
+/\ mem = 2
+/\ fsig = <<TRUE, TRUE>>
+/\ csig = <<TRUE, TRUE>>
+/\ pend = {}
+/\ pc = 3
+/\ fcb = <<<<>>, <<>>>>
+/\ wlog = <<2>>
+/\ wq = <<>>
+
+166 states generated, 96 distinct states found, 7 states left on queue.
+The depth of the complete state graph search is 13.
+Finished in 00s at (2026-12-27 15:50:33)
+Trace exploration spec path: ./UfenceChain_TTrace_1798386632.tla

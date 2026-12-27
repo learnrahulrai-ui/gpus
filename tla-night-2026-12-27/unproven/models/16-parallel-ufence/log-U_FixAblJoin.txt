@@ -1,0 +1,108 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -XX:+IgnoreUnrecognizedVMOptions -XX:-UseBASE64Intrinsics -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=32811 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+TLC2 Version 2026.12.27.014309 (rev: 52a6ba2)
+Running breadth-first search Model-Checking with fp 123 and seed 5775028517714785824 with 2 workers on 4 cores with 3040MB heap and 64MB offheap memory [pid: 32085] (Linux 6.18.44-fc-v5796 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/tlc-NLB5RI/ParUfence.tla
+Parsing file /tmp/tlc-1939977492631896334/Naturals.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-1939977492631896334/FiniteSets.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-1939977492631896334/_TLCTrace.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-1939977492631896334/Sequences.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-1939977492631896334/TLC.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-1939977492631896334/TLCExt.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-1939977492631896334/Integers.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module ParUfence
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module ParUfence
+Starting... (2026-12-27 15:32:56)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-27 15:32:56.
+Error: Invariant UserSeesAllDone is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ sub = 0
+/\ done = (0 :> 0 @@ 1 :> 0)
+/\ woke = FALSE
+/\ cons = 0
+/\ uf = 0
+/\ seq = (0 :> 0 @@ 1 :> 0)
+/\ pc = (0 :> "idle" @@ 1 :> "idle")
+/\ cur = (0 :> 0 @@ 1 :> 0)
+/\ snap = (0 :> 0 @@ 1 :> 0)
+
+State 2: <KmdSubmit line 51, col 14 to line 53, col 70 of module ParUfence>
+/\ sub = 1
+/\ done = (0 :> 0 @@ 1 :> 0)
+/\ woke = FALSE
+/\ cons = 0
+/\ uf = 0
+/\ seq = (0 :> 0 @@ 1 :> 0)
+/\ pc = (0 :> "idle" @@ 1 :> "idle")
+/\ cur = (0 :> 0 @@ 1 :> 0)
+/\ snap = (0 :> 0 @@ 1 :> 0)
+
+State 3: <GucConsume line 56, col 15 to line 59, col 70 of module ParUfence>
+/\ sub = 1
+/\ done = (0 :> 0 @@ 1 :> 0)
+/\ woke = FALSE
+/\ cons = 1
+/\ uf = 0
+/\ seq = (0 :> 0 @@ 1 :> 0)
+/\ pc = (0 :> "idle" @@ 1 :> "idle")
+/\ cur = (0 :> 0 @@ 1 :> 0)
+/\ snap = (0 :> 0 @@ 1 :> 0)
+
+State 4: <EngStart(0) line 62, col 16 to line 66, col 64 of module ParUfence>
+/\ sub = 1
+/\ done = (0 :> 0 @@ 1 :> 0)
+/\ woke = FALSE
+/\ cons = 1
+/\ uf = 0
+/\ seq = (0 :> 0 @@ 1 :> 0)
+/\ pc = (0 :> "bb" @@ 1 :> "idle")
+/\ cur = (0 :> 1 @@ 1 :> 0)
+/\ snap = (0 :> 0 @@ 1 :> 0)
+
+State 5: <EngBatchEnd(0) line 68, col 19 to line 71, col 70 of module ParUfence>
+/\ sub = 1
+/\ done = (0 :> 1 @@ 1 :> 0)
+/\ woke = FALSE
+/\ cons = 1
+/\ uf = 0
+/\ seq = (0 :> 0 @@ 1 :> 0)
+/\ pc = (0 :> "post" @@ 1 :> "idle")
+/\ cur = (0 :> 1 @@ 1 :> 0)
+/\ snap = (0 :> 0 @@ 1 :> 0)
+
+State 6: <EngUfence(0) line 73, col 17 to line 78, col 70 of module ParUfence>
+/\ sub = 1
+/\ done = (0 :> 1 @@ 1 :> 0)
+/\ woke = FALSE
+/\ cons = 1
+/\ uf = 1
+/\ seq = (0 :> 0 @@ 1 :> 0)
+/\ pc = (0 :> "seq" @@ 1 :> "idle")
+/\ cur = (0 :> 1 @@ 1 :> 0)
+/\ snap = (0 :> 0 @@ 1 :> 0)
+
+State 7: <UserWake line 86, col 13 to line 89, col 62 of module ParUfence>
+/\ sub = 1
+/\ done = (0 :> 1 @@ 1 :> 0)
+/\ woke = TRUE
+/\ cons = 1
+/\ uf = 1
+/\ seq = (0 :> 0 @@ 1 :> 0)
+/\ pc = (0 :> "seq" @@ 1 :> "idle")
+/\ cur = (0 :> 1 @@ 1 :> 0)
+/\ snap = (0 :> 1 @@ 1 :> 0)
+
+66 states generated, 40 distinct states found, 12 states left on queue.
+The depth of the complete state graph search is 8.
+Finished in 00s at (2026-12-27 15:32:56)
+Trace exploration spec path: ./ParUfence_TTrace_1798385576.tla

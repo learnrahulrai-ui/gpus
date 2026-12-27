@@ -1,0 +1,2 @@
+VirtBumpFixNoRerun | Error: Invariant NoInversion is violated. 132 states generated, 74 distinct states found, 17 states left on queue. 
+VirtBumpFixNoHint | Error: Invariant NoInversion is violated. 137 states generated, 73 distinct states found, 18 states left on queue. 

@@ -1,0 +1,11 @@
+UC_BindFix2Cpu | Model checking completed. No error has been found. | 174 states generated, 96 distinct states found, 0 | depth 12
+UC_BindNoArray1Cpu | Error: Invariant WriteOrder is violated. | 18 states generated, 17 distinct states found, 4 | depth 7
+UC_BindNoChain1Cpu | Error: Invariant WriteOrder is violated. | 19 states generated, 17 distinct states found, 4 | depth 7
+UC_BindReal1Cpu | Model checking completed. No error has been found. | 42 states generated, 31 distinct states found, 0 | depth 12
+UC_BindReal2Cpu | Error: Invariant WriteOrder is violated. | 159 states generated, 92 distinct states found, 9 | depth 12
+UC_OaFifo1Cpu | Model checking completed. No error has been found. | 30 states generated, 23 distinct states found, 0 | depth 11
+UC_OaFix2Cpu | Model checking completed. No error has been found. | 86 states generated, 47 distinct states found, 0 | depth 11
+UC_OaInOrder1Cpu | Model checking completed. No error has been found. | 24 states generated, 18 distinct states found, 0 | depth 11
+UC_OaNoChain1Cpu | Error: Invariant WriteOrder is violated. | 12 states generated, 11 distinct states found, 4 | depth 5
+UC_OaReal1Cpu | Error: Invariant WriteOrder is violated. | 30 states generated, 25 distinct states found, 2 | depth 10
+UC_OaReal2Cpu | Error: Invariant WriteOrder is violated. | 63 states generated, 38 distinct states found, 9 | depth 8

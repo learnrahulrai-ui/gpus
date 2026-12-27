@@ -1,0 +1,15 @@
+V_AloneApp | Model checking completed. No error has been found. | 6 states generated, 5 distinct states found, 0 | depth 5
+V_AloneAppY | Model checking completed. No error has been found. | 6 states generated, 5 distinct states found, 0 | depth 5
+V_AloneDbg | Model checking completed. No error has been found. | 6 states generated, 5 distinct states found, 0 | depth 5
+V_AloneDbgY | Model checking completed. No error has been found. | 6 states generated, 5 distinct states found, 0 | depth 5
+V_FixX | Model checking completed. No error has been found. | 71 states generated, 46 distinct states found, 0 | depth 9
+V_FixX_AfterApp | Model checking completed. No error has been found. | 10 states generated, 9 distinct states found, 0 | depth 9
+V_FixY | Model checking completed. No error has been found. | 71 states generated, 46 distinct states found, 0 | depth 9
+V_RealNone | Model checking completed. No error has been found. | 71 states generated, 46 distinct states found, 0 | depth 9
+V_RealX | Error: Invariant Shared is violated. | 9 states generated, 8 distinct states found, 3 | depth 4
+V_RealX_Peek | Error: Invariant PeekMatchesApp is violated. | 9 states generated, 8 distinct states found, 3 | depth 4
+V_RealX_PeekAfterApp | Error: Invariant PeekMatchesApp is violated. | 6 states generated, 6 distinct states found, 0 | depth 6
+V_RealX_Poke | Error: Invariant PokeVisibleToApp is violated. | 13 states generated, 11 distinct states found, 4 | depth 4
+V_RealY | Error: Invariant Shared is violated. | 9 states generated, 8 distinct states found, 3 | depth 4
+V_RealY_PeekAfterApp | Error: Invariant PeekMatchesApp is violated. | 6 states generated, 6 distinct states found, 0 | depth 6
+V_RealY_Poke | Error: Invariant PokeVisibleToApp is violated. | 13 states generated, 11 distinct states found, 4 | depth 4

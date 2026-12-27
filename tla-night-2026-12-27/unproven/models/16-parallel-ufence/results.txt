@@ -1,0 +1,10 @@
+U_AblChain             | Error: Invariant JobFenceAfterAll is violated. | 63 states generated, 38 distinct | depth=8
+U_AblUfBeforeBBW1      | Error: Invariant UserSeesAllDone is violated. | 14 states generated, 11 distinct | depth=6
+U_AloneSyncobj         | No error has been found                  | 464 states generated, 232 distinct | depth=22
+U_AloneWidth1          | No error has been found                  | 34 states generated, 24 distinct | depth=14
+U_Fix                  | No error has been found                  | 397 states generated, 192 distinct | depth=22
+U_FixAblJoin           | Error: Invariant UserSeesAllDone is violated. | 66 states generated, 40 distinct | depth=8
+U_FixT2                | No error has been found                  | 228 states generated, 112 distinct | depth=22
+U_Source               | Error: Invariant UserSeesAllDone is violated. | 69 states generated, 41 distinct | depth=8
+U_SourceCross          | Error: Action property UfMonotone is violated. | 251 states generated, 124 distinct | depth=15
+U_SourceGang           | Error: Invariant UserSeesAllDone is violated. | 41 states generated, 27 distinct | depth=8

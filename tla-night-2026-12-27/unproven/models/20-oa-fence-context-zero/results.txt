@@ -1,0 +1,6 @@
+OZ_FixUniqueCtx | Model checking completed. No error has been found. | 42 states generated, 28 distinct states found, 0 | depth 8
+OZ_NoDedup | Model checking completed. No error has been found. | 42 states generated, 28 distinct states found, 0 | depth 8
+OZ_OneStream | Model checking completed. No error has been found. | 10 states generated, 8 distinct states found, 0 | depth 5
+OZ_Real | Error: Invariant JobAfterInputs is violated. | 34 states generated, 23 distinct states found, 3 | depth 7
+OZ_RealRev | Error: Invariant JobAfterInputs is violated. | 34 states generated, 23 distinct states found, 3 | depth 7
+OZ_SameQueueJobs | Model checking completed. No error has been found. | 28 states generated, 20 distinct states found, 0 | depth 8
