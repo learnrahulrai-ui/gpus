@@ -2,7 +2,7 @@
 
 Model and source only. Linux master a79543c10b20 (24 December 2026, includes drm-next for 7.5). Nothing ran on Intel hardware. Found and written with help of an AI coding assistant.
 
-Not fixed in that tree. Mailing lists and Intel's xe tree could not be read from here, so "nobody posted it" is not checked.
+Not fixed in that tree. Also checked on 27 December against drm-xe-next 18907c2ba144 and drm-tip 4b9c67380a72 (both 24 December) with a read-only script on owner's machine: code of 01, 02, 03, 06, 09, 10 unchanged. 04, 08, 12 checked against Linux master only. 2 commits in drm-xe-next touch nearby code but not these bugs: 10281e97a95c (engine group, reset and wedge path only) and b5426d1b0863 (xe as dma-buf exporter). Mailing lists could not be read, so "nobody posted it" is not checked.
 
 Each file: what author wanted to guarantee, problem statement from start of code path, worked example with real numbers, TLC results, fix idea. Models in `models/`, each with `run.sh` (Java 11+, tla2tools.jar v1.8.0).
 
