@@ -1,0 +1,129 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -XX:+IgnoreUnrecognizedVMOptions -XX:-UseBASE64Intrinsics -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45031 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+TLC2 Version 2026.12.27.014309 (rev: 52a6ba2)
+Running breadth-first search Model-Checking with fp 6 and seed -6431319439827987703 with 2 workers on 4 cores with 3040MB heap and 64MB offheap memory [pid: 24138] (Linux 6.18.44-fc-v5796 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/tlc-06-atomic-hint/AtomicHint.tla
+Parsing file /tmp/tlc-11356559184300394836/Naturals.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-11356559184300394836/FiniteSets.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-11356559184300394836/_TLCTrace.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-11356559184300394836/Sequences.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-11356559184300394836/TLC.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-11356559184300394836/TLCExt.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-11356559184300394836/Integers.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module AtomicHint
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module AtomicHint
+Starting... (2026-12-27 11:15:04)
+Implied-temporal checking--satisfiability problem has 2 branches.
+Computing initial states...
+Computed 2 initial states...
+Finished computing initial states: 4 distinct states generated at 2026-12-27 11:15:05.
+Error: Invariant HintHonoured is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ battr = "UNDEF"
+/\ nAdv = 0
+/\ nCpu = 0
+/\ gpu = [A |-> "idle", B |-> "idle"]
+/\ seen = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ nPress = 0
+/\ vramFull = FALSE
+/\ nEvict = 0
+/\ vattr = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ mapped = [A |-> TRUE, B |-> FALSE]
+/\ pte = [A |-> "none", B |-> "none"]
+/\ cpuMapped = FALSE
+/\ place = "VRAM"
+/\ nRebind = 0
+
+State 2: <Madvise("A","CPU") line 93, col 3 to line 102, col 86 of module AtomicHint>
+/\ battr = "CPU"
+/\ nAdv = 1
+/\ nCpu = 0
+/\ gpu = [A |-> "idle", B |-> "idle"]
+/\ seen = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ nPress = 0
+/\ vramFull = FALSE
+/\ nEvict = 0
+/\ vattr = [A |-> "CPU", B |-> "UNDEF"]
+/\ mapped = [A |-> TRUE, B |-> FALSE]
+/\ pte = [A |-> "none", B |-> "none"]
+/\ cpuMapped = FALSE
+/\ place = "VRAM"
+/\ nRebind = 0
+
+State 3: <Rebind("A") line 106, col 3 to line 114, col 96 of module AtomicHint>
+/\ battr = "CPU"
+/\ nAdv = 1
+/\ nCpu = 0
+/\ gpu = [A |-> "idle", B |-> "idle"]
+/\ seen = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ nPress = 0
+/\ vramFull = FALSE
+/\ nEvict = 0
+/\ vattr = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ mapped = [A |-> TRUE, B |-> FALSE]
+/\ pte = [A |-> "none", B |-> "none"]
+/\ cpuMapped = FALSE
+/\ place = "VRAM"
+/\ nRebind = 1
+
+State 4: <GpuStart("A") line 143, col 3 to line 146, col 66 of module AtomicHint>
+/\ battr = "CPU"
+/\ nAdv = 1
+/\ nCpu = 0
+/\ gpu = [A |-> "issued", B |-> "idle"]
+/\ seen = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ nPress = 0
+/\ vramFull = FALSE
+/\ nEvict = 0
+/\ vattr = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ mapped = [A |-> TRUE, B |-> FALSE]
+/\ pte = [A |-> "none", B |-> "none"]
+/\ cpuMapped = FALSE
+/\ place = "VRAM"
+/\ nRebind = 1
+
+State 5: <GpuAccess("A") line 149, col 3 to line 156, col 66 of module AtomicHint>
+/\ battr = "CPU"
+/\ nAdv = 1
+/\ nCpu = 0
+/\ gpu = [A |-> "faulted", B |-> "idle"]
+/\ seen = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ nPress = 0
+/\ vramFull = FALSE
+/\ nEvict = 0
+/\ vattr = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ mapped = [A |-> TRUE, B |-> FALSE]
+/\ pte = [A |-> "none", B |-> "none"]
+/\ cpuMapped = FALSE
+/\ place = "VRAM"
+/\ nRebind = 1
+
+State 6: <Service("A") line 160, col 3 to line 180, col 88 of module AtomicHint>
+/\ battr = "CPU"
+/\ nAdv = 1
+/\ nCpu = 0
+/\ gpu = [A |-> "nack", B |-> "idle"]
+/\ seen = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ nPress = 0
+/\ vramFull = FALSE
+/\ nEvict = 0
+/\ vattr = [A |-> "UNDEF", B |-> "UNDEF"]
+/\ mapped = [A |-> TRUE, B |-> FALSE]
+/\ pte = [A |-> "none", B |-> "none"]
+/\ cpuMapped = FALSE
+/\ place = "VRAM"
+/\ nRebind = 1
+
+975 states generated, 458 distinct states found, 187 states left on queue.
+The depth of the complete state graph search is 6.
+Finished in 02s at (2026-12-27 11:15:06)
+Trace exploration spec path: ./AtomicHint_TTrace_1798370103.tla

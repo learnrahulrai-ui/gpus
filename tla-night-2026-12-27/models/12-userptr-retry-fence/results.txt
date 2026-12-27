@@ -1,0 +1,5 @@
+US_FixGate | Model checking completed. No error has been found. | 358 states generated, 195 distinct states found, 0
+US_NoInval | Model checking completed. No error has been found. | 26 states generated, 17 distinct states found, 0
+US_Real | Error: Invariant ReadAfterWrite is violated. | 192 states generated, 113 distinct states found, 23
+US_RealOneTry | Error: Invariant ReadAfterWrite is violated. | 98 states generated, 59 distinct states found, 7
+US_RealWaitLate | Model checking completed. No error has been found. | 276 states generated, 165 distinct states found, 0

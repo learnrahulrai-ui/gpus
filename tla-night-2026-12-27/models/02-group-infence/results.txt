@@ -1,0 +1,7 @@
+G_Deps                       | Error: Invariant NoHoldForUnready is violated. | 130457 states generated, 33338 distinct | depth=17
+G_DepsAblSlow                | Error: Invariant NoHoldForUnready is violated. | 3979 states generated, 1329 distinct | depth=13
+G_DepsAloneNoDeps            | No error has been found                  | 101994 states generated, 26364 distinct | depth=41
+G_DepsAloneOneExec           | No error has been found                  | 25821 states generated, 7500 distinct | depth=40
+G_DepsFix                    | No error has been found                  | 806175 states generated, 193764 distinct | depth=48
+G_DepsFixLate                | Error: Invariant NoHoldForUnready is violated. | 28778 states generated, 8727 distinct | depth=13
+G_Source                     | No error has been found                  | 895283 states generated, 213504 distinct | depth=52

@@ -1,0 +1,12 @@
+B_AblMirrorAlwaysPop_safety        No error has been found                  | 19 states generated, 7 distinct | depth=3
+B_AblMirrorAlways_doc              Error: Invariant DocDontneedNotBackedUp is violated.  | 21 states generated, 9 distinct | depth=5
+B_AblMirrorAlways_safety           No error has been found                  | 45 states generated, 19 distinct | depth=9
+B_AblNoPurgeCopy_doc               Error: Invariant DocDontneedNotBackedUp is violated.  | 16 states generated, 7 distinct | depth=3
+B_Bug_copy                         Error: Invariant CopyAgrees is violated.  | 19 states generated, 8 distinct | depth=4
+B_Bug_doc                          Error: Invariant DocDontneedNotBackedUp is violated.  | 21 states generated, 9 distinct | depth=5
+B_Bug_safety                       No error has been found                  | 43 states generated, 18 distinct | depth=9
+B_FixPopulate_copy                 No error has been found                  | 19 states generated, 7 distinct | depth=3
+B_FixPopulate_doc                  No error has been found                  | 19 states generated, 7 distinct | depth=3
+B_FixPopulate_safety               No error has been found                  | 19 states generated, 7 distinct | depth=4
+B_FixSkipDont_doc                  No error has been found                  | 17 states generated, 7 distinct | depth=3
+B_FixSkipDont_safety               No error has been found                  | 17 states generated, 7 distinct | depth=3

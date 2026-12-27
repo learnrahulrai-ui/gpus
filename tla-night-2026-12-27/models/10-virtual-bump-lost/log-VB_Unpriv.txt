@@ -1,0 +1,161 @@
+TLC2 Version 2026.12.27.014309 (rev: 52a6ba2)
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 56 and seed 2878239889919317477 with 1 worker on 4 cores with 3420MB heap and 64MB offheap memory [pid: 27341] (Linux 6.18.44-fc-v5796 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /mnt/attach/project-files/tla-rerun/writeups/models/10-virtual-bump-lost/VirtBump.tla
+Parsing file /tmp/tlc-13332040653846362085/Integers.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /tmp/tlc-13332040653846362085/FiniteSets.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-13332040653846362085/Sequences.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-13332040653846362085/TLC.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-13332040653846362085/Naturals.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module VirtBump
+Linting of module VirtBump
+Starting... (2026-12-27 11:16:55)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-27 11:16:55.
+Error: Invariant NoInversion is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ bad = FALSE
+/\ seq = 0
+/\ hint = -100000
+/\ q = {}
+/\ tree = {}
+/\ slot = [ve1 |-> "none", ve2 |-> "none"]
+/\ vhint = [ve1 |-> -100000, ve2 |-> -100000]
+/\ prio = [R |-> -512, V1 |-> -256, V2 |-> -256]
+/\ bumped = FALSE
+/\ tk = FALSE
+/\ vtk = [ve1 |-> FALSE, ve2 |-> FALSE]
+/\ run = "X"
+/\ vnext = 1
+/\ vstate = "none"
+/\ rstate = "new"
+
+State 2: <SubR line 82, col 3 to line 89, col 67 of module VirtBump>
+/\ bad = FALSE
+/\ seq = 0
+/\ hint = -100000
+/\ q = {}
+/\ tree = {}
+/\ slot = [ve1 |-> "R", ve2 |-> "none"]
+/\ vhint = [ve1 |-> -512, ve2 |-> -100000]
+/\ prio = [R |-> -512, V1 |-> -256, V2 |-> -256]
+/\ bumped = FALSE
+/\ tk = FALSE
+/\ vtk = [ve1 |-> TRUE, ve2 |-> FALSE]
+/\ run = "X"
+/\ vnext = 1
+/\ vstate = "none"
+/\ rstate = "ve"
+
+State 3: <SubV line 92, col 3 to line 95, col 80 of module VirtBump>
+/\ bad = FALSE
+/\ seq = 0
+/\ hint = -100000
+/\ q = {}
+/\ tree = {}
+/\ slot = [ve1 |-> "R", ve2 |-> "V1"]
+/\ vhint = [ve1 |-> -512, ve2 |-> -256]
+/\ prio = [R |-> -512, V1 |-> -256, V2 |-> -256]
+/\ bumped = FALSE
+/\ tk = FALSE
+/\ vtk = [ve1 |-> TRUE, ve2 |-> TRUE]
+/\ run = "X"
+/\ vnext = 1
+/\ vstate = "ve"
+/\ rstate = "ve"
+
+State 4: <Bump line 116, col 3 to line 133, col 67 of module VirtBump>
+/\ bad = FALSE
+/\ seq = 0
+/\ hint = -100000
+/\ q = {}
+/\ tree = {}
+/\ slot = [ve1 |-> "R", ve2 |-> "V1"]
+/\ vhint = [ve1 |-> -512, ve2 |-> -256]
+/\ prio = [R |-> 0, V1 |-> -256, V2 |-> -256]
+/\ bumped = TRUE
+/\ tk = FALSE
+/\ vtk = [ve1 |-> TRUE, ve2 |-> TRUE]
+/\ run = "X"
+/\ vnext = 1
+/\ vstate = "ve"
+/\ rstate = "ve"
+
+State 5: <Complete line 168, col 3 to line 175, col 74 of module VirtBump>
+/\ bad = FALSE
+/\ seq = 0
+/\ hint = -100000
+/\ q = {}
+/\ tree = {}
+/\ slot = [ve1 |-> "R", ve2 |-> "V1"]
+/\ vhint = [ve1 |-> -512, ve2 |-> -256]
+/\ prio = [R |-> 0, V1 |-> -256, V2 |-> -256]
+/\ bumped = TRUE
+/\ tk = TRUE
+/\ vtk = [ve1 |-> TRUE, ve2 |-> TRUE]
+/\ run = "none"
+/\ vnext = 1
+/\ vstate = "ve"
+/\ rstate = "ve"
+
+State 6: <VeTk("ve1") line 99, col 3 to line 112, col 86 of module VirtBump>
+/\ bad = FALSE
+/\ seq = 0
+/\ hint = -100000
+/\ q = {}
+/\ tree = {[seq |-> 0, ve |-> "ve1", p |-> -512]}
+/\ slot = [ve1 |-> "R", ve2 |-> "V1"]
+/\ vhint = [ve1 |-> -512, ve2 |-> -256]
+/\ prio = [R |-> 0, V1 |-> -256, V2 |-> -256]
+/\ bumped = TRUE
+/\ tk = TRUE
+/\ vtk = [ve1 |-> FALSE, ve2 |-> TRUE]
+/\ run = "none"
+/\ vnext = 1
+/\ vstate = "ve"
+/\ rstate = "ve"
+
+State 7: <VeTk("ve2") line 99, col 3 to line 112, col 86 of module VirtBump>
+/\ bad = FALSE
+/\ seq = 0
+/\ hint = -100000
+/\ q = {}
+/\ tree = {[seq |-> 0, ve |-> "ve1", p |-> -512], [seq |-> 1, ve |-> "ve2", p |-> -256]}
+/\ slot = [ve1 |-> "R", ve2 |-> "V1"]
+/\ vhint = [ve1 |-> -512, ve2 |-> -256]
+/\ prio = [R |-> 0, V1 |-> -256, V2 |-> -256]
+/\ bumped = TRUE
+/\ tk = TRUE
+/\ vtk = [ve1 |-> FALSE, ve2 |-> FALSE]
+/\ run = "none"
+/\ vnext = 1
+/\ vstate = "ve"
+/\ rstate = "ve"
+
+State 8: <Dequeue line 145, col 3 to line 165, col 48 of module VirtBump>
+/\ bad = TRUE
+/\ seq = 0
+/\ hint = -100000
+/\ q = {}
+/\ tree = {[seq |-> 0, ve |-> "ve1", p |-> -512]}
+/\ slot = [ve1 |-> "R", ve2 |-> "none"]
+/\ vhint = [ve1 |-> -512, ve2 |-> -100000]
+/\ prio = [R |-> 0, V1 |-> -256, V2 |-> -256]
+/\ bumped = TRUE
+/\ tk = FALSE
+/\ vtk = [ve1 |-> FALSE, ve2 |-> FALSE]
+/\ run = "V1"
+/\ vnext = 1
+/\ vstate = "run"
+/\ rstate = "ve"
+
+118 states generated, 62 distinct states found, 14 states left on queue.
+The depth of the complete state graph search is 8.
+Finished in 00s at (2026-12-27 11:16:55)

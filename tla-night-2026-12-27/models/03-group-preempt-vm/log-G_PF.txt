@@ -1,0 +1,491 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -XX:+IgnoreUnrecognizedVMOptions -XX:-UseBASE64Intrinsics -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45031 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+TLC2 Version 2026.12.27.014309 (rev: 52a6ba2)
+Running breadth-first search Model-Checking with fp 61 and seed -1906610854197719019 with 2 workers on 4 cores with 3040MB heap and 64MB offheap memory [pid: 12987] (Linux 6.18.44-fc-v5796 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/tlc-cOxNgw/XeHwGroup.tla
+Parsing file /tmp/tlc-15318078986553956130/Naturals.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-15318078986553956130/FiniteSets.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-15318078986553956130/Sequences.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-15318078986553956130/TLC.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-15318078986553956130/_TLCTrace.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-15318078986553956130/TLCExt.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-15318078986553956130/Integers.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module XeHwGroup
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module XeHwGroup
+Starting... (2026-12-27 11:11:58)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-27 11:11:58.
+Error: Invariant ExclPF is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ fsusp = FALSE
+/\ fcreated = FALSE
+/\ readers = {}
+/\ writer = "none"
+/\ mode = "LR"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w0",
+  pf |-> "p0",
+  fq |-> "f0",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = FALSE
+/\ fwork = FALSE
+
+State 2: <f0 line 503, col 7 to line 508, col 61 of module XeHwGroup>
+/\ fsusp = FALSE
+/\ fcreated = FALSE
+/\ readers = {}
+/\ writer = "fq"
+/\ mode = "LR"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w0",
+  pf |-> "p0",
+  fq |-> "f1",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = FALSE
+/\ fwork = FALSE
+
+State 3: <w0 line 264, col 7 to line 267, col 68 of module XeHwGroup>
+/\ fsusp = FALSE
+/\ fcreated = FALSE
+/\ readers = {}
+/\ writer = "fq"
+/\ mode = "LR"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w1",
+  pf |-> "p0",
+  fq |-> "f1",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = FALSE
+/\ fwork = FALSE
+
+State 4: <f1 line 510, col 7 to line 520, col 81 of module XeHwGroup>
+/\ fsusp = FALSE
+/\ fcreated = TRUE
+/\ readers = {}
+/\ writer = "none"
+/\ mode = "LR"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w1",
+  pf |-> "p0",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 5: <p0 line 425, col 7 to line 433, col 68 of module XeHwGroup>
+/\ fsusp = FALSE
+/\ fcreated = TRUE
+/\ readers = {}
+/\ writer = "none"
+/\ mode = "LR"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w1",
+  pf |-> "pa",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 6: <pa line 435, col 7 to line 440, col 68 of module XeHwGroup>
+/\ fsusp = FALSE
+/\ fcreated = TRUE
+/\ readers = {}
+/\ writer = "none"
+/\ mode = "LR"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w1",
+  pf |-> "p1",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 7: <p1 line 442, col 7 to line 450, col 61 of module XeHwGroup>
+/\ fsusp = FALSE
+/\ fcreated = TRUE
+/\ readers = {}
+/\ writer = "none"
+/\ mode = "LR"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w1",
+  pf |-> "p2",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 8: <p2 line 452, col 7 to line 457, col 61 of module XeHwGroup>
+/\ fsusp = FALSE
+/\ fcreated = TRUE
+/\ readers = {}
+/\ writer = "pf"
+/\ mode = "LR"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w1",
+  pf |-> "p3",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 9: <p3 line 459, col 7 to line 474, col 51 of module XeHwGroup>
+/\ fsusp = TRUE
+/\ fcreated = TRUE
+/\ readers = {}
+/\ writer = "pf"
+/\ mode = "DMA"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w1",
+  pf |-> "p5",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = TRUE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 10: <w1 line 269, col 7 to line 274, col 58 of module XeHwGroup>
+/\ fsusp = TRUE
+/\ fcreated = TRUE
+/\ readers = {}
+/\ writer = "pf"
+/\ mode = "DMA"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w2",
+  pf |-> "p5",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 11: <p5 line 476, col 7 to line 481, col 51 of module XeHwGroup>
+/\ fsusp = TRUE
+/\ fcreated = TRUE
+/\ readers = {"pf"}
+/\ writer = "none"
+/\ mode = "DMA"
+/\ prev = "LR"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w2",
+  pf |-> "p7",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 12: <w2 line 276, col 7 to line 285, col 55 of module XeHwGroup>
+/\ fsusp = TRUE
+/\ fcreated = TRUE
+/\ readers = {"pf"}
+/\ writer = "none"
+/\ mode = "DMA"
+/\ prev = "DMA"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w3",
+  pf |-> "p7",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "none"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 13: <p7 line 483, col 7 to line 487, col 61 of module XeHwGroup>
+/\ fsusp = TRUE
+/\ fcreated = TRUE
+/\ readers = {"pf"}
+/\ writer = "none"
+/\ mode = "DMA"
+/\ prev = "DMA"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w3",
+  pf |-> "p8",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "run"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 14: <p8 line 489, col 7 to line 493, col 61 of module XeHwGroup>
+/\ fsusp = TRUE
+/\ fcreated = TRUE
+/\ readers = {}
+/\ writer = "none"
+/\ mode = "DMA"
+/\ prev = "DMA"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w3",
+  pf |-> "pend",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "run"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 15: <w3 line 287, col 7 to line 292, col 61 of module XeHwGroup>
+/\ fsusp = TRUE
+/\ fcreated = TRUE
+/\ readers = {}
+/\ writer = "w"
+/\ mode = "DMA"
+/\ prev = "DMA"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w4",
+  pf |-> "pend",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "run"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 16: <w4 line 294, col 7 to line 307, col 61 of module XeHwGroup>
+/\ fsusp = TRUE
+/\ fcreated = TRUE
+/\ readers = {}
+/\ writer = "w"
+/\ mode = "LR"
+/\ prev = "DMA"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w5",
+  pf |-> "pend",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "run"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 17: <w5 line 309, col 7 to line 314, col 51 of module XeHwGroup>
+/\ fsusp = TRUE
+/\ fcreated = TRUE
+/\ readers = {"w"}
+/\ writer = "none"
+/\ mode = "LR"
+/\ prev = "DMA"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w6",
+  pf |-> "pend",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "run"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 18: <w6 line 316, col 7 to line 323, col 61 of module XeHwGroup>
+/\ fsusp = FALSE
+/\ fcreated = TRUE
+/\ readers = {"w"}
+/\ writer = "none"
+/\ mode = "LR"
+/\ prev = "DMA"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w7",
+  pf |-> "pend",
+  fq |-> "f2",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "run"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 19: <f2 line 522, col 7 to line 527, col 68 of module XeHwGroup>
+/\ fsusp = FALSE
+/\ fcreated = TRUE
+/\ readers = {"w"}
+/\ writer = "none"
+/\ mode = "LR"
+/\ prev = "DMA"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w7",
+  pf |-> "pend",
+  fq |-> "f3",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "run"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = FALSE
+
+State 20: <f3 line 529, col 7 to line 533, col 61 of module XeHwGroup>
+/\ fsusp = FALSE
+/\ fcreated = TRUE
+/\ readers = {"w"}
+/\ writer = "none"
+/\ mode = "LR"
+/\ prev = "DMA"
+/\ n = 0
+/\ pc = [ d1 |-> "e0",
+  fj |-> "fj",
+  w |-> "w7",
+  pf |-> "pend",
+  fq |-> "f4",
+  jd1 |-> "dj",
+  sd1 |-> "dp" ]
+/\ dep = [d1 |-> "sig"]
+/\ djob = [d1 |-> "none"]
+/\ pfjob = "run"
+/\ wpending = FALSE
+/\ hasDeps = [d1 |-> FALSE]
+/\ finlist = TRUE
+/\ fwork = TRUE
+
+34497 states generated, 10533 distinct states found, 1874 states left on queue.
+The depth of the complete state graph search is 20.
+Finished in 01s at (2026-12-27 11:11:59)
+Trace exploration spec path: ./XeHwGroup_TTrace_1798369917.tla

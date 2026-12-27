@@ -1,0 +1,8 @@
+OaRestore_BugOwnerOa         | Error: Invariant RestoreKeepsOwner is violated. | 225 states generated, 125 distinct | depth=18
+OaRestore_BugSysfsOa         | Error: Invariant RestoreKeepsOwner is violated. | 866 states generated, 420 distinct | depth=19
+OaRestore_Fix                | No error has been found                  | 3026 states generated, 1158 distinct | depth=33
+OaRestore_FixNoMsgOrder      | Error: Invariant GucAgrees is violated.  | 298 states generated, 147 distinct | depth=11
+OaRestore_FixNoRegInit       | Error: Invariant GucAgrees is violated.  | 12 states generated, 10 distinct | depth=4
+OaRestore_OaAlone            | No error has been found                  | 1224 states generated, 579 distinct | depth=32
+OaRestore_OwnerAlone         | No error has been found                  | 4 states generated, 4 distinct | depth=4
+OaRestore_SysfsAlone         | No error has been found                  | 13 states generated, 11 distinct | depth=5

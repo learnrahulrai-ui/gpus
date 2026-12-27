@@ -1,0 +1,9 @@
+G_FAlone                     | No error has been found                  | 774 states generated, 282 distinct | depth=19
+G_PF                         | Error: Invariant ExclPF is violated.     | 34497 states generated, 10533 distinct | depth=20
+G_PFAsLR                     | No error has been found                  | 54091 states generated, 14980 distinct | depth=43
+G_PFAsLRExcl                 | Error: Invariant ExclPF is violated.     | 464 states generated, 203 distinct | depth=9
+G_PFAsLROnly                 | No error has been found                  | 1591 states generated, 544 distinct | depth=22
+G_PFInList                   | Error: Temporal properties NoLostWakeup, ExecsFinish, and FaultWorkDone were violated. | 77807 states generated, 22988 distinct | depth=42
+G_PFLive                     | No error has been found                  | 101505 states generated, 29824 distinct | depth=44
+G_PFOnly                     | Error: Invariant NoSuspendWithoutDma is violated. | 198 states generated, 100 distinct | depth=11
+G_Source                     | No error has been found                  | 895283 states generated, 213504 distinct | depth=52

@@ -1,0 +1,335 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -XX:+IgnoreUnrecognizedVMOptions -XX:-UseBASE64Intrinsics -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45031 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+TLC2 Version 2026.12.27.014309 (rev: 52a6ba2)
+Running breadth-first search Model-Checking with fp 73 and seed 3610480477302299265 with 1 worker on 4 cores with 3040MB heap and 64MB offheap memory [pid: 7277] (Linux 6.18.44-fc-v5796 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/tlc-NWKq4w/OaRestore.tla
+Parsing file /tmp/tlc-15220945538735641981/Naturals.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-15220945538735641981/Sequences.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-15220945538735641981/_TLCTrace.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-15220945538735641981/TLC.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-15220945538735641981/TLCExt.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-15220945538735641981/FiniteSets.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-15220945538735641981/Integers.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module OaRestore
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module OaRestore
+Starting... (2026-12-27 11:10:23)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-27 11:10:23.
+Error: Invariant RestoreKeepsOwner is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ msgs = <<>>
+/\ ownerTs = 99
+/\ cycles = 0
+/\ submitted = FALSE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "idle"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 99
+/\ adminDone = FALSE
+/\ wval = 99
+/\ created = FALSE
+/\ classTs = 1000
+
+State 2: <Create line 51, col 3 to line 55, col 96 of module OaRestore>
+/\ msgs = <<>>
+/\ ownerTs = 1000
+/\ cycles = 0
+/\ submitted = FALSE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "idle"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 1000
+/\ adminDone = FALSE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 1000
+
+State 3: <Sysfs line 59, col 3 to line 61, col 99 of module OaRestore>
+/\ msgs = <<>>
+/\ ownerTs = 1000
+/\ cycles = 0
+/\ submitted = FALSE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "idle"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 1000
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 4: <Submit line 65, col 3 to line 66, col 108 of module OaRestore>
+/\ msgs = <<>>
+/\ ownerTs = 1000
+/\ cycles = 0
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "idle"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 1000
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 5: <OaStart line 73, col 3 to line 76, col 106 of module OaRestore>
+/\ msgs = <<>>
+/\ ownerTs = 1000
+/\ cycles = 0
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "en_chk"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 1000
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 6: <SetChk line 86, col 3 to line 91, col 105 of module OaRestore>
+/\ msgs = <<>>
+/\ ownerTs = 1000
+/\ cycles = 0
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "en_a"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 1000
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 7: <SetA line 95, col 3 to line 100, col 102 of module OaRestore>
+/\ msgs = <<>>
+/\ ownerTs = 1000
+/\ cycles = 0
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "en_b"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 0
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 8: <SetB line 103, col 3 to line 109, col 94 of module OaRestore>
+/\ msgs = <<"SP">>
+/\ ownerTs = 1000
+/\ cycles = 0
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "on"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 0
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 9: <OaStop line 79, col 3 to line 80, col 113 of module OaRestore>
+/\ msgs = <<"SP">>
+/\ ownerTs = 1000
+/\ cycles = 0
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "dis_chk"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 0
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 10: <SetChk line 86, col 3 to line 91, col 105 of module OaRestore>
+/\ msgs = <<"SP">>
+/\ ownerTs = 1000
+/\ cycles = 0
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "dis_a"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 0
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 11: <SetA line 95, col 3 to line 100, col 102 of module OaRestore>
+/\ msgs = <<"SP">>
+/\ ownerTs = 1000
+/\ cycles = 0
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "dis_b"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 2000
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 12: <SetB line 103, col 3 to line 109, col 94 of module OaRestore>
+/\ msgs = <<"SP", "SP">>
+/\ ownerTs = 1000
+/\ cycles = 1
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = FALSE
+/\ oaPc = "idle"
+/\ guc = 99
+/\ saved = 99
+/\ qTs = 2000
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 13: <Register line 113, col 3 to line 116, col 109 of module OaRestore>
+/\ msgs = <<"SP", "SP">>
+/\ ownerTs = 1000
+/\ cycles = 1
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = TRUE
+/\ oaPc = "idle"
+/\ guc = 2000
+/\ saved = 99
+/\ qTs = 2000
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 14: <MsgTake line 119, col 3 to line 121, col 108 of module OaRestore>
+/\ msgs = <<"SP">>
+/\ ownerTs = 1000
+/\ cycles = 1
+/\ submitted = TRUE
+/\ wpc = "read"
+/\ reg = TRUE
+/\ oaPc = "idle"
+/\ guc = 2000
+/\ saved = 99
+/\ qTs = 2000
+/\ adminDone = TRUE
+/\ wval = 99
+/\ created = TRUE
+/\ classTs = 2000
+
+State 15: <MsgRead line 124, col 3 to line 125, col 108 of module OaRestore>
+/\ msgs = <<"SP">>
+/\ ownerTs = 1000
+/\ cycles = 1
+/\ submitted = TRUE
+/\ wpc = "send"
+/\ reg = TRUE
+/\ oaPc = "idle"
+/\ guc = 2000
+/\ saved = 99
+/\ qTs = 2000
+/\ adminDone = TRUE
+/\ wval = 2000
+/\ created = TRUE
+/\ classTs = 2000
+
+State 16: <MsgSend line 128, col 3 to line 131, col 109 of module OaRestore>
+/\ msgs = <<"SP">>
+/\ ownerTs = 1000
+/\ cycles = 1
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = TRUE
+/\ oaPc = "idle"
+/\ guc = 2000
+/\ saved = 99
+/\ qTs = 2000
+/\ adminDone = TRUE
+/\ wval = 2000
+/\ created = TRUE
+/\ classTs = 2000
+
+State 17: <MsgTake line 119, col 3 to line 121, col 108 of module OaRestore>
+/\ msgs = <<>>
+/\ ownerTs = 1000
+/\ cycles = 1
+/\ submitted = TRUE
+/\ wpc = "read"
+/\ reg = TRUE
+/\ oaPc = "idle"
+/\ guc = 2000
+/\ saved = 99
+/\ qTs = 2000
+/\ adminDone = TRUE
+/\ wval = 2000
+/\ created = TRUE
+/\ classTs = 2000
+
+State 18: <MsgRead line 124, col 3 to line 125, col 108 of module OaRestore>
+/\ msgs = <<>>
+/\ ownerTs = 1000
+/\ cycles = 1
+/\ submitted = TRUE
+/\ wpc = "send"
+/\ reg = TRUE
+/\ oaPc = "idle"
+/\ guc = 2000
+/\ saved = 99
+/\ qTs = 2000
+/\ adminDone = TRUE
+/\ wval = 2000
+/\ created = TRUE
+/\ classTs = 2000
+
+State 19: <MsgSend line 128, col 3 to line 131, col 109 of module OaRestore>
+/\ msgs = <<>>
+/\ ownerTs = 1000
+/\ cycles = 1
+/\ submitted = TRUE
+/\ wpc = "idle"
+/\ reg = TRUE
+/\ oaPc = "idle"
+/\ guc = 2000
+/\ saved = 99
+/\ qTs = 2000
+/\ adminDone = TRUE
+/\ wval = 2000
+/\ created = TRUE
+/\ classTs = 2000
+
+866 states generated, 420 distinct states found, 9 states left on queue.
+The depth of the complete state graph search is 19.
+Finished in 00s at (2026-12-27 11:10:23)
+Trace exploration spec path: ./OaRestore_TTrace_1798369822.tla

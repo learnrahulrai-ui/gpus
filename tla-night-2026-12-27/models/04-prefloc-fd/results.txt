@@ -1,0 +1,6 @@
+PL_Abl_NoSkip_Both           | No error has been found                  | 198 states generated, 68 distinct | depth=5
+PL_FdReuse                   | Error: Invariant StoredIsAsked is violated. | 39 states generated, 23 distinct | depth=4
+PL_Fix_FdReuse               | No error has been found                  | 78 states generated, 30 distinct | depth=5
+PL_Fix_TwoRegions            | No error has been found                  | 56 states generated, 20 distinct | depth=5
+PL_OneDevOneRegion           | No error has been found                  | 21 states generated, 10 distinct | depth=5
+PL_TwoRegions                | Error: Invariant StoredIsAsked is violated. | 10 states generated, 8 distinct | depth=3

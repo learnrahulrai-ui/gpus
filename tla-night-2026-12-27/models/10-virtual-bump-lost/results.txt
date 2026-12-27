@@ -1,0 +1,20 @@
+VB_A1_NativeNoListMove | Error: Invariant NoInversion is violated. | 59 states generated, 36 distinct states found, 9
+VB_Fix | Model checking completed. No error has been found. | 389 states generated, 193 distinct states found, 0
+VB_FixCyclicEq_Live | Model checking completed. No error has been found. | 415 states generated, 208 distinct states found, 0
+VB_FixCyclic_Live | Model checking completed. No error has been found. | 383 states generated, 184 distinct states found, 0
+VB_NativeR | Model checking completed. No error has been found. | 150 states generated, 87 distinct states found, 0
+VB_NativeRCyclicEq_Live | Error: Temporal property RRuns was violated. | 140 states generated, 77 distinct states found, 0
+VB_NativeRCyclic_Live | Model checking completed. No error has been found. | 140 states generated, 77 distinct states found, 0
+VB_NoBump | Model checking completed. No error has been found. | 138 states generated, 78 distinct states found, 0
+VB_NoBumpCyclic_Live | Error: Temporal property RRuns was violated. | 133 states generated, 72 distinct states found, 0
+VB_Real | Error: Invariant NoInversion is violated. | 118 states generated, 62 distinct states found, 14
+VB_Real3 | Error: Invariant NoInversion is violated. | 118 states generated, 62 distinct states found, 14
+VB_RealCyclicEq_Live | Error: Temporal property RRuns was violated. | 268 states generated, 129 distinct states found, 0
+VB_RealCyclic_Live | Error: Temporal property RRuns was violated. | 318 states generated, 163 distinct states found, 0
+VB_Unpriv | Error: Invariant NoInversion is violated. | 118 states generated, 62 distinct states found, 14
+VB_UnprivCyclic_Live | Error: Temporal property RRuns was violated. | 318 states generated, 163 distinct states found, 0
+VB_UnprivFix | Model checking completed. No error has been found. | 389 states generated, 193 distinct states found, 0
+VB_UnprivFixCyclic_Live | Model checking completed. No error has been found. | 383 states generated, 184 distinct states found, 0
+VB_UnprivNativeR | Model checking completed. No error has been found. | 150 states generated, 87 distinct states found, 0
+VB_UnprivNativeRCyclic_Live | Model checking completed. No error has been found. | 140 states generated, 77 distinct states found, 0
+VB_UnprivNoBump | Model checking completed. No error has been found. | 138 states generated, 78 distinct states found, 0

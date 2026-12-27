@@ -1,0 +1,44 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -XX:+IgnoreUnrecognizedVMOptions -XX:-UseBASE64Intrinsics -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45031 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+TLC2 Version 2026.12.27.014309 (rev: 52a6ba2)
+Running breadth-first search Model-Checking with fp 121 and seed -6927500956518854656 with 2 workers on 4 cores with 3040MB heap and 64MB offheap memory [pid: 26259] (Linux 6.18.44-fc-v5796 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/tlc-YmTcWO/XeHwGroup.tla
+Parsing file /tmp/tlc-1597602164226001185/Naturals.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-1597602164226001185/FiniteSets.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-1597602164226001185/Sequences.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-1597602164226001185/TLC.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-1597602164226001185/_TLCTrace.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-1597602164226001185/TLCExt.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-1597602164226001185/Integers.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module XeHwGroup
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module XeHwGroup
+Starting... (2026-12-27 11:16:13)
+Implied-temporal checking--satisfiability problem has 3 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-27 11:16:14.
+Checking 3 branches of temporal properties for the current state space with 5019 total distinct states at (2026-12-27 11:16:17)
+Finished checking temporal properties in 00s at 2026-12-27 11:16:17
+Progress(10) at 2026-12-27 11:16:17: 6,190 states generated (6,190 s/min), 1,965 distinct states found (1,965 ds/min), 876 states left on queue.
+Checking 3 branches of temporal properties for the current state space with 571910 total distinct states at (2026-12-27 11:17:17)
+Finished checking temporal properties in 56s at 2026-12-27 11:18:14
+Progress(33) at 2026-12-27 11:18:14: 809,704 states generated (803,514 s/min), 192,199 distinct states found (190,234 ds/min), 3,964 states left on queue.
+Progress(52) at 2026-12-27 11:18:19: 895,283 states generated, 213,504 distinct states found, 0 states left on queue.
+Checking 3 branches of temporal properties for the complete state space with 640512 total distinct states at (2026-12-27 11:18:19)
+Finished checking temporal properties in 01min 01s at 2026-12-27 11:19:20
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.9E-9
+  based on the actual fingerprints:  val = 4.0E-10
+895283 states generated, 213504 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 52.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 03min 08s at (2026-12-27 11:19:21)

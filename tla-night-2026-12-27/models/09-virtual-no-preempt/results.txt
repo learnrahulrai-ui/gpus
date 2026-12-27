@@ -1,0 +1,15 @@
+VP_A1_NoSubmitHint | Error: Invariant NoMissedPreempt is violated. | 3 states generated, 3 distinct states found, 0
+VP_A2_NoGate | Model checking completed. No error has been found. | 43 states generated, 22 distinct states found, 0
+VP_A3_FixNoKick_NoTS_Live | Error: Temporal property RRuns was violated. | 3 states generated, 3 distinct states found, 0
+VP_Both | Error: Invariant NoMissedPreempt is violated. | 14 states generated, 11 distinct states found, 4
+VP_Fix | Model checking completed. No error has been found. | 352 states generated, 126 distinct states found, 0
+VP_FixNoTS_Live | Model checking completed. No error has been found. | 19 states generated, 14 distinct states found, 0
+VP_NativeAlone | Model checking completed. No error has been found. | 10 states generated, 7 distinct states found, 0
+VP_NativeAloneNoTS_Live | Model checking completed. No error has been found. | 5 states generated, 5 distinct states found, 0
+VP_Real | Error: Invariant NoMissedPreempt is violated. | 4 states generated, 4 distinct states found, 0
+VP_RealNoTS_Live | Error: Temporal property RRuns was violated. | 7 states generated, 6 distinct states found, 0
+VP_Real_Live | Model checking completed. No error has been found. | 107 states generated, 50 distinct states found, 0
+VP_Unpriv | Error: Invariant NoMissedPreempt is violated. | 4 states generated, 4 distinct states found, 0
+VP_UnprivNativeAlone | Model checking completed. No error has been found. | 10 states generated, 7 distinct states found, 0
+VP_UnprivNoTS_Live | Error: Temporal property RRuns was violated. | 7 states generated, 6 distinct states found, 0
+VP_VirtIdle | Model checking completed. No error has been found. | 19 states generated, 14 distinct states found, 0
