@@ -1,0 +1,47 @@
+TLC run 2026-12-27 tla2tools /home/user/tools
+=== Source_Harm
+Error: Invariant NoStaleAdvice is violated.
+Error: The behavior up to this point is:
+87 states generated, 51 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+=== Source_Doc
+Error: Invariant AutoresetKept is violated.
+Error: The behavior up to this point is:
+7 states generated, 7 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 4.
+=== Alone_NoBoFree
+Model checking completed. No error has been found.
+43 states generated, 28 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+=== Alone_NoMerge
+Model checking completed. No error has been found.
+97 states generated, 60 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 10.
+=== Alone_UmdPassesAR
+Model checking completed. No error has been found.
+82 states generated, 45 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+=== Fix_MergeChecksFlags
+Model checking completed. No error has been found.
+97 states generated, 60 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 10.
+=== Abl_Fix_NoAutoreset
+Error: Invariant NoStaleAdvice is violated.
+Error: The behavior up to this point is:
+52 states generated, 39 distinct states found, 9 states left on queue.
+The depth of the complete state graph search is 9.
+=== Abl_Fix_NoRemapFlags
+Error: Invariant NoStaleAdvice is violated.
+Error: The behavior up to this point is:
+54 states generated, 42 distinct states found, 11 states left on queue.
+The depth of the complete state graph search is 9.
+=== Abl_Fix_NoMadvFlags
+Error: Invariant NoStaleAdvice is violated.
+Error: The behavior up to this point is:
+52 states generated, 40 distinct states found, 10 states left on queue.
+The depth of the complete state graph search is 9.
+=== Abl_Fix_NoFlagCheck
+Error: Invariant NoStaleAdvice is violated.
+Error: The behavior up to this point is:
+87 states generated, 51 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.

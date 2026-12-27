@@ -1,0 +1,139 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -XX:+IgnoreUnrecognizedVMOptions -XX:-UseBASE64Intrinsics -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=32811 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+TLC2 Version 2026.12.27.014309 (rev: 52a6ba2)
+Running breadth-first search Model-Checking with fp 67 and seed -4288878654885908557 with 2 workers on 4 cores with 3040MB heap and 64MB offheap memory [pid: 1742] (Linux 6.18.44-fc-v5796 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /mnt/attach/project-files/tla-rerun/writeups/models/34-autoreset-merge/AutoresetMerge.tla
+Parsing file /tmp/tlc-18352229215641423451/Naturals.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-18352229215641423451/FiniteSets.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-18352229215641423451/_TLCTrace.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-18352229215641423451/Sequences.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-18352229215641423451/TLC.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-18352229215641423451/TLCExt.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-18352229215641423451/Integers.tla (jar:file:/home/user/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module AutoresetMerge
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module AutoresetMerge
+Starting... (2026-12-27 16:26:49)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-27 16:26:49.
+Error: Invariant NoStaleAdvice is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ placement2 = "none"
+/\ t1pc = "bindBo"
+/\ t2pc = "malloc1"
+/\ vid = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0)
+/\ svm = FALSE
+/\ ar = (0 :> TRUE @@ 1 :> TRUE @@ 2 :> TRUE @@ 3 :> TRUE)
+/\ attr = (0 :> "def" @@ 1 :> "def" @@ 2 :> "def" @@ 3 :> "def")
+/\ nextId = 1
+/\ kind = (0 :> "mirror" @@ 1 :> "mirror" @@ 2 :> "mirror" @@ 3 :> "mirror")
+/\ gcPending = FALSE
+
+State 2: <T1Bind line 78, col 3 to line 92, col 57 of module AutoresetMerge>
+/\ placement2 = "none"
+/\ t1pc = "unbindBo"
+/\ t2pc = "malloc1"
+/\ vid = (0 :> 2 @@ 1 :> 1 @@ 2 :> 3 @@ 3 :> 3)
+/\ svm = FALSE
+/\ ar = (0 :> TRUE @@ 1 :> FALSE @@ 2 :> TRUE @@ 3 :> TRUE)
+/\ attr = (0 :> "def" @@ 1 :> "def" @@ 2 :> "def" @@ 3 :> "def")
+/\ nextId = 4
+/\ kind = (0 :> "mirror" @@ 1 :> "bo" @@ 2 :> "mirror" @@ 3 :> "mirror")
+/\ gcPending = FALSE
+
+State 3: <T1Unbind line 101, col 3 to line 112, col 51 of module AutoresetMerge>
+/\ placement2 = "none"
+/\ t1pc = "done"
+/\ t2pc = "malloc1"
+/\ vid = (0 :> 2 @@ 1 :> 4 @@ 2 :> 3 @@ 3 :> 3)
+/\ svm = FALSE
+/\ ar = (0 :> TRUE @@ 1 :> FALSE @@ 2 :> TRUE @@ 3 :> TRUE)
+/\ attr = (0 :> "def" @@ 1 :> "def" @@ 2 :> "def" @@ 3 :> "def")
+/\ nextId = 5
+/\ kind = (0 :> "mirror" @@ 1 :> "mirror" @@ 2 :> "mirror" @@ 3 :> "mirror")
+/\ gcPending = FALSE
+
+State 4: <T2Malloc1 line 150, col 3 to line 152, col 80 of module AutoresetMerge>
+/\ placement2 = "none"
+/\ t1pc = "done"
+/\ t2pc = "advise"
+/\ vid = (0 :> 2 @@ 1 :> 4 @@ 2 :> 3 @@ 3 :> 3)
+/\ svm = FALSE
+/\ ar = (0 :> TRUE @@ 1 :> FALSE @@ 2 :> TRUE @@ 3 :> TRUE)
+/\ attr = (0 :> "def" @@ 1 :> "def" @@ 2 :> "def" @@ 3 :> "def")
+/\ nextId = 5
+/\ kind = (0 :> "mirror" @@ 1 :> "mirror" @@ 2 :> "mirror" @@ 3 :> "mirror")
+/\ gcPending = FALSE
+
+State 5: <T2Advise line 159, col 3 to line 176, col 52 of module AutoresetMerge>
+/\ placement2 = "none"
+/\ t1pc = "done"
+/\ t2pc = "gpu1"
+/\ vid = (0 :> 2 @@ 1 :> 4 @@ 2 :> 6 @@ 3 :> 5)
+/\ svm = FALSE
+/\ ar = (0 :> TRUE @@ 1 :> FALSE @@ 2 :> TRUE @@ 3 :> FALSE)
+/\ attr = (0 :> "def" @@ 1 :> "def" @@ 2 :> "def" @@ 3 :> "sys")
+/\ nextId = 8
+/\ kind = (0 :> "mirror" @@ 1 :> "mirror" @@ 2 :> "mirror" @@ 3 :> "mirror")
+/\ gcPending = FALSE
+
+State 6: <T2Gpu1 line 180, col 3 to line 183, col 75 of module AutoresetMerge>
+/\ placement2 = "none"
+/\ t1pc = "done"
+/\ t2pc = "free1"
+/\ vid = (0 :> 2 @@ 1 :> 4 @@ 2 :> 6 @@ 3 :> 5)
+/\ svm = TRUE
+/\ ar = (0 :> TRUE @@ 1 :> FALSE @@ 2 :> TRUE @@ 3 :> FALSE)
+/\ attr = (0 :> "def" @@ 1 :> "def" @@ 2 :> "def" @@ 3 :> "sys")
+/\ nextId = 8
+/\ kind = (0 :> "mirror" @@ 1 :> "mirror" @@ 2 :> "mirror" @@ 3 :> "mirror")
+/\ gcPending = FALSE
+
+State 7: <T2Free1 line 187, col 3 to line 191, col 64 of module AutoresetMerge>
+/\ placement2 = "none"
+/\ t1pc = "done"
+/\ t2pc = "malloc2"
+/\ vid = (0 :> 2 @@ 1 :> 4 @@ 2 :> 6 @@ 3 :> 5)
+/\ svm = FALSE
+/\ ar = (0 :> TRUE @@ 1 :> FALSE @@ 2 :> TRUE @@ 3 :> FALSE)
+/\ attr = (0 :> "def" @@ 1 :> "def" @@ 2 :> "def" @@ 3 :> "sys")
+/\ nextId = 8
+/\ kind = (0 :> "mirror" @@ 1 :> "mirror" @@ 2 :> "mirror" @@ 3 :> "mirror")
+/\ gcPending = TRUE
+
+State 8: <T2Malloc2 line 195, col 3 to line 197, col 80 of module AutoresetMerge>
+/\ placement2 = "none"
+/\ t1pc = "done"
+/\ t2pc = "gpu2"
+/\ vid = (0 :> 2 @@ 1 :> 4 @@ 2 :> 6 @@ 3 :> 5)
+/\ svm = FALSE
+/\ ar = (0 :> TRUE @@ 1 :> FALSE @@ 2 :> TRUE @@ 3 :> FALSE)
+/\ attr = (0 :> "def" @@ 1 :> "def" @@ 2 :> "def" @@ 3 :> "sys")
+/\ nextId = 8
+/\ kind = (0 :> "mirror" @@ 1 :> "mirror" @@ 2 :> "mirror" @@ 3 :> "mirror")
+/\ gcPending = TRUE
+
+State 9: <T2Gpu2 line 202, col 3 to line 210, col 29 of module AutoresetMerge>
+/\ placement2 = "sys"
+/\ t1pc = "done"
+/\ t2pc = "done"
+/\ vid = (0 :> 2 @@ 1 :> 4 @@ 2 :> 6 @@ 3 :> 5)
+/\ svm = TRUE
+/\ ar = (0 :> TRUE @@ 1 :> FALSE @@ 2 :> TRUE @@ 3 :> FALSE)
+/\ attr = (0 :> "def" @@ 1 :> "def" @@ 2 :> "def" @@ 3 :> "sys")
+/\ nextId = 8
+/\ kind = (0 :> "mirror" @@ 1 :> "mirror" @@ 2 :> "mirror" @@ 3 :> "mirror")
+/\ gcPending = FALSE
+
+52 states generated, 40 distinct states found, 10 states left on queue.
+The depth of the complete state graph search is 9.
+Finished in 00s at (2026-12-27 16:26:50)
+Trace exploration spec path: ./AutoresetMerge_TTrace_1798388809.tla

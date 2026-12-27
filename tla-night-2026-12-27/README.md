@@ -8,6 +8,7 @@ Every find had a hostile second read against 6 items: exact code lines, TLA+ tra
 | file | driver | in short |
 |---|---|---|
 | 19-ufence-chain-order.md | xe | timeline chain meant to order user-fence writes still writes newer value first; WAIT_USER_FENCE for newer value hangs (OA config path) |
+| 34-autoreset-merge.md | xe | compute-runtime's re-bind of a freed host buffer merges with mirror neighbours and drops MADVISE_AUTORESET for whole mirror; later madvise hints survive munmap and hit next buffer at same address (series with similar title seen on dri-devel, not readable here) |
 
 ## unproven/ (mechanism holds; trigger from real userspace or harm not shown)
 | file | driver | in short | weak item |
