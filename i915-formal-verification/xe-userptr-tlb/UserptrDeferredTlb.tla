@@ -46,11 +46,13 @@ EXTENDS FiniteSets
 CONSTANTS Inv,     \* concurrent invalidations reaching this userptr
           FIX,     \* TRUE: the change under review is applied
           SKIP,    \* TRUE (v2): no xe_vm_invalidate_vma() after the wait
+          ONLYWAIT, \* TRUE: review proposal of 28 Dec 2026, the busy branch is only
+                   \*   xe_assert(tlb_inval_submitted); wait for inval_batch
           NoOne,   \* model value: lock is free
           Batch    \* model value: TLB invalidation in userptr->inval_batch
 
 ASSUME NoOne \notin Inv /\ Batch \notin Inv /\ FIX \in BOOLEAN
-ASSUME SKIP \in BOOLEAN
+ASSUME SKIP \in BOOLEAN /\ ONLYWAIT \in BOOLEAN
 
 VARIABLES
   lock,          \* holder of vm->svm.gpusvm.notifier_lock for write, or NoOne
@@ -124,8 +126,9 @@ DoInval(t) ==
                                              ELSE inflight
           /\ lock' = NoOne /\ Goto(t, "returned")
      ELSE /\ assertsHold' = (assertsHold /\
-                             (deferred[t] => ~tlbSubmitted))
-          /\ Goto(t, IF FIX /\ tlbSubmitted THEN "waitbatch" ELSE "sync")
+                             (deferred[t] => ~tlbSubmitted) /\
+                             (ONLYWAIT => tlbSubmitted))
+          /\ Goto(t, IF ONLYWAIT \/ (FIX /\ tlbSubmitted) THEN "waitbatch" ELSE "sync")
           /\ UNCHANGED <<finishInuse, tlbSubmitted, ptes, inflight, lock>>
   /\ UNCHANGED <<tlbStale, mapped, deferred>>
 
@@ -133,7 +136,7 @@ DoInval(t) ==
 (* xe_vm_invalidate_vma(), v2 (SKIP) goes straight to unmapping           *)
 WaitBatch(t) ==
   /\ pc[t] = "waitbatch" /\ lock = t /\ Batch \notin inflight
-  /\ Goto(t, IF SKIP THEN "unmap" ELSE "sync")
+  /\ Goto(t, IF SKIP \/ ONLYWAIT THEN "unmap" ELSE "sync")
   /\ UNCHANGED <<lock, finishInuse, tlbSubmitted, ptes, tlbStale, inflight,
                  mapped, deferred, assertsHold>>
 
