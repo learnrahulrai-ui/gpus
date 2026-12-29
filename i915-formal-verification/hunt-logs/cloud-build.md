@@ -130,3 +130,12 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Prediction "same gap for userptr": wrong. xe keeps VM lock for write when a userptr is prefetched. 4 of 4 cases ok, free run ok.
 - All other kernel finds checked against titles of November and December on intel-xe and dri-devel: nobody posted them. Nearest: "Leave a remap remnant without pages invalidated" (23 December), a neighbour of bug 11. Our 6 page table patches apply on top of it.
 - Read: "Flush L2 asynchronously in xe_bo_trigger_rebind()", version 4, not merged. AI review on list has already found that fences of several tiles overwrite each other. Not pursued.
+
+## 29 December: open random finds examined, bugs 50 and 51
+- 23 open finds sorted: 8 need extreme numbers (dropped), 5 are clustered reductions of 64-bit numbers inside `if` (bug 44 again, draft does not cover 64 bit), 1 is bug 17. `e-5016801` and `night1-11500549` led to a new class: lane number of a broadcast is lost.
+- Cause: `GetRegionModifier()` folds a constant-lane broadcast even with `regioning = false`; `EmitUnpack4i8`, `EmitPack4i8`, `EmitSubPair` never apply region and offset. Same in master e64993d of 29 December.
+- Sweep over about 1000 operation/input pairs per setup (`lane.py`): floats, 8 bit and 16 bit fine; wrong: byte extraction, byte packing, 64-bit minus, and (cause open) 64-bit multiply.
+- OpenVINO `mmad.cl`, unchanged: right with 2.40.14, wrong with 2.43.10, 2.43.11, 2.44.5, f690610. Control with unknown lane number right in all 32 runs. Machine code: 240 scalar byte reads, all from lane 0.
+- Mistakes on the way: a broadcast inside `?:` is not allowed code (test corrected); a first control was folded away by the compiler (replaced).
+- Reply of 28 December to the userptr patch answered with the model: see `xe-userptr-tlb/README.md`.
+

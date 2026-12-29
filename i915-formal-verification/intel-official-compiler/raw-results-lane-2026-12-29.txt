@@ -1,0 +1,273 @@
+Raw results of 29 December 2026. conda = 2.43.11 (LLVM 16), deb240 = 2.40.14, ppa = 2.43.10 (LLVM 22), arch = 2.44.5 (LLVM 22), mine = build of master f690610. bmg = Battlemage, dg2 = Arc A-series, ptl = Panther Lake. Last number = lanes.
+uint, long: broadcast from lane 4 as input A, B or C of an operation, compared with the same value read from memory. Only wrong ones are listed.
+
+## 2.44.5, all types
+type    operation                                                      lane value is  arch/bmg/16  arch/bmg/32  arch/dg2/16  arch/dg2/32
+uint    (A >> 16) & 0xff                                               A             WRONG        WRONG        WRONG        WRONG
+uint    as_T(as_uchar4(A).s2103)                                       A             WRONG        WRONG        WRONG        WRONG
+uint    (T)(((ulong)(uint)A * (ulong)(uint)B + (ulong)(uint)C) >> 32)  A             ok           WRONG        WRONG        WRONG
+uint    (T)(((ulong)(uint)A << 32 | (ulong)(uint)B) >> 7)              A             ok           WRONG        ok           ok
+uint    (T)(char)A                                                     A             WRONG        WRONG        WRONG        WRONG
+uint    (A << 8) >> 24                                                 A             WRONG        WRONG        WRONG        WRONG
+uint    as_T(as_uchar4(A).s1032)                                       A             WRONG        WRONG        WRONG        WRONG
+uint    (T)(((ulong)(uint)A * (ulong)(uint)B + (ulong)(uint)C) >> 32)  B             ok           WRONG        ok           ok
+uint    (T)(((ulong)(uint)A << 32 | (ulong)(uint)B) >> 7)              B             ok           WRONG        ok           ok
+uint    (A >> 8) & 0xff                                                A             WRONG        WRONG        WRONG        WRONG
+uint    (T)as_uchar4(A).s1                                             A             WRONG        WRONG        WRONG        WRONG
+int     (A >> 16) & 0xff                                               A             WRONG        WRONG        WRONG        WRONG
+int     as_T(as_uchar4(A).s2103)                                       A             WRONG        WRONG        WRONG        WRONG
+int     (T)(((ulong)(uint)A * (ulong)(uint)B + (ulong)(uint)C) >> 32)  A             ok           WRONG        WRONG        WRONG
+int     (T)(((ulong)(uint)A << 32 | (ulong)(uint)B) >> 7)              A             ok           WRONG        ok           ok
+int     (T)(char)A                                                     A             WRONG        WRONG        WRONG        WRONG
+int     as_T(as_uchar4(A).s1032)                                       A             WRONG        WRONG        WRONG        WRONG
+int     (T)(((ulong)(uint)A * (ulong)(uint)B + (ulong)(uint)C) >> 32)  B             ok           WRONG        ok           ok
+int     (T)(((ulong)(uint)A << 32 | (ulong)(uint)B) >> 7)              B             ok           WRONG        ok           ok
+int     (A >> 8) & 0xff                                                A             WRONG        WRONG        WRONG        WRONG
+int     (T)as_uchar4(A).s1                                             A             WRONG        WRONG        WRONG        WRONG
+ulong   A - B                                                          B             ok           ok           WRONG        WRONG
+ulong   A & B                                                          A             ok           WRONG        ok           ok
+ulong   A | B                                                          B             ok           WRONG        ok           ok
+ulong   (T)abs_diff(A, B)                                              B             ok           ok           WRONG        WRONG
+ulong   A * B + C                                                      A             ok           WRONG        WRONG        WRONG
+ulong   A * B - C                                                      A             ok           WRONG        WRONG        WRONG
+ulong   A - B - C                                                      A             ok           ok           WRONG        WRONG
+ulong   (A & B) | C                                                    A             ok           WRONG        ok           ok
+ulong   (A | B) & C                                                    A             ok           WRONG        ok           ok
+ulong   (A ^ B) & C                                                    A             ok           WRONG        ok           ok
+ulong   (A >> 8) & (T)0xff                                             A             WRONG        WRONG        WRONG        WRONG
+ulong   A * B                                                          A             ok           ok           WRONG        WRONG
+ulong   A & B                                                          B             ok           WRONG        ok           ok
+ulong   A ^ B                                                          A             ok           WRONG        ok           ok
+ulong   sub_sat(A, B)                                                  A             ok           ok           WRONG        WRONG
+ulong   A * B + C                                                      B             ok           WRONG        ok           ok
+ulong   A * B - C                                                      B             ok           WRONG        ok           ok
+ulong   (A & B) | C                                                    B             ok           WRONG        ok           ok
+ulong   (A | B) & C                                                    B             ok           WRONG        ok           ok
+ulong   (A ^ B) & C                                                    B             ok           WRONG        ok           ok
+ulong   (T)-A                                                          A             ok           ok           WRONG        WRONG
+ulong   (T)(A * (T)5)                                                  A             ok           ok           WRONG        WRONG
+ulong   A - (T)(uint)B                                                 A             ok           ok           WRONG        WRONG
+ulong   (A >> 13) ^ B                                                  B             ok           WRONG        ok           ok
+ulong   A - B                                                          A             ok           ok           WRONG        WRONG
+ulong   A | B                                                          A             ok           WRONG        ok           ok
+ulong   A ^ B                                                          B             ok           WRONG        ok           ok
+ulong   sub_sat(A, B)                                                  B             ok           ok           WRONG        WRONG
+ulong   (T)abs_diff(A, B)                                              A             ok           ok           WRONG        WRONG
+ulong   A * B - C                                                      C             ok           ok           WRONG        WRONG
+ulong   A + B - C                                                      C             ok           ok           WRONG        WRONG
+ulong   A - (T)(uint)B                                                 B             ok           ok           WRONG        WRONG
+long    A - B                                                          B             ok           ok           WRONG        WRONG
+long    A & B                                                          A             ok           WRONG        ok           ok
+long    A | B                                                          B             ok           WRONG        ok           ok
+long    (T)abs_diff(A, B)                                              B             ok           ok           WRONG        WRONG
+long    A * B + C                                                      A             ok           WRONG        WRONG        WRONG
+long    A * B - C                                                      A             ok           WRONG        WRONG        WRONG
+long    A - B - C                                                      A             ok           ok           WRONG        WRONG
+long    (A & B) | C                                                    A             ok           WRONG        ok           ok
+long    (A | B) & C                                                    A             ok           WRONG        ok           ok
+long    (A ^ B) & C                                                    A             ok           WRONG        ok           ok
+long    (A >> 8) & (T)0xff                                             A             WRONG        WRONG        WRONG        WRONG
+long    A * B                                                          A             ok           ok           WRONG        WRONG
+long    A & B                                                          B             ok           WRONG        ok           ok
+long    A ^ B                                                          A             ok           WRONG        ok           ok
+long    A * B + C                                                      B             ok           WRONG        ok           ok
+long    A * B - C                                                      B             ok           WRONG        ok           ok
+long    (A & B) | C                                                    B             ok           WRONG        ok           ok
+long    (A | B) & C                                                    B             ok           WRONG        ok           ok
+long    (A ^ B) & C                                                    B             ok           WRONG        ok           ok
+long    (T)-A                                                          A             ok           ok           WRONG        WRONG
+long    (T)(A * (T)5)                                                  A             ok           ok           WRONG        WRONG
+long    A - (T)(uint)B                                                 A             ok           ok           WRONG        WRONG
+long    (A >> 13) ^ B                                                  B             ok           WRONG        ok           ok
+long    A - B                                                          A             ok           ok           WRONG        WRONG
+long    A | B                                                          A             ok           WRONG        ok           ok
+long    A ^ B                                                          B             ok           WRONG        ok           ok
+long    (T)abs_diff(A, B)                                              A             ok           ok           WRONG        WRONG
+long    A * B - C                                                      C             ok           ok           WRONG        WRONG
+long    A + B - C                                                      C             ok           ok           WRONG        WRONG
+long    A - (T)(uint)B                                                 B             ok           ok           WRONG        WRONG
+# arch/bmg/16 {'ok': 1058, 'WRONG': 15, 'no build': 2, 'model': 1}
+# arch/bmg/32 {'ok': 1016, 'WRONG': 57, 'no build': 2, 'model': 1}
+# arch/dg2/16 {'ok': 1024, 'WRONG': 47, 'no build': 4, 'model': 1}
+# arch/dg2/32 {'ok': 1024, 'WRONG': 47, 'no build': 4, 'model': 1}
+
+## 2.43.11
+type    operation                                                      lane value is  conda/bmg/16 conda/bmg/32 conda/dg2/16 conda/dg2/32
+uint    (A >> 16) & 0xff                                               A             WRONG        WRONG        WRONG        WRONG
+uint    (T)(((ulong)(uint)A * (ulong)(uint)B + (ulong)(uint)C) >> 32)  A             ok           WRONG        WRONG        WRONG
+uint    (T)(char)A                                                     A             WRONG        WRONG        WRONG        WRONG
+uint    (A << 8) >> 24                                                 A             WRONG        WRONG        WRONG        WRONG
+uint    (T)(((ulong)(uint)A * (ulong)(uint)B + (ulong)(uint)C) >> 32)  B             ok           WRONG        ok           ok
+uint    (A >> 8) & 0xff                                                A             WRONG        WRONG        WRONG        WRONG
+uint    (T)as_uchar4(A).s1                                             A             WRONG        WRONG        WRONG        WRONG
+long    A - B                                                          B             ok           ok           WRONG        WRONG
+long    A & B                                                          A             ok           WRONG        ok           ok
+long    A | B                                                          B             ok           WRONG        ok           ok
+long    (T)abs_diff(A, B)                                              B             ok           ok           WRONG        WRONG
+long    A * B + C                                                      A             ok           WRONG        WRONG        WRONG
+long    A * B - C                                                      A             ok           WRONG        WRONG        WRONG
+long    A - B - C                                                      A             ok           ok           WRONG        WRONG
+long    (A & B) | C                                                    A             ok           WRONG        ok           ok
+long    (A | B) & C                                                    A             ok           WRONG        ok           ok
+long    (A ^ B) & C                                                    A             ok           WRONG        ok           ok
+long    (A >> 8) & (T)0xff                                             A             WRONG        WRONG        WRONG        WRONG
+long    A * B                                                          A             ok           ok           WRONG        WRONG
+long    A & B                                                          B             ok           WRONG        ok           ok
+long    A ^ B                                                          A             ok           WRONG        ok           ok
+long    A * B + C                                                      B             ok           WRONG        ok           ok
+long    A * B - C                                                      B             ok           WRONG        ok           ok
+long    (A & B) | C                                                    B             ok           WRONG        ok           ok
+long    (A | B) & C                                                    B             ok           WRONG        ok           ok
+long    (A ^ B) & C                                                    B             ok           WRONG        ok           ok
+long    (T)-A                                                          A             ok           ok           WRONG        WRONG
+long    (T)(A * (T)5)                                                  A             ok           ok           WRONG        WRONG
+long    A - (T)(uint)B                                                 A             ok           ok           WRONG        WRONG
+long    (A >> 13) ^ B                                                  B             ok           WRONG        ok           ok
+long    A - B                                                          A             ok           ok           WRONG        WRONG
+long    A | B                                                          A             ok           WRONG        ok           ok
+long    A ^ B                                                          B             ok           WRONG        ok           ok
+long    (T)abs_diff(A, B)                                              A             ok           ok           WRONG        WRONG
+long    A * B - C                                                      C             ok           ok           WRONG        WRONG
+long    A + B - C                                                      C             ok           ok           WRONG        WRONG
+long    A - (T)(uint)B                                                 B             ok           ok           WRONG        WRONG
+# conda/bmg/16 {'ok': 282, 'WRONG': 6, 'no build': 1}
+# conda/bmg/32 {'ok': 263, 'WRONG': 25, 'no build': 1}
+# conda/dg2/16 {'ok': 266, 'WRONG': 21, 'no build': 2}
+# conda/dg2/32 {'ok': 266, 'WRONG': 21, 'no build': 2}
+
+## master f690610, with intel_sub_group_shuffle(x, 4u)
+type    operation                                                      lane value is  mine/bmg/16  mine/bmg/32  mine/dg2/16  mine/dg2/32
+uint    (A >> 16) & 0xff                                               A             WRONG        WRONG        WRONG        WRONG
+uint    (T)(((ulong)(uint)A * (ulong)(uint)B + (ulong)(uint)C) >> 32)  A             ok           WRONG        WRONG        WRONG
+uint    (T)(((ulong)(uint)A << 32 | (ulong)(uint)B) >> 7)              A             ok           WRONG        ok           ok
+uint    (T)(char)A                                                     A             WRONG        WRONG        WRONG        WRONG
+uint    (A << 8) >> 24                                                 A             WRONG        WRONG        WRONG        WRONG
+uint    (T)(((ulong)(uint)A * (ulong)(uint)B + (ulong)(uint)C) >> 32)  B             ok           WRONG        ok           ok
+uint    (T)(((ulong)(uint)A << 32 | (ulong)(uint)B) >> 7)              B             ok           WRONG        ok           ok
+uint    (A >> 8) & 0xff                                                A             WRONG        WRONG        WRONG        WRONG
+uint    (T)as_uchar4(A).s1                                             A             WRONG        WRONG        WRONG        WRONG
+long    A - B                                                          B             ok           ok           WRONG        WRONG
+long    A & B                                                          A             ok           WRONG        ok           ok
+long    A | B                                                          B             ok           WRONG        ok           ok
+long    (T)abs_diff(A, B)                                              B             ok           ok           WRONG        WRONG
+long    A * B + C                                                      A             ok           WRONG        ok           ok
+long    A * B - C                                                      A             ok           WRONG        ok           ok
+long    A - B - C                                                      A             ok           ok           WRONG        WRONG
+long    (A & B) | C                                                    A             ok           WRONG        ok           ok
+long    (A | B) & C                                                    A             ok           WRONG        ok           ok
+long    (A ^ B) & C                                                    A             ok           WRONG        ok           ok
+long    A & B                                                          B             ok           WRONG        ok           ok
+long    A ^ B                                                          A             ok           WRONG        ok           ok
+long    sub_sat(A, B)                                                  A             ok           ok           WRONG        WRONG
+long    A * B + C                                                      B             ok           WRONG        ok           ok
+long    A * B - C                                                      B             ok           WRONG        ok           ok
+long    (A & B) | C                                                    B             ok           WRONG        ok           ok
+long    (A | B) & C                                                    B             ok           WRONG        ok           ok
+long    (A ^ B) & C                                                    B             ok           WRONG        ok           ok
+long    (T)-A                                                          A             ok           ok           WRONG        WRONG
+long    (T)(A * (T)5)                                                  A             ok           ok           WRONG        WRONG
+long    A - (T)(uint)B                                                 A             ok           ok           WRONG        WRONG
+long    (A >> 13) ^ B                                                  B             ok           WRONG        ok           ok
+long    A - B                                                          A             ok           ok           WRONG        WRONG
+long    A | B                                                          A             ok           WRONG        ok           ok
+long    A ^ B                                                          B             ok           WRONG        ok           ok
+long    sub_sat(A, B)                                                  B             ok           ok           WRONG        WRONG
+long    (T)abs_diff(A, B)                                              A             ok           ok           WRONG        WRONG
+long    A * B - C                                                      C             ok           ok           WRONG        WRONG
+long    A + B - C                                                      C             ok           ok           WRONG        WRONG
+long    A - (T)(uint)B                                                 B             ok           ok           WRONG        WRONG
+# mine/bmg/16 {'ok': 283, 'WRONG': 5, 'no build': 1}
+# mine/bmg/32 {'ok': 262, 'WRONG': 26, 'no build': 1}
+# mine/dg2/16 {'ok': 268, 'WRONG': 19, 'no build': 2}
+# mine/dg2/32 {'ok': 268, 'WRONG': 19, 'no build': 2}
+
+## byte products (dotm.py)
+               deb240/bmg   deb240/dg2   conda/bmg    conda/dg2    ppa/bmg      ppa/dg2      arch/bmg     arch/dg2
+dot4           ok           ok           ok           ok           ok           ok           ok           ok
+dot3           ok           ok           ok           ok           ok           ok           ok           ok
+dot2           ok           ok           ok           ok           ok           ok           ok           ok
+mul1           ok           ok           ok           ok           ok           ok           ok           ok
+dot4_plus5     MODEL dp4    MODEL dp4    MODEL dp4    MODEL dp4    MODEL dp4    MODEL dp4    MODEL dp4    MODEL dp4
+dot4_b4        WRONG        WRONG        WRONG        WRONG        WRONG        WRONG        WRONG        WRONG
+dot4_b0        ok           ok           ok           ok           ok           ok           ok           ok
+dot4_b0_b4     WRONG        WRONG        WRONG        WRONG        WRONG        WRONG        WRONG        WRONG
+dot4_two       ok           ok           ok           ok           ok           ok           ok           ok
+b_1_2_3_sum    WRONG        WRONG        WRONG        WRONG        WRONG        WRONG        WRONG        WRONG
+
+## OpenVINO include/mmad.cl, mmad16x16, unchanged
+deb240 bmg A signed   B signed   | k ok
+deb240 bmg A signed   B unsigned | k ok
+deb240 bmg A unsigned B signed   | k ok
+deb240 bmg A unsigned B unsigned | k ok
+deb240 dg2 A signed   B signed   | k ok
+deb240 dg2 A signed   B unsigned | k ok
+deb240 dg2 A unsigned B signed   | k ok
+deb240 dg2 A unsigned B unsigned | k ok
+conda bmg A signed   B signed   | k simd16 WRONG first at output 0 byte 0: got e0 want 6e, 1169 bytes differ
+conda bmg A signed   B unsigned | k simd16 WRONG first at output 0 byte 0: got e0 want 6e, 1276 bytes differ
+conda bmg A unsigned B signed   | k simd16 WRONG first at output 0 byte 0: got c6 want 6e, 1143 bytes differ
+conda bmg A unsigned B unsigned | k simd16 WRONG first at output 0 byte 0: got c6 want 6e, 1164 bytes differ
+conda dg2 A signed   B signed   | k simd16 WRONG first at output 0 byte 0: got e0 want 6e, 1169 bytes differ
+conda dg2 A signed   B unsigned | k simd16 WRONG first at output 0 byte 0: got e0 want 6e, 1276 bytes differ
+conda dg2 A unsigned B signed   | k simd16 WRONG first at output 0 byte 0: got c6 want 6e, 1143 bytes differ
+conda dg2 A unsigned B unsigned | k simd16 WRONG first at output 0 byte 0: got c6 want 6e, 1164 bytes differ
+ppa bmg A signed   B signed   | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1602 bytes differ
+ppa bmg A signed   B unsigned | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1694 bytes differ
+ppa bmg A unsigned B signed   | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1495 bytes differ
+ppa bmg A unsigned B unsigned | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1502 bytes differ
+ppa dg2 A signed   B signed   | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1602 bytes differ
+ppa dg2 A signed   B unsigned | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1694 bytes differ
+ppa dg2 A unsigned B signed   | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1495 bytes differ
+ppa dg2 A unsigned B unsigned | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1502 bytes differ
+arch bmg A signed   B signed   | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1602 bytes differ
+arch bmg A signed   B unsigned | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1694 bytes differ
+arch bmg A unsigned B signed   | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1495 bytes differ
+arch bmg A unsigned B unsigned | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1502 bytes differ
+arch dg2 A signed   B signed   | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1602 bytes differ
+arch dg2 A signed   B unsigned | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1694 bytes differ
+arch dg2 A unsigned B signed   | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1495 bytes differ
+arch dg2 A unsigned B unsigned | k simd16 WRONG first at output 0 byte 0: got ed want 6e, 1502 bytes differ
+
+## same, lane number unknown to the compiler
+deb240 bmg A signed   B signed   | k ok
+deb240 bmg A signed   B unsigned | k ok
+deb240 bmg A unsigned B signed   | k ok
+deb240 bmg A unsigned B unsigned | k ok
+deb240 dg2 A signed   B signed   | k ok
+deb240 dg2 A signed   B unsigned | k ok
+deb240 dg2 A unsigned B signed   | k ok
+deb240 dg2 A unsigned B unsigned | k ok
+conda bmg A signed   B signed   | k ok
+conda bmg A signed   B unsigned | k ok
+conda bmg A unsigned B signed   | k ok
+conda bmg A unsigned B unsigned | k ok
+conda dg2 A signed   B signed   | k ok
+conda dg2 A signed   B unsigned | k ok
+conda dg2 A unsigned B signed   | k ok
+conda dg2 A unsigned B unsigned | k ok
+ppa bmg A signed   B signed   | k ok
+ppa bmg A signed   B unsigned | k ok
+ppa bmg A unsigned B signed   | k ok
+ppa bmg A unsigned B unsigned | k ok
+ppa dg2 A signed   B signed   | k ok
+ppa dg2 A signed   B unsigned | k ok
+ppa dg2 A unsigned B signed   | k ok
+ppa dg2 A unsigned B unsigned | k ok
+arch bmg A signed   B signed   | k ok
+arch bmg A signed   B unsigned | k ok
+arch bmg A unsigned B signed   | k ok
+arch bmg A unsigned B unsigned | k ok
+arch dg2 A signed   B signed   | k ok
+arch dg2 A signed   B unsigned | k ok
+arch dg2 A unsigned B signed   | k ok
+arch dg2 A unsigned B unsigned | k ok
+
+## same, master f690610, broadcast written as shuffle
+mine bmg A signed   B signed   | k simd16 WRONG first at output 0 byte 0: got e0 want 6e, 1169 bytes differ
+mine bmg A signed   B unsigned | k simd16 WRONG first at output 0 byte 0: got e0 want 6e, 1276 bytes differ
+mine bmg A unsigned B signed   | k simd16 WRONG first at output 0 byte 0: got c6 want 6e, 1143 bytes differ
+mine bmg A unsigned B unsigned | k simd16 WRONG first at output 0 byte 0: got c6 want 6e, 1164 bytes differ
+mine dg2 A signed   B signed   | k simd16 WRONG first at output 0 byte 0: got e0 want 6e, 1169 bytes differ
+mine dg2 A signed   B unsigned | k simd16 WRONG first at output 0 byte 0: got e0 want 6e, 1276 bytes differ
+mine dg2 A unsigned B signed   | k simd16 WRONG first at output 0 byte 0: got c6 want 6e, 1143 bytes differ
+mine dg2 A unsigned B unsigned | k simd16 WRONG first at output 0 byte 0: got c6 want 6e, 1164 bytes differ

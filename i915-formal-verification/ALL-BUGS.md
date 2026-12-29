@@ -1,6 +1,6 @@
-# All 49 bugs in Intel GPU software found from 19 to 25 December 2026
+# All 51 bugs in Intel GPU software found from 19 to 29 December 2026
 
-State of 2026-12-25. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
+State of 2026-12-29. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
 formal model, by the driver's own code on a test kernel, or in machine code. Found and written with help
 of an AI coding assistant. Tests which trigger kernel bugs are not in this repository; kernel rules ask to keep
 them private and to hand them to maintainers who ask.
@@ -46,6 +46,8 @@ Bug 49 was already known, see its row.
 | 46 | **Halves of a 64-bit number get mixed up** inside an `if` or a loop, for example `x = (x << 32) \| next`. Newer versions, newest chips and data center | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (G) | same patch as 45 | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 47 | **Sign of an 8-bit product is taken from wide product**: `q = x * 3; q / 4`, also `p < 0` and `p == 0`. Every version, Skylake to Meteor Lake and Arc A-series | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (H) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-byte-product-sign.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 48 | **Dot product reads a 16-bit input as if it had 32 bits**, in a form Intel's own documentation does not allow. Every version, Tiger Lake and newer (Lunar Lake, Battlemage, Panther Lake only if number was in a register before) | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (I) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-dot-product-input.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 50 | **Lane number is lost when a byte of another lane's value is used**: `(sub_group_broadcast(x, 4) >> 8) & 0xff` takes lane 0. Every chip and version tested, newest source too. **OpenVINO, Intel's own AI toolkit, is hit**: its 8-bit matrix product (`mmad.cl`) comes out wrong with 2.43.10 and newer | not reported, report ready | [explanation](intel-official-compiler/6-LOST-LANE.md) | [cause and proposal](intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md), not built | [report](intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md) |
+| 51 | **64-bit minus ignores a broadcast**: `y - sub_group_broadcast(x, 0)` computes `y - x` of own lane. Tiger Lake to Arrow Lake and Arc A-series, every version tested, newest source too | not reported, report ready | [explanation](intel-official-compiler/6-LOST-LANE.md) | [cause and proposal](intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md), not built | [report](intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md) |
 
 ## Mesa, old Intel shader compiler (brw)
 

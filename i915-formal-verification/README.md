@@ -6,14 +6,15 @@ been run through a model checker. This directory runs it, and adds a second mode
 
 Run everything: `./run.sh` (Java 11+; downloads `tla2tools.jar` v1.8.0 on first run).
 
-**[ALL-BUGS.md](ALL-BUGS.md) lists all 49 bugs with their state. [CONTINUE-HERE.md](CONTINUE-HERE.md) says what is open and how to go on. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads. [HOW-TO-BE-AHEAD.md](HOW-TO-BE-AHEAD.md) says where Intel does not look.**
+**[ALL-BUGS.md](ALL-BUGS.md) lists all 51 bugs with their state. [CONTINUE-HERE.md](CONTINUE-HERE.md) says what is open and how to go on. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads. [HOW-TO-BE-AHEAD.md](HOW-TO-BE-AHEAD.md) says where Intel does not look.**
 
 ## Start here
 
-1. **Intel's own compiler (IGC) drops a minus in front of a rotated number.** `rotate(-x, k)` gives the rotate of `x`, in every version we have and in today's source. IGC folds the minus into the rotate instruction, and IGC's own documentation says that this instruction takes none. Two-line fix, built and tested alone. Another team's program shows it on a real Intel chip (TornadoVM #1339). Ready to send: `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md`.
-2. **What today's compiler source gets wrong, on which chip:** `intel-official-compiler/CURRENT-MASTER-STATUS.md`.
-3. **Linux driver xe loses track of what is in its page tables.** Six bugs with patches. The GPU can write into memory of somebody else, or faults without end. Start with `xe-pte-notes/1-BUG-AND-FIX.md`.
-4. **How TLA+ finds a bug in a driver without a GPU:** `xe-svm-stale-map/1-BUG-AND-FIX.md`. Page faults alone are fine, prefetch alone is fine, together they leave the GPU on pages which Linux has taken back. The model runs in 10 seconds. Intel found the same bug on its own and posted a repair on 22 December 2026, before us; `4-TEST-OF-INTELS-REPAIR.md` tests that repair.
+1. **Intel's own compiler (IGC) forgets from which lane a value comes, and Intel's AI toolkit OpenVINO is hit.** `(sub_group_broadcast(x, 4) >> 8) & 0xff` takes a byte of lane 0. OpenVINO's 8-bit matrix product, compiled unchanged, reads 240 bytes, all from lane 0. The cause is found, in today's source too. Ready to send: `intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md`.
+2. **Intel's own compiler (IGC) drops a minus in front of a rotated number.** `rotate(-x, k)` gives the rotate of `x`, in every version we have and in today's source. IGC folds the minus into the rotate instruction, and IGC's own documentation says that this instruction takes none. Two-line fix, built and tested alone. Another team's program shows it on a real Intel chip (TornadoVM #1339). Ready to send: `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md`.
+3. **What today's compiler source gets wrong, on which chip:** `intel-official-compiler/CURRENT-MASTER-STATUS.md`.
+4. **Linux driver xe loses track of what is in its page tables.** Six bugs with patches. The GPU can write into memory of somebody else, or faults without end. Start with `xe-pte-notes/1-BUG-AND-FIX.md`.
+5. **How TLA+ finds a bug in a driver without a GPU:** `xe-svm-stale-map/1-BUG-AND-FIX.md`. Page faults alone are fine, prefetch alone is fine, together they leave the GPU on pages which Linux has taken back. The model runs in 10 seconds. Intel found the same bug on its own and posted a repair on 22 December 2026, before us; `4-TEST-OF-INTELS-REPAIR.md` tests that repair.
 
 What the evidence is: TLA+ models checked with TLC, the driver's own code on a test kernel, machine code, a software model of an Intel GPU core, and reading of Intel's source. We ran nothing on Intel hardware; where somebody else did, it is said.
 
