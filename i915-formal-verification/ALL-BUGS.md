@@ -1,4 +1,4 @@
-# All 54 bugs found from 19 to 30 December 2026: 52 in Intel GPU software, 2 in Linux code for virtual machines
+# All 55 bugs found from 19 to 30 December 2026: 53 in Intel GPU software, 2 in Linux code for virtual machines
 
 State of 2026-12-30. Honest limits: **no GPU bug here was run on a real Intel GPU.** Each of them is shown by a
 formal model, by the driver's own code on a test kernel, or in machine code. Bugs 53 and 54 were run on unmodified,
@@ -30,6 +30,7 @@ Bug 49 was already known, see its row.
 | 13 | Page tables: shared memory plus filler pages reads zeros and loses writes | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0005-drm-xe-Reject-a-CPU-address-mirror-in-VMs-with-scrat.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
 | 14 | Page tables: a cut mapping never gets its entries | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0006-drm-xe-Don-t-skip-the-rebind-of-a-VMA-which-has-no-P.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
 | 49 | **Shared memory: a prefetch writes old pages into GPU page tables** when a GPU page fault maps same range again in between. GPU reads old data, its writes get lost. In released Linux 7.4 | **known**: Intel posted [its own repair](https://lists.freedesktop.org/archives/intel-xe/2026-December/156309.html) on 22 December, before this find. [Tested](xe-svm-stale-map/4-TEST-OF-INTELS-REPAIR.md): it is right | [explanation](xe-svm-stale-map/1-BUG-AND-FIX.md) | own [patch](xe-svm-stale-map/0001-drm-xe-Hold-range-lock-of-prefetched-ranges-until-th.patch), do not send | [steps](xe-svm-stale-map/AGENT-INSTRUCTIONS.txt) for a test report |
+| 55 | **Shared GPU: memory is taken from a virtual machine, but 1 address cache (MERT) is not told.** It can still reach memory which belongs to somebody else by then. Newest data center chip (Crescent Island), Linux 7.0 to 7.4 | not mailed, nobody else has posted it | [explanation](xe-mert-flush/1-BUG-AND-FIX.md) | [patch, 1 word, not built](xe-mert-flush/0001-drm-xe-pf-Invalidate-the-MERT-TLB-before-freeing-LM.patch) | build it, then mail |
 
 ## Linux kernel, virtual machines and storage
 

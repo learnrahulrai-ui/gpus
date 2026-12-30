@@ -1,0 +1,50 @@
+From 26f9990981e2bcf11860c1a7bdd4879bea3ced17 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 30 Dec 2026 12:49:58 +0000
+Subject: [PATCH] drm/xe/pf: Invalidate the MERT TLB before freeing LMTT pages
+ of a VF
+
+lmtt_drop_pages() clears the PDE of a VF, invalidates the TLBs and frees
+the page tables. After that, pf_provision_vf_lmem() frees the LMEM of the
+VF. But lmtt_invalidate_hw() only sends requests to the GuCs. The TLB of
+MERT is invalidated by xe_lmtt_invalidate_hw(), which came with commit
+1fc309601506 ("drm/xe/pf: Add TLB invalidation support for MERT") and is
+only used after new pages were added.
+
+The LMEM of a VF can be changed while the VF is enabled, see vram_quota in
+Documentation/ABI/testing/sysfs-driver-intel-xe-sriov. If it is set to 0,
+nothing invalidates the MERT TLB at all. If it is set to another size,
+pf_update_vf_lmtt() does, but by then the old LMEM and page tables were
+already freed. Meanwhile MERT can still use the old translation for this
+VF, and access memory which belongs to somebody else now.
+
+Use xe_lmtt_invalidate_hw() in lmtt_drop_pages(), too.
+
+This was found by an AI coding assistant (Claude Code, Anthropic), which
+looked for page tables being freed before every TLB was told. The issue
+was not triggered, and this change was not built or tested, for lack of
+the hardware (Crescent Island). A TLA+ model of the sequence reaches the
+access to foreign memory without, and not with this change.
+
+Fixes: 1fc309601506 ("drm/xe/pf: Add TLB invalidation support for MERT")
+Cc: stable@vger.kernel.org # v7.0+
+---
+ drivers/gpu/drm/xe/xe_lmtt.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_lmtt.c b/drivers/gpu/drm/xe/xe_lmtt.c
+index ea2a3eeefccd..455185c44aca 100644
+--- a/drivers/gpu/drm/xe/xe_lmtt.c
++++ b/drivers/gpu/drm/xe/xe_lmtt.c
+@@ -395,7 +395,7 @@ static void lmtt_drop_pages(struct xe_lmtt *lmtt, unsigned int vfid)
+ 		return;
+ 
+ 	lmtt_write_pte(lmtt, pd, LMTT_PTE_INVALID, vfid);
+-	lmtt_invalidate_hw(lmtt);
++	xe_lmtt_invalidate_hw(lmtt);
+ 
+ 	lmtt_assert(lmtt, pd->level > 0);
+ 	lmtt_assert(lmtt, pt->level == pd->level - 1);
+-- 
+2.43.0
+

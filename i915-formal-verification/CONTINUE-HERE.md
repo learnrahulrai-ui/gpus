@@ -10,10 +10,11 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 
 | Open this | For |
 |---|---|
-| `ALL-BUGS.md` | all 54 bugs, state of each, links to explanation, patch, steps |
+| `ALL-BUGS.md` | all 55 bugs, state of each, links to explanation, patch, steps |
 | `xe-svm-stale-map/` | prefetch writes old pages into GPU page tables. Found with TLA+, but Intel posted own repair on 22 December, before us. Test report for them is ready |
 | `HOW-TO-BE-AHEAD.md` | why Intel found that bug too, where they do not look, and what follows for next hunt |
-| `vsock-virtual-machines/` | **newest (30 December, afternoon):** 2 faults between a virtual machine and its host, shown on released kernels. A normal update 6.18.0 to 6.18.71 breaks programs |
+| `xe-mert-flush/` | **newest (30 December, 12:50 UTC):** Intel driver, 1 GPU shared by virtual machines. Memory goes back while 1 address cache still knows it. Patch of 1 word |
+| `vsock-virtual-machines/` | **30 December, 12:30 UTC:** 2 faults between a virtual machine and its host, shown on released kernels. A normal update 6.18.0 to 6.18.71 breaks programs |
 | `intel-official-compiler/PACKED-PAIR-REPORT-FOR-INTEL.md` | **morning of 30 December:** 64-bit numbers are built from wrong registers since release 2.44.0, commit is known. Report ready |
 | `intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md` | **widest (29 December):** compiler loses lane number, OpenVINO is hit. Report ready |
 | `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md` | ready report: rotate drops a minus |
@@ -44,6 +45,7 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 10. Other compiler bugs, 1 issue at a time. All reports are written since 30 December, folder `intel-official-compiler/`: `BYTE-SWAP`, `LOST-MINUS`, `CLUSTERED-REDUCTION`, `PIECES-IN-PLACE`, `BYTE-PRODUCT-SIGN`, `ADD-SAT`, `DOT-PRODUCT`, `BROADCAST`, each with `-REPORT-FOR-INTEL.md`. Bugs 19 and 20 have no report.
 
 **Agent can do these**
+- Shared GPU (bug 55): build `xe-mert-flush/0001-...patch` (needs `CONFIG_PCI_IOV`). Other files of same area were not read yet: `hunt-logs/storage-and-virtual-machines.md`
 - vsock (bug 53): build `vsock-virtual-machines/DRAFT-0001-...patch` as a module against ready-made headers and run private test in QEMU, a few minutes. Bug 54: write repair (end marks inside of shared memory). Human said: no builds unless they ask
 - Packed pair (bug 52): build `draft-fix/DRAFT-packed-pair.patch` and test it with `swz.py`, `imgsym.py`, `natz.py` and tests Q1, Q2. Human said: no builds unless they ask
 0. Lost lane (bugs 50, 51): build proposed repair in `LOST-LANE-REPORT-FOR-INTEL.md` and test it with `tools/intel-compiler-fuzzer/lane.py`, `dotm.py`, `ovmmad.py`. Find cause of "also wrong" cases there (64-bit multiply). Human said: no builds unless they ask.
