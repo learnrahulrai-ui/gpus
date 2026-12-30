@@ -13,7 +13,7 @@ Build: IGC master `f690610`, LLVM 17 (IGC's build guide lists it as the producti
 | rotate of, or by, a hand-written absolute value | wrong | wrong | wrong | right |
 | minus lost inside `if` (M1, M2) | wrong | wrong | wrong | right |
 | clustered reduction inside `if` (C1) | wrong | wrong | wrong | right |
-| bytes of two numbers mixed inside `if` | wrong | wrong | wrong | right |
+| bytes of two numbers mixed inside `if` (39 of 300 random choices, for example `(q.x, p.w, q.y, p.z)`) | wrong | wrong | wrong | right |
 | 64-bit halves in a loop (H2) | wrong | wrong | right | right |
 | sign or zero test of an 8-bit product (K1, K2) | right | right | wrong | right |
 | dot product with a 16-bit input (D1) | see note | see note | wrong in our model | right |

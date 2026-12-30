@@ -155,3 +155,9 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - First test with sampler and with read-and-write images: right, because there the vector goes through a conversion which the shortcut refuses.
 - Not affected although written by hand too: `BitcastSearch()` (its vector is read by a bitcast, so nothing is left out).
 - Issue list of IGC read on 30 December: nobody reported it. Newest issue: 526.
+
+## 30 December, evening: reports for all other compiler bugs
+- 8 reports written. Every quoted line of machine code was compared with fresh dumps (32 of 32 found). Every example number comes from running compiled programs in the model.
+- Corrected on the way: `add_sat(x, x)` is wrong for every x except 0, not only for negative ones; cause shown in dumps (guard `x > 0` is gone after optimization). Clustered reduction: 32-bit `mul` is right, 64-bit `add` is right on Battlemage. Mixed bytes of 2 numbers: 107 of 300 random choices wrong with 2.40.14, 2.43.10, 2.44.5; 39 of 300 with 2.43.11 and master.
+- All 9 drafts apply to IGC 17a09073.
+- Table of all check tests, 5 versions, 3 chips, 16 and 32 lanes: every control test right everywhere.

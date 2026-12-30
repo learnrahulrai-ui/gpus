@@ -17,6 +17,8 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 | `intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md` | **widest (29 December):** compiler loses lane number, OpenVINO is hit. Report ready |
 | `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md` | ready report: rotate drops a minus |
 | `intel-official-compiler/CURRENT-MASTER-STATUS.md` | what today's Intel compiler gets wrong, on which chip. Raw numbers: `raw-results-2026-12-25.txt` |
+| `NOT-JUST-A-SMALL-BUG.md` | answers with numbers when somebody says "this is just ...", and what is still weak |
+| `WHERE-TO-HUNT-IN-LINUX.md` | Linux places which need no hardware, best for this human first |
 | `KEEP-HUNTING.md` | open leads, places already searched, tools |
 | `hunt-logs/` | diary with times |
 | `network-hunt/NETWORK-HUNT.md` | instructions for a hunt in Linux networking code, with a packed tool kit |
@@ -37,7 +39,7 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 6. Tell Intel that their prefetch repair passes our test: `xe-svm-stale-map/AGENT-INSTRUCTIONS.txt`. **Own prefetch patch is not sent.**
 7. Page tables (bugs 9 to 14), 6 patches: `xe-pte-notes/AGENT-INSTRUCTIONS.txt`. An engineer at Intel (Baoli Zhang) repaired a neighbour of bug 11 on 23 December ([mail](https://lists.freedesktop.org/archives/intel-xe/2026-December/156551.html)). Not same bug, but they are close.
 8. TLB timeout (bug 3) version 2, GPU cache (bug 5), reply credits again (bug 4), video memory (bugs 6 to 8): files in column "steps" of `ALL-BUGS.md`.
-9. Other compiler bugs, 1 issue at a time.
+9. Other compiler bugs, 1 issue at a time. All reports are written since 30 December, folder `intel-official-compiler/`: `BYTE-SWAP`, `LOST-MINUS`, `CLUSTERED-REDUCTION`, `PIECES-IN-PLACE`, `BYTE-PRODUCT-SIGN`, `ADD-SAT`, `DOT-PRODUCT`, `BROADCAST`, each with `-REPORT-FOR-INTEL.md`. Bugs 19 and 20 have no report.
 
 **Agent can do these**
 - Packed pair (bug 52): build `draft-fix/DRAFT-packed-pair.patch` and test it with `swz.py`, `imgsym.py`, `natz.py` and tests Q1, Q2. Human said: no builds unless they ask

@@ -346,5 +346,5 @@ But this input is not a number, it is four bytes side by side.
 
 # Small ones (do not report first)
 
-- `add_sat(x, x)` with 64-bit numbers ("add, but stop at limit"): every negative number gives garbage, in builds with newest LLVM (Ubuntu graphics archive, Arch). Reason: step in `CustomSafeOptPass.cpp` turns "if first is false, do not look at second" into plain "and". Newer LLVM trusts that "and" too much.
+- `add_sat(x, x)` with 64-bit numbers ("add, but stop at limit"): every number except 0 is wrong, `add_sat(7, 7)` gives 9223372036854775807, in builds with newest LLVM (Ubuntu graphics archive, Arch). (Corrected on 30 December, this page said "every negative number".) Reason: step in `CustomSafeOptPass.cpp` turns "if first is false, do not look at second" into plain "and". Newer LLVM trusts that "and" too much.
 - `mad_sat(x, 0, z)` with negative 64-bit x gives smallest number instead of z. Comes from a public helper library.
