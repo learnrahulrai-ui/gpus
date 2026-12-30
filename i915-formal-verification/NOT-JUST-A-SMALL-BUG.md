@@ -62,5 +62,6 @@ Then 3 things must be there: a normal input, a wrong output, and a person who ge
 
 ## Bots
 
-- Mails from Patchwork, CI, LGCI and sashiko-bot need no answer. Read them. Only act if a bot names a real fault.
+- Mails from Patchwork, CI, LGCI and sashiko-bot need no answer on graphics lists. Read them. Only act if a bot names a real fault.
+- **Networking is different:** its rules (`Documentation/process/maintainer-netdev.rst`) expect an answer on list to every review by a bot. Who does not want that should not send patches there.
 - A bot cannot dismiss a wrong number.

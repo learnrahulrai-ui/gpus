@@ -18,13 +18,18 @@ Rule for every place: wrong thing happens while machine is healthy, input is nor
 | 10 | **File copies between computers**, `fs/nfs/delegation.c`, `fs/smb/client` | large | program reads old text although another computer has written new text | server and client in same virtual machine |
 | 11 | **Several network ways at same time**, `net/mptcp` | 19080 | fast way is free, data waits on slow way | `packetdrill` |
 | 12 | **Wi-Fi rules**, `net/mac80211` | large | sender and receiver disagree about order of packets | `mac80211_hwsim` makes fake Wi-Fi cards |
+| 13 | **Models inside Linux** ("runtime verification"), `kernel/trace/rv` | small | not a bug hunt: you give Linux a rule, and it reports when that rule is broken. 18 such rules are in it | runs on any computer |
+| 14 | **Virtual machines on AMD or Intel**, `arch/x86/kvm` | large | guest is told a wrong state although host knows right one | `selftests/kvm`; processor needs `AMD-V` or `VT-x` |
 
-## Best for you, in this order
+## Best order
 
-1. **Nr 1 and 2.** Maintainer of GPU job scheduler and of `drm_gpusvm.c` is Matthew Brost at Intel, who already answers your patches. Small code. Method is same as for bug 1 (sleeping worker) and bug 49 (old pages).
-2. **Nr 3 and 4.** Used by all GPU makers, so a find counts for Intel, AMD and Nvidia at same time.
-3. **Nr 6.** Same kind as bug 4 (room for replies is never given back).
-4. **Nr 7.** Smallest code of all. A full TLA+ model of it is possible.
+1. **Nr 5, if you have an AMD or NVIDIA graphics chip.** `amdgpu`, `nouveau` and `xe` all use these limits. So our 3 finished patches in `dmem-protection/` can be proven on such a chip. Look for a line with `vram` in `/sys/fs/cgroup/dmem.capacity`.
+2. **Nr 1 and 2.** Maintainer of GPU job scheduler and of `drm_gpusvm.c` is Matthew Brost at Intel, who already answers patches from here. Small code. `amdgpu` and `nouveau` use this scheduler too, so a real chip can test it. Method is same as for bug 1 (sleeping worker) and bug 49 (old pages).
+3. **Nr 3 and 4.** Used by all GPU makers, so a find counts for Intel, AMD and NVIDIA at same time. A laptop with 2 graphics chips can test nr 3 for real.
+4. **Nr 13.** Best fit for TLA+ knowledge.
+5. **Nr 6 and 7.** Nr 6 is same kind as bug 4 (room for replies is never given back). Nr 7 is smallest code of all, a full TLA+ model of it is possible.
+
+NVIDIA chips have a new driver in Rust, `drivers/gpu/nova-core`. It is young and has a public list of tasks, `Documentation/gpu/nova/core/todo.rst`, some for beginners.
 
 ## BPF
 
@@ -35,6 +40,7 @@ BPF lets small programs run inside Linux. It needs no hardware, right. It is a b
 
 ## Do not hunt here
 
+- Networking (nr 11 and 12), if you do not want to talk to bots: its rules expect an answer to every review by a bot.
 - Readers of network packets and of disk formats: automatic testers find these faults.
 - Code after an error, switch-off, sleep and wake-up: banned list, and static tools do it.
 - Drivers for hardware you do not have.
