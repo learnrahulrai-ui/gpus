@@ -35,7 +35,7 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 **Only human can do these** (in this order; human also has a file `SEND-GIFTS.md` with ready mail texts)
 1. Userptr (bug 2): answer Matthew Brost's mail of 28 December, then send version 2: `xe-userptr-tlb/AGENT-INSTRUCTIONS-v2.txt`. New text of 30 December, it answers that mail.
 2. Packed pair (bug 52): post `intel-official-compiler/PACKED-PAIR-REPORT-FOR-INTEL.md` as an issue. It is a fault of newest releases, so tell them early. Tests Q1 and Q2 of `INTEL-COMPILER-CHECK.md` show it on Lunar Lake, Battlemage, Panther Lake with IGC 2.44.
-3. Virtual machines (bug 54): send `vsock-virtual-machines/SEQPACKET-REPORT.txt` as plain text mail. It needs no patch. Bug 53 needs a built and tested patch before.
+3. Virtual machines (bug 54): send `vsock-virtual-machines/SEQPACKET-REPORT.txt` as plain text mail. It needs no patch. Bug 53 has a tested patch: `vsock-virtual-machines/AGENT-INSTRUCTIONS.txt`. Bug 55 has a patch which compiles: `xe-mert-flush/`.
 4. Lost lane (bugs 50, 51): post `intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md` as an issue. On a laptop with Intel graphics first run `intel-official-compiler/INTEL-COMPILER-CHECK.md` (tests L1, L2, L3).
 5. Page-fault worker (bug 1): answer mail of 24 December, then send version 2: `xe-multi-queue/version-2/AGENT-INSTRUCTIONS.txt`.
 6. Rotate (bug 15): post `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md` as an issue of its own.
@@ -45,8 +45,8 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 10. Other compiler bugs, 1 issue at a time. All reports are written since 30 December, folder `intel-official-compiler/`: `BYTE-SWAP`, `LOST-MINUS`, `CLUSTERED-REDUCTION`, `PIECES-IN-PLACE`, `BYTE-PRODUCT-SIGN`, `ADD-SAT`, `DOT-PRODUCT`, `BROADCAST`, each with `-REPORT-FOR-INTEL.md`. Bugs 19 and 20 have no report.
 
 **Agent can do these**
-- Shared GPU (bug 55): build `xe-mert-flush/0001-...patch` (needs `CONFIG_PCI_IOV`). Other files of same area were not read yet: `hunt-logs/storage-and-virtual-machines.md`
-- vsock (bug 53): build `vsock-virtual-machines/DRAFT-0001-...patch` as a module against ready-made headers and run private test in QEMU, a few minutes. Bug 54: write repair (end marks inside of shared memory). Human said: no builds unless they ask
+- Shared GPU: other files of same area were not read yet, see `hunt-logs/storage-and-virtual-machines.md`
+- vsock (bug 54): write a repair (end marks inside of shared memory) and test it as in `tools/ready-made-kernel/`. Repair of bug 53 is tested and ready
 - Packed pair (bug 52): build `draft-fix/DRAFT-packed-pair.patch` and test it with `swz.py`, `imgsym.py`, `natz.py` and tests Q1, Q2. Human said: no builds unless they ask
 0. Lost lane (bugs 50, 51): build proposed repair in `LOST-LANE-REPORT-FOR-INTEL.md` and test it with `tools/intel-compiler-fuzzer/lane.py`, `dotm.py`, `ovmmad.py`. Find cause of "also wrong" cases there (64-bit multiply). Human said: no builds unless they ask.
 1. `tools/intel-compiler-fuzzer/finds-2026-12-24/`: 23 small kernels which still fail with all draft fixes. Widest first: `night1-11500549`, `e-5020990`, `mdg2-9513390`, `e-5022761`, `e-5017105`. Same wrong numbers with every compiler build, so check own model and own calculation before blaming Intel.

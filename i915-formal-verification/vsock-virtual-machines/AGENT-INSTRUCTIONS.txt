@@ -1,0 +1,16 @@
+Send the vsock finds (bugs 53, 54). For a coding agent. The agent never sends and never signs, the human does.
+
+1. Look for news in a browser: https://lore.kernel.org/netdev/?q=vsock and https://lore.kernel.org/virtualization/?q=vsock
+   If somebody has posted the same, STOP and tell the human.
+2. Bug 54 first, it is only a report: SEQPACKET-REPORT.txt. Get the addresses with
+   scripts/get_maintainer.pl -f net/vmw_vsock/virtio_transport_common.c . The human reads it and sends it as plain text mail.
+3. Bug 53, a patch: 0001-vsock-virtio-don-t-wait-for-more-data-than-the-peer-.patch
+   git clone https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git && cd net
+   git am PATH/0001-vsock-virtio-*.patch        must apply. If not, STOP.
+   HUMAN: git commit --amend --reset-author -s  this puts the human's own name in and signs. No agent may do that.
+   git format-patch -1 --subject-prefix='PATCH net' && scripts/checkpatch.pl --strict 0001-*.patch      0 errors, 0 warnings
+   scripts/get_maintainer.pl 0001-*.patch       these people and lists get the mail
+   HUMAN: git send-email --to netdev@vger.kernel.org --cc ... 0001-*.patch
+4. An automatic reviewer (sashiko) and people answer on the list. On netdev the author is expected to answer. New versions
+   at most once in 24 hours.
+5. Never remove the lines which say that an AI helped. Tests are private; offer them if a maintainer asks.

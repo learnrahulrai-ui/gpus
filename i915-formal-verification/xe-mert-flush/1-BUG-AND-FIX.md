@@ -51,7 +51,7 @@ Titles of 8 months of Intel's list (until 30 December) with LMTT or MERT: 11. No
 
 ## Honest limits
 
-- Not triggered, not built, not tested. This chip is not in normal shops.
+- Not triggered and not run. Patch compiles, and in compiled code `xe_lmtt_drop_pages()` calls the full flush. This chip is not in normal shops.
 - Which accesses go through MERT is not written in driver source. Its interrupt is called `SOC_H2DMEMINT` and its error message "VF LMTT fault", so accesses of virtual machines go through it. An engineer at Intel knows for sure.
 - If a full flush by GuC also reached MERT, there would be no fault. But then its authors would not have needed an own flush.
 - Found with help of an AI coding assistant.

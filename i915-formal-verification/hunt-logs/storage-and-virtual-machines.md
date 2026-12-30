@@ -22,6 +22,11 @@ Times are UTC.
 - `lmtt_leaf_pt()` shifts its address with the level of the next table. Only an assertion uses it after that.
 - Not read yet: `xe_gt_sriov_pf_policy.c`, `xe_sriov_vf_ccs.c`, `xe_guc_relay.c`, `xe_gt_sriov_pf_service.c`, most of `xe_gt_sriov_pf_config.c`, `xe_memirq.c`.
 
+## 30 December 2026, 13:30 UTC: repairs built
+
+- Bug 53: only 1 module built, with gcc 14 against ready-made headers of 7.4 (3 compiler options which gcc 14 does not know were dropped by a small wrapper). Without patch: hangs. With patch: woken after 0.012 s. Linux's own `vsock_test`: 45 of 45 pass both times.
+- Bug 55: `xe_lmtt.c` compiles, `xe_lmtt_drop_pages()` now calls `xe_lmtt_invalidate_hw()` in machine code.
+
 ## Not yet looked at
 
 ublk (3495 changed lines), zram (1898), zoned storage (1800), guest_memfd (1159), virtio_ring (1128), md-llbitmap (971), iomap buffered I/O (907), zloop (836), iocost (529).

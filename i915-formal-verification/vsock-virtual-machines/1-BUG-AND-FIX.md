@@ -43,7 +43,15 @@ Nobody ever moves again. Exact border: with 256 KB as wake-up mark it works, wit
 
 **It was repaired before.** In December 2023 authors closed another way into this hang and wrote: *"Otherwise mutual hungup for tx/rx is possible"* ([commit 0fe179896811](https://github.com/torvalds/linux/commit/0fe1798968115488c0c02f4633032a015b1faf97)). January 2026 opened a new way ([commit 8ee784fdf006](https://github.com/torvalds/linux/commit/8ee784fdf006cbe8739cfa093f54d326cbf54037)).
 
-**Repair (draft):** wake receiver when everything has arrived that its sender is able to send. TCP has such a rule already (`tcp_epollin_ready()`). File `DRAFT-0001-...patch`, 16 new lines, 2 removed. `checkpatch.pl --strict` complains only about a missing signature, which a human has to add.
+**Repair (built and tested on kernel 7.4):** wake receiver when everything has arrived that its sender is able to send. TCP has such a rule already (`tcp_epollin_ready()`). File `0001-vsock-virtio-...patch`, 16 new lines, 2 removed. `checkpatch.pl --strict` complains only about a missing signature, which a human has to add.
+
+**Test of repair:** same kernel 7.4, same compiler, only this patch differs.
+
+| | without patch | with patch |
+|---|---|---|
+| receiver asks for 512 KB, sender has 256 KB | never woken | **woken after 0.012 s** |
+| 5 control cases | right | right |
+| Linux's own 45 tests for vsock | all pass | all pass |
 
 **Proof:** model `Room.tla`, all sizes from 1 to 5 for each room, for wake-up mark and for reading.
 
@@ -82,7 +90,7 @@ Nobody tells sender about rule 2. There is no field for it.
 
 - Tests ran inside of 1 computer (`vsock_loopback`), in an emulated machine. Same code serves real virtual machines, but that was not run.
 - Bug 53 needs a program which asks for more than sender's room before it wakes up (`SO_RCVLOWAT`). No real program that is hit is known to me.
-- **Draft repair was not built and not run.** Human said: no builds unless they ask.
+- Repair of bug 53 was tested in an emulated machine over `vsock_loopback`, not between a real virtual machine and its host. Bug 54 has no repair yet.
 - A suspicion that a bigger room makes data slower was measured and is **not** confirmed: 81, 82, 86, 86 MB/s for 256, 512, 1024, 4096 KB.
 - I believed that `recv()` hangs as well. That was wrong. Test showed it: only `poll()`, `select()` and `epoll` do.
 - Another patch from December 2026 ("wait for EOM before reporting SEQPACKET readable") changes same lines. If that is merged before ours, draft has to be adapted.

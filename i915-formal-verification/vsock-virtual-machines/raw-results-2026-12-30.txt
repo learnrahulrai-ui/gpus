@@ -111,3 +111,29 @@ D  control: C as a stream                2000/2000  2000/2000 76 %           non
 E  control: 100 messages of 2000 bytes   100/100    100/100   76 %           none
 F  comparison: B over a Unix socket      456/456    456/456   -              none
 exit code 1
+
+=== 30 December, 13:30 UTC: module vmw_vsock_virtio_transport_common built from 7.4 source, without and with our patch, loaded into kernel 7.4
+
+--- without patch
+kernel 7.4.0-070400-generic
+
+1. Is the receiver ever woken? (receiver buffer / sender buffer / wake at)
+poll()  1024 KB / default / 512 KB           NEVER WOKEN in 4 s; 256 KB sent, sender waits too
+recv()  1024 KB / default / 512 KB           woken after 0.323 s
+poll()  1024 KB / 1024 KB / 512 KB  control  woken after 0.008 s
+recv()  1024 KB / 1024 KB / 512 KB  control  woken after 0.320 s
+poll()  1024 KB / default / 256 KB  control  woken after 0.006 s
+poll()  1024 KB / default / 512 KB  over TCP woken after 0.017 s
+Linux's own tests (tools/testing/vsock/vsock_test): 45 ok, client exit 0, server exit 0
+
+--- WITH PATCH
+kernel 7.4.0-070400-generic
+
+1. Is the receiver ever woken? (receiver buffer / sender buffer / wake at)
+poll()  1024 KB / default / 512 KB           woken after 0.012 s
+recv()  1024 KB / default / 512 KB           woken after 0.325 s
+poll()  1024 KB / 1024 KB / 512 KB  control  woken after 0.008 s
+recv()  1024 KB / 1024 KB / 512 KB  control  woken after 0.320 s
+poll()  1024 KB / default / 256 KB  control  woken after 0.006 s
+poll()  1024 KB / default / 512 KB  over TCP woken after 0.018 s
+Linux's own tests (tools/testing/vsock/vsock_test): 45 ok, client exit 0, server exit 0

@@ -1,8 +1,8 @@
-From 2580460a9680154abdfab82c0d2472769d58fa13 Mon Sep 17 00:00:00 2001
+From 6ff36d83ba7babafb1615ac0d0d8591d3e64946b Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
 Date: Wed, 30 Dec 2026 12:31:18 +0000
-Subject: [DRAFT PATCH net] vsock/virtio: don't wait for more data than the
- peer can send
+Subject: [PATCH net] vsock/virtio: don't wait for more data than the peer can
+ send
 
 SO_RCVLOWAT can be anything up to the size of our own buffer, see
 vsock_set_rcvlowat(). That was fine as long as the peer could fill all of
@@ -37,8 +37,9 @@ receiver is woken up earlier than necessary, which is allowed.
 The hang happens each time with vsock_loopback on unmodified v6.18.71,
 v7.0-rc4 and v7.4, and never on v6.18 (Ubuntu mainline builds in QEMU). A
 TLA+ model of both sides with all combinations of small buffer sizes
-hangs without and passes with this change. The change itself was not
-built or run yet.
+hangs without and passes with this change. With it on top of v7.4, the
+receiver is woken up, and all 45 tests of tools/testing/vsock/vsock_test
+pass over vsock_loopback, as they do without it.
 
 This was found by an AI coding assistant (Claude Code, Anthropic), which
 searched for code relying on rules that recent commits have changed. The
