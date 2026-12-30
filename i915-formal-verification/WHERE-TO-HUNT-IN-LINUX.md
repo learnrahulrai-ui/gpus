@@ -47,7 +47,7 @@ NVIDIA chips have a new driver in Rust, `drivers/gpu/nova-core`. It is young and
 |---|---|---|---|---|---|
 | V1 | **Memory map of a guest**, `arch/x86/kvm/mmu`, `virt/kvm` | 25662 | host moves a page while guest map is made, guest uses old page. Same kind as bugs 2 and 49 | `selftests/kvm`, processor with `AMD-V` or `VT-x` | Sean Christopherson, Paolo Bonzini |
 | V2 | **Who wrote which page**, `virt/kvm/dirty_ring.c` and dirty log | small | guest writes a page, nobody notes it. After a move to another computer guest has old data | `dirty_log_test` | same |
-| V3 | **Host and guest talk**, `drivers/vhost`, `drivers/virtio` | 13864 | each side believes that other side needs no wake-up | `tools/virtio` | Michael S. Tsirkin, Jason Wang, Eugenio Pérez |
+| V3 | **Host and guest talk**, `drivers/vhost`, `drivers/virtio` | 13864 (vhost) | each side believes that other side needs no wake-up | `tools/virtio` | Michael S. Tsirkin, Jason Wang, Eugenio Pérez |
 | V4 | **Messages between host and guest**, `net/vmw_vsock` | 11462 | room is counted wrong. Same kind as bug 4 | `vsock_loopback`, `tools/testing/vsock` | Stefan Hajnoczi, Stefano Garzarella |
 | V5 | **Shared folder of host and guest**, `fs/fuse/virtio_fs.c` | small | guest reads old text | QEMU | German Maglione, Vivek Goyal, Stefan Hajnoczi, Miklos Szeredi |
 
