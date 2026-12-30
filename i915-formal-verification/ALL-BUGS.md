@@ -1,7 +1,8 @@
-# All 52 bugs in Intel GPU software found from 19 to 30 December 2026
+# All 54 bugs found from 19 to 30 December 2026: 52 in Intel GPU software, 2 in Linux code for virtual machines
 
-State of 2026-12-30. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
-formal model, by the driver's own code on a test kernel, or in machine code. Found and written with help
+State of 2026-12-30. Honest limits: **no GPU bug here was run on a real Intel GPU.** Each of them is shown by a
+formal model, by the driver's own code on a test kernel, or in machine code. Bugs 53 and 54 were run on unmodified,
+released kernels. Found and written with help
 of an AI coding assistant. Tests which trigger kernel bugs are not in this repository; kernel rules ask to keep
 them private and to hand them to maintainers who ask.
 
@@ -29,6 +30,13 @@ Bug 49 was already known, see its row.
 | 13 | Page tables: shared memory plus filler pages reads zeros and loses writes | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0005-drm-xe-Reject-a-CPU-address-mirror-in-VMs-with-scrat.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
 | 14 | Page tables: a cut mapping never gets its entries | not mailed | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0006-drm-xe-Don-t-skip-the-rebind-of-a-VMA-which-has-no-P.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
 | 49 | **Shared memory: a prefetch writes old pages into GPU page tables** when a GPU page fault maps same range again in between. GPU reads old data, its writes get lost. In released Linux 7.4 | **known**: Intel posted [its own repair](https://lists.freedesktop.org/archives/intel-xe/2026-December/156309.html) on 22 December, before this find. [Tested](xe-svm-stale-map/4-TEST-OF-INTELS-REPAIR.md): it is right | [explanation](xe-svm-stale-map/1-BUG-AND-FIX.md) | own [patch](xe-svm-stale-map/0001-drm-xe-Hold-range-lock-of-prefetched-ranges-until-th.patch), do not send | [steps](xe-svm-stale-map/AGENT-INSTRUCTIONS.txt) for a test report |
+
+## Linux kernel, virtual machines and storage
+
+| nr | bug | state | explanation | patch or report | steps |
+|---|---|---|---|---|---|
+| 53 | **vsock: sender and receiver wait for each other forever.** Sender may only use its own room since January 2026, receiver still sleeps until more than that is there. Ran on 6.18.71, 7.0-rc4, 7.4; 6.18.0 is right | not mailed, nobody else has posted it | [explanation](vsock-virtual-machines/1-BUG-AND-FIX.md) | [draft patch, not built](vsock-virtual-machines/DRAFT-0001-vsock-virtio-don-t-wait-for-more-data-than-the-peer-can-send.patch) | build it, run test, then mail |
+| 54 | **vsock: 456 small messages accepted, 0 delivered, connection closed**, with normal settings and 17 % of promised room. Ran on 6.18.71 and 7.4; 6.18.0 and 7.0-rc4 are right | not mailed. Its cause is known to authors, its effect is not written anywhere | [explanation](vsock-virtual-machines/1-BUG-AND-FIX.md) | [report](vsock-virtual-machines/SEQPACKET-REPORT.txt) | human sends report |
 
 ## Intel's official compiler (IGC)
 

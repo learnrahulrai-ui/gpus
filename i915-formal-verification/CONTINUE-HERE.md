@@ -10,10 +10,11 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 
 | Open this | For |
 |---|---|
-| `ALL-BUGS.md` | all 52 bugs, state of each, links to explanation, patch, steps |
+| `ALL-BUGS.md` | all 54 bugs, state of each, links to explanation, patch, steps |
 | `xe-svm-stale-map/` | prefetch writes old pages into GPU page tables. Found with TLA+, but Intel posted own repair on 22 December, before us. Test report for them is ready |
 | `HOW-TO-BE-AHEAD.md` | why Intel found that bug too, where they do not look, and what follows for next hunt |
-| `intel-official-compiler/PACKED-PAIR-REPORT-FOR-INTEL.md` | **newest (30 December):** 64-bit numbers are built from wrong registers since release 2.44.0, commit is known. Report ready |
+| `vsock-virtual-machines/` | **newest (30 December, afternoon):** 2 faults between a virtual machine and its host, shown on released kernels. A normal update 6.18.0 to 6.18.71 breaks programs |
+| `intel-official-compiler/PACKED-PAIR-REPORT-FOR-INTEL.md` | **morning of 30 December:** 64-bit numbers are built from wrong registers since release 2.44.0, commit is known. Report ready |
 | `intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md` | **widest (29 December):** compiler loses lane number, OpenVINO is hit. Report ready |
 | `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md` | ready report: rotate drops a minus |
 | `intel-official-compiler/CURRENT-MASTER-STATUS.md` | what today's Intel compiler gets wrong, on which chip. Raw numbers: `raw-results-2026-12-25.txt` |
@@ -33,15 +34,17 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 **Only human can do these** (in this order; human also has a file `SEND-GIFTS.md` with ready mail texts)
 1. Userptr (bug 2): answer Matthew Brost's mail of 28 December, then send version 2: `xe-userptr-tlb/AGENT-INSTRUCTIONS-v2.txt`. New text of 30 December, it answers that mail.
 2. Packed pair (bug 52): post `intel-official-compiler/PACKED-PAIR-REPORT-FOR-INTEL.md` as an issue. It is a fault of newest releases, so tell them early. Tests Q1 and Q2 of `INTEL-COMPILER-CHECK.md` show it on Lunar Lake, Battlemage, Panther Lake with IGC 2.44.
-3. Lost lane (bugs 50, 51): post `intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md` as an issue. On a laptop with Intel graphics first run `intel-official-compiler/INTEL-COMPILER-CHECK.md` (tests L1, L2, L3).
-4. Page-fault worker (bug 1): answer mail of 24 December, then send version 2: `xe-multi-queue/version-2/AGENT-INSTRUCTIONS.txt`.
-5. Rotate (bug 15): post `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md` as an issue of its own.
-6. Tell Intel that their prefetch repair passes our test: `xe-svm-stale-map/AGENT-INSTRUCTIONS.txt`. **Own prefetch patch is not sent.**
-7. Page tables (bugs 9 to 14), 6 patches: `xe-pte-notes/AGENT-INSTRUCTIONS.txt`. An engineer at Intel (Baoli Zhang) repaired a neighbour of bug 11 on 23 December ([mail](https://lists.freedesktop.org/archives/intel-xe/2026-December/156551.html)). Not same bug, but they are close.
-8. TLB timeout (bug 3) version 2, GPU cache (bug 5), reply credits again (bug 4), video memory (bugs 6 to 8): files in column "steps" of `ALL-BUGS.md`.
-9. Other compiler bugs, 1 issue at a time. All reports are written since 30 December, folder `intel-official-compiler/`: `BYTE-SWAP`, `LOST-MINUS`, `CLUSTERED-REDUCTION`, `PIECES-IN-PLACE`, `BYTE-PRODUCT-SIGN`, `ADD-SAT`, `DOT-PRODUCT`, `BROADCAST`, each with `-REPORT-FOR-INTEL.md`. Bugs 19 and 20 have no report.
+3. Virtual machines (bug 54): send `vsock-virtual-machines/SEQPACKET-REPORT.txt` as plain text mail. It needs no patch. Bug 53 needs a built and tested patch before.
+4. Lost lane (bugs 50, 51): post `intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md` as an issue. On a laptop with Intel graphics first run `intel-official-compiler/INTEL-COMPILER-CHECK.md` (tests L1, L2, L3).
+5. Page-fault worker (bug 1): answer mail of 24 December, then send version 2: `xe-multi-queue/version-2/AGENT-INSTRUCTIONS.txt`.
+6. Rotate (bug 15): post `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md` as an issue of its own.
+7. Tell Intel that their prefetch repair passes our test: `xe-svm-stale-map/AGENT-INSTRUCTIONS.txt`. **Own prefetch patch is not sent.**
+8. Page tables (bugs 9 to 14), 6 patches: `xe-pte-notes/AGENT-INSTRUCTIONS.txt`. An engineer at Intel (Baoli Zhang) repaired a neighbour of bug 11 on 23 December ([mail](https://lists.freedesktop.org/archives/intel-xe/2026-December/156551.html)). Not same bug, but they are close.
+9. TLB timeout (bug 3) version 2, GPU cache (bug 5), reply credits again (bug 4), video memory (bugs 6 to 8): files in column "steps" of `ALL-BUGS.md`.
+10. Other compiler bugs, 1 issue at a time. All reports are written since 30 December, folder `intel-official-compiler/`: `BYTE-SWAP`, `LOST-MINUS`, `CLUSTERED-REDUCTION`, `PIECES-IN-PLACE`, `BYTE-PRODUCT-SIGN`, `ADD-SAT`, `DOT-PRODUCT`, `BROADCAST`, each with `-REPORT-FOR-INTEL.md`. Bugs 19 and 20 have no report.
 
 **Agent can do these**
+- vsock (bug 53): build `vsock-virtual-machines/DRAFT-0001-...patch` as a module against ready-made headers and run private test in QEMU, a few minutes. Bug 54: write repair (end marks inside of shared memory). Human said: no builds unless they ask
 - Packed pair (bug 52): build `draft-fix/DRAFT-packed-pair.patch` and test it with `swz.py`, `imgsym.py`, `natz.py` and tests Q1, Q2. Human said: no builds unless they ask
 0. Lost lane (bugs 50, 51): build proposed repair in `LOST-LANE-REPORT-FOR-INTEL.md` and test it with `tools/intel-compiler-fuzzer/lane.py`, `dotm.py`, `ovmmad.py`. Find cause of "also wrong" cases there (64-bit multiply). Human said: no builds unless they ask.
 1. `tools/intel-compiler-fuzzer/finds-2026-12-24/`: 23 small kernels which still fail with all draft fixes. Widest first: `night1-11500549`, `e-5020990`, `mdg2-9513390`, `e-5022761`, `e-5017105`. Same wrong numbers with every compiler build, so check own model and own calculation before blaming Intel.
