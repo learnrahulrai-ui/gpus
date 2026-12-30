@@ -139,3 +139,10 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Mistakes on the way: a broadcast inside `?:` is not allowed code (test corrected); a first control was folded away by the compiler (replaced).
 - Reply of 28 December to the userptr patch answered with the model: see `xe-userptr-tlb/README.md`.
 
+## 30 December: everything checked again before sending
+- Mailing lists: no new mail about our patches since 28 December, nobody else posted these finds. GitHub pull request: no comments.
+- Intel's kernel tree 956b03b2ecdd: all patches apply, alone and together, and every "is it still there" check in job files gives expected output.
+- IGC 17a09073: `PatternMatchPass.cpp` same as on 29 December, functions behind bugs 50 and 51 unchanged, all 8 drafts apply. Commit 70989973 of 29 December ("Fix int64 sub-group reductions on partial int64 platforms") is about another fault: result 0 on every lane.
+- Userptr version 2 rewritten: same code, comment and commit message now say why the call in the second branch stays. Job file, notes and model in it are new, unpacked and tested.
+- Laptop check program has tests L1, L2, L3, L-control. Right on an ordinary processor; in the model L1 and L3 wrong everywhere from 2.40.14 on, L2 wrong on Arc A-series. With normal package of Ubuntu 24.04 (1.0.15468): 64-bit minus wrong on Ice Lake and newer, byte cases right.
+

@@ -1,6 +1,6 @@
 # Continue here
 
-For an agent or a human who starts without any memory. State: 29 December 2026.
+For an agent or a human who starts without any memory. State: 30 December 2026. On that day all kernel patches applied to newest Intel tree (956b03b2ecdd), all compiler drafts to newest IGC source (17a09073), and nobody else had posted these finds.
 
 **Say this to a new agent:** "Repo learnrahulrai-ui/gpus, branch `claude/awesome-hawking-mf13cx`. Read `i915-formal-verification/CONTINUE-HERE.md`, then do part 2."
 
@@ -27,13 +27,15 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 
 **Before each job: run `python3 tools/patch-mail/known.py 'words of that bug'` and `check-lists.py` in same folder.** They show whether Intel has it by now, and whether somebody answered.
 
-**Only human can do these**
-1. Answer Matthew Brost at Intel, who wrote about page-fault patch on 24 December, and send version 2: `xe-multi-queue/version-2/AGENT-INSTRUCTIONS.txt`.
-2. Tell them that their prefetch repair passes our test: `xe-svm-stale-map/AGENT-INSTRUCTIONS.txt`. **Own prefetch patch is not sent.**
-3. Post at intel/intel-graphics-compiler, as separate issues: `intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md`, then `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md`.
-4. Send page-table patches soon: `xe-pte-notes/AGENT-INSTRUCTIONS.txt`. An engineer at Intel (Baoli Zhang) repaired a neighbour of bug 11 on 23 December ([mail](https://lists.freedesktop.org/archives/intel-xe/2026-December/156551.html)). Not same bug, our 6 patches still apply on top of theirs, but they are close.
-5. Other patches which wait: column "state" in `ALL-BUGS.md`.
-6. Run `intel-official-compiler/INTEL-COMPILER-CHECK.md` on a machine with an Intel GPU. No find here was run on real hardware by us.
+**Only human can do these** (in this order; human also has a file `SEND-GIFTS.md` with ready mail texts)
+1. Userptr (bug 2): answer Matthew Brost's mail of 28 December, then send version 2: `xe-userptr-tlb/AGENT-INSTRUCTIONS-v2.txt`. New text of 30 December, it answers that mail.
+2. Lost lane (bugs 50, 51): post `intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md` as an issue. On a laptop with Intel graphics first run `intel-official-compiler/INTEL-COMPILER-CHECK.md` (tests L1, L2, L3).
+3. Page-fault worker (bug 1): answer mail of 24 December, then send version 2: `xe-multi-queue/version-2/AGENT-INSTRUCTIONS.txt`.
+4. Rotate (bug 15): post `intel-official-compiler/ROTATE-REPORT-FOR-INTEL.md` as an issue of its own.
+5. Tell Intel that their prefetch repair passes our test: `xe-svm-stale-map/AGENT-INSTRUCTIONS.txt`. **Own prefetch patch is not sent.**
+6. Page tables (bugs 9 to 14), 6 patches: `xe-pte-notes/AGENT-INSTRUCTIONS.txt`. An engineer at Intel (Baoli Zhang) repaired a neighbour of bug 11 on 23 December ([mail](https://lists.freedesktop.org/archives/intel-xe/2026-December/156551.html)). Not same bug, but they are close.
+7. TLB timeout (bug 3) version 2, GPU cache (bug 5), reply credits again (bug 4), video memory (bugs 6 to 8): files in column "steps" of `ALL-BUGS.md`.
+8. Other compiler bugs, 1 issue at a time.
 
 **Agent can do these**
 0. Lost lane (bugs 50, 51): build proposed repair in `LOST-LANE-REPORT-FOR-INTEL.md` and test it with `tools/intel-compiler-fuzzer/lane.py`, `dotm.py`, `ovmmad.py`. Find cause of "also wrong" cases there (64-bit multiply). Human said: no builds unless they ask.

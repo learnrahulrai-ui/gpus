@@ -4,5 +4,8 @@ Changes in v2:
 - Wait for the deferred batch instead of also calling
   xe_vm_invalidate_vma(), which has nothing to zap there and whose
   CONFIG_PROVE_LOCKING dma-resv check could fire spuriously after the
-  wait (Sashiko)
+  wait (Matthew Brost, Sashiko)
+- Keep the call for a finish that pass1 took because of a pending bind
+  fence. Nothing has been zapped on that path yet. Say so in the code
+  and in the commit message.
 - Link to v1: https://lore.kernel.org/r/V1_MESSAGE_ID

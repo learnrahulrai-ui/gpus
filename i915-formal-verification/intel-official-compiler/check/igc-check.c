@@ -40,6 +40,9 @@ static u64 e_bzero(const u64 *X, const u64 *Y, int i, int g) { uint8_t p = (uint
 static u64 e_s3d4(const u64 *X, const u64 *Y, int i, int g) { return (u32)((int16_t)(X[i] * 3) / 4); }
 static u64 e_dot(const u64 *X, const u64 *Y, int i, int g) { return (u32)((int8_t)X[i] * (int8_t)Y[i] + (int8_t)(X[i] >> 8) * (int8_t)(Y[i] >> 8)); }
 static u64 e_asat(const u64 *X, const u64 *Y, int i, int g) { int64_t v = (int64_t)X[i], r; return __builtin_add_overflow(v, v, &r) ? (v > 0 ? (u64)INT64_MAX : (u64)INT64_MIN) : (u64)r; }
+static u64 e_lbyte(const u64 *X, const u64 *Y, int i, int g) { return (u32)X[g + 4] >> 8 & 0xff; }
+static u64 e_lsub(const u64 *X, const u64 *Y, int i, int g) { return Y[i] - X[g]; }
+static u64 e_ldot(const u64 *X, const u64 *Y, int i, int g) { int s = 0; for (int n = 0; n < 4; n++) s += (int8_t)(X[g + 4] >> 8 * n) * (int8_t)(Y[i] >> 8 * n); return (u32)s; }
 /* a text which starts with '{' is a list of statements (it sets R[i] itself), all others are one expression */
 #define SWAP_OF(v) "(" v " << 24) | ((" v " << 8) & 0xff0000u) | ((" v " >> 8) & 0xff00u) | (" v " >> 24)"
 #define SWAP32 SWAP_OF("v")
@@ -73,6 +76,10 @@ static const struct { const char *name, *what, *expr; u64 (*f)(const u64 *, cons
    {"K-control", "same as K1 with 16-bit numbers", "{ short q = (short)x * 3; R[i] = (ulong)(uint)(int)(short)(q / 4); }", e_s3d4, 0},
    {"D1", "dot product of signed bytes, second input is a 16-bit number", "{ ushort h = ((global const ushort *)Y)[i * 4]; R[i] = (ulong)(uint)dot_4x8packed_ss_int((uint)x, (uint)h); }", e_dot, 0},
    {"D-control", "same, 16-bit number is cut out of a 32-bit one", "{ R[i] = (ulong)(uint)dot_4x8packed_ss_int((uint)x, (uint)y & 0xffffu); }", e_dot, 0},
+   {"L1", "one byte of the number of lane 4", "{ uint v = ((global const uint *)X)[i * 2]; R[i] = (ulong)((sub_group_broadcast(v, 4u) >> 8) & 0xffu); }", e_lbyte, 1},
+   {"L2", "64-bit number minus the number of lane 0", "y - sub_group_broadcast(x, 0u)", e_lsub, 1},
+   {"L3", "4 bytes of lane 4 times 4 own bytes, added up (as in 8-bit AI matrices)", "{ int v = ((global const int *)X)[i * 2], w = ((global const int *)Y)[i * 2]; R[i] = (ulong)(uint)(as_char4(sub_group_broadcast(v, 4u)).s0 * as_char4(w).s0 + as_char4(sub_group_broadcast(v, 4u)).s1 * as_char4(w).s1 + as_char4(sub_group_broadcast(v, 4u)).s2 * as_char4(w).s2 + as_char4(sub_group_broadcast(v, 4u)).s3 * as_char4(w).s3); }", e_ldot, 1},
+   {"L-control", "same as L1, but compiler cannot know lane number", "{ uint v = ((global const uint *)X)[i * 2]; R[i] = (ulong)((sub_group_broadcast(v, 4u + (uint)get_global_offset(0)) >> 8) & 0xffu); }", e_lbyte, 1},
    {"A1", "add with limit, a number to itself", "(ulong)add_sat((long)x, (long)x)", e_asat, 0},
 };
 static char *info(cl_device_id d, cl_device_info k) { static char b[4][8192]; static int n; char *p = b[n++ & 3]; p[0] = 0; clGetDeviceInfo(d, k, 8192, p, NULL); return p; }

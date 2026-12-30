@@ -1,6 +1,6 @@
 # Compiler forgets from which lane a value comes
 
-State on 29 December 2026: not reported. Not run on a real chip. In all 4 released versions I have, and in Intel's newest source.
+State on 30 December 2026: not reported. Not run on a real chip. In all versions from 2.40.14 on which I have, and in Intel's newest source. 64-bit minus is also wrong with normal package of Ubuntu 24.04, on Ice Lake (2019) and newer.
 
 ## Words
 

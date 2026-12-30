@@ -1,6 +1,6 @@
-From 53b3c95f7cef40b61471e605374460134bef0b75 Mon Sep 17 00:00:00 2001
+From 43a5210ccc49f0a76084ac32c074e0791d1652db Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
-Date: Wed, 23 Dec 2026 07:09:39 +0000
+Date: Wed, 30 Dec 2026 06:53:42 +0000
 Subject: [PATCH v2] drm/xe/userptr: Wait for the deferred TLB invalidation
  before unmapping
 
@@ -49,6 +49,13 @@ xe_vm_invalidate_vma_submit() that the VM's dma-resv is idle from firing
 spuriously when a concurrent bind of another VMA adds a fence during the
 wait.
 
+When tlb_inval_submitted is not set, the call has to stay. The finish
+was then taken by xe_vma_userptr_invalidate_pass1(), because a bind
+fence was still unsignaled, and nothing has been zapped. The finish pass
+gets here through xe_vma_userptr_do_inval(vm, uvma, true), and
+xe_vm_invalidate_vma() is the only place on that path that zaps the PTEs
+and invalidates the TLB.
+
 The fallback, xe_vma_userptr_invalidate_finish() and
 xe_vma_userptr_complete_tlb_inval() all run with the notifier lock held
 for write, so the batch cannot change under the waiter.
@@ -63,9 +70,10 @@ with the TLC model checker, reaches a state where an invalidation has
 returned while the TLB invalidation covering the pages is still in
 flight. With this change no such state is reachable for two or three
 concurrent invalidations, every invalidation returns, and the
-xe_assert()s on finish_inuse and tlb_inval_submitted hold. The change
-was built with W=1 and DRM_XE_DEBUG=y on x86_64 and passes
-checkpatch.pl --strict. It has not been run.
+xe_assert()s on finish_inuse and tlb_inval_submitted hold. If the call
+is dropped from the second branch as well, the model fails with a single
+invalidation. The change was built with W=1 and DRM_XE_DEBUG=y on x86_64
+and passes checkpatch.pl --strict. It has not been run.
 
 The issue was found, and the model, this change and this message were
 drafted, with the help of AI coding assistants (including Claude Code,
@@ -73,14 +81,14 @@ Anthropic).
 
 Fixes: f7093ebf612f ("drm/xe/userptr: Defer Waiting for TLB invalidation to the second pass if possible")
 ---
- drivers/gpu/drm/xe/xe_userptr.c | 19 +++++++++++++++++--
- 1 file changed, 17 insertions(+), 2 deletions(-)
+ drivers/gpu/drm/xe/xe_userptr.c | 21 +++++++++++++++++++--
+ 1 file changed, 19 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/gpu/drm/xe/xe_userptr.c b/drivers/gpu/drm/xe/xe_userptr.c
-index 39806ca9f54a..8ccb42a590ff 100644
+index 39806ca9f54a..c2aed309eeb6 100644
 --- a/drivers/gpu/drm/xe/xe_userptr.c
 +++ b/drivers/gpu/drm/xe/xe_userptr.c
-@@ -166,8 +166,23 @@ xe_vma_userptr_do_inval(struct xe_vm *vm, struct xe_userptr_vma *uvma, bool is_d
+@@ -166,8 +166,25 @@ xe_vma_userptr_do_inval(struct xe_vm *vm, struct xe_userptr_vma *uvma, bool is_d
  			XE_WARN_ON(err);
  			return &userptr->finish;
  		}
@@ -88,18 +96,20 @@ index 39806ca9f54a..8ccb42a590ff 100644
 -		XE_WARN_ON(err);
 +		if (userptr->tlb_inval_submitted) {
 +			/*
-+			 * A concurrent invalidation owns userptr->finish
-+			 * and deferred its TLB wait. Its PTE zap already
-+			 * marked the tiles invalidated and no rebind can
-+			 * commit before its finish pass, so
-+			 * xe_vm_invalidate_vma() would zap nothing and
-+			 * submit no TLB invalidation. Wait for the deferred
-+			 * one instead, or the pages would be unmapped while
-+			 * the GPU may still reach them through stale TLB
-+			 * entries.
++			 * The owner of userptr->finish has zapped the PTEs
++			 * and submitted the TLB invalidation, but has not
++			 * waited for it. xe_vm_invalidate_vma() would find
++			 * nothing to zap and return at once. Wait for the
++			 * owner's TLB invalidation instead, or the pages
++			 * would be unmapped while the GPU may still reach
++			 * them through stale TLB entries.
 +			 */
 +			xe_tlb_inval_batch_wait(&userptr->inval_batch);
 +		} else {
++			/*
++			 * The finish was taken in pass1 because a bind fence
++			 * was still pending. Nothing has been zapped yet.
++			 */
 +			err = xe_vm_invalidate_vma(vma);
 +			XE_WARN_ON(err);
 +		}
@@ -107,7 +117,7 @@ index 39806ca9f54a..8ccb42a590ff 100644
  
  	if (is_deferred)
 
-base-commit: 4c07419defdb41806bfb8d0d94264ac6e7ac76b9
+base-commit: 956b03b2ecdd6305e204079df5d78236c049da40
 -- 
 2.43.0
 

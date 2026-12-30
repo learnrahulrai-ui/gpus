@@ -1,6 +1,10 @@
-# IGC: `rotate()` silently drops a minus or an absolute value on its inputs
+How to post: https://github.com/intel/intel-graphics-compiler/issues/new . Title field: the line after TITLE. Text field: everything below the line of dashes.
 
-State on 25 December 2026. Found and written with the help of an AI coding assistant. We have not run it on Intel hardware; what the evidence is, is listed below.
+TITLE: rotate() silently drops a minus or an absolute value on its inputs (source modifier on rol/ror)
+
+-----------------------------------------------------------------------------
+
+Found and written with the help of an AI coding assistant. We have not run it on Intel hardware; what the evidence is, is listed below.
 
 ## Problem
 
@@ -62,8 +66,8 @@ Checked for Battlemage, Panther Lake and Arc A-series, 16 and 32 lanes. All thre
 ## Evidence
 
 - Machine code and vISA text, read for every build in the table.
-- Results: the generated machine code was run in a software model of the EU (`../tools/gpu-core-model`) and compared with the same calculation on the CPU.
-- The patch was built and tested alone: master with only the lines above changed. All rotate forms become right on all three chips. The other 27 tests of our check program give the same result as before, so nothing else moves. It also applies to master `dc90fed` (24 December), where these lines are 5385 and 5386.
+- Results: the generated machine code was run in a software model of the EU (https://github.com/learnrahulrai-ui/gpus/tree/claude/awesome-hawking-mf13cx/i915-formal-verification/tools/gpu-core-model) and compared with the same calculation on the CPU.
+- The patch was built and tested alone: master with only the lines above changed. All rotate forms become right on all three chips. The other 27 tests of our check program give the same result as before, so nothing else moves. It also applies to master `17a09073` (29 December).
 - Real hardware, by a third party: TornadoVM issue [#1339](https://github.com/beehive-lab/TornadoVM/issues/1339), Intel UHD 770, IGC 1.0.16510.2. For `x = 127`, `n = 6` both columns of their program should print `134217726`, the rotate of -127 to the right by 6. The chip printed `-67108863` and `8128`. `-67108863` is the rotate of +127: the minus of the value is lost. `8128` is 127 rotated to the *left* by 6: there the minus in `(32 - n) & 31` is lost too. Their second pair (`x = 1`, `n = 1`: `-2147483648` and `2`) fits the same explanation. In their pull request [#1338](https://github.com/beehive-lab/TornadoVM/pull/1338), `rotateLeft(5, abs(-29))` gave `40`, which is the rotate by -29.
 
 ## Not done

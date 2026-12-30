@@ -1,11 +1,11 @@
 # All 51 bugs in Intel GPU software found from 19 to 29 December 2026
 
-State of 2026-12-29. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
+State of 2026-12-30. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
 formal model, by the driver's own code on a test kernel, or in machine code. Found and written with help
 of an AI coding assistant. Tests which trigger kernel bugs are not in this repository; kernel rules ask to keep
 them private and to hand them to maintainers who ask.
 
-Kernel bugs 1 to 14 were checked against titles on Intel's and dri-devel's lists on 25 December: nobody else had posted them.
+Kernel bugs 1 to 14 were checked against titles on Intel's and dri-devel's lists on 25 and 30 December: nobody else had posted them.
 Bug 49 was already known, see its row.
 
 "Steps" is a file for a coding agent: it prepares and checks everything and stops where a human signs and sends.
