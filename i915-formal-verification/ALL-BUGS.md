@@ -1,4 +1,4 @@
-# All 51 bugs in Intel GPU software found from 19 to 29 December 2026
+# All 52 bugs in Intel GPU software found from 19 to 30 December 2026
 
 State of 2026-12-30. Honest limits: **nothing here was run on a real Intel GPU.** Each bug is shown by a
 formal model, by the driver's own code on a test kernel, or in machine code. Found and written with help
@@ -48,6 +48,7 @@ Bug 49 was already known, see its row.
 | 48 | **Dot product reads a 16-bit input as if it had 32 bits**, in a form Intel's own documentation does not allow. Every version, Tiger Lake and newer (Lunar Lake, Battlemage, Panther Lake only if number was in a register before) | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (I) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-dot-product-input.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 50 | **Lane number is lost when a byte of another lane's value is used**: `(sub_group_broadcast(x, 4) >> 8) & 0xff` takes lane 0. Every chip and version tested, newest source too. **OpenVINO, Intel's own AI toolkit, is hit**: its 8-bit matrix product (`mmad.cl`) comes out wrong with 2.43.10 and newer | not reported, report ready | [explanation](intel-official-compiler/6-LOST-LANE.md) | [cause and proposal](intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md), not built | [report](intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md) |
 | 51 | **64-bit minus ignores a broadcast**: `y - sub_group_broadcast(x, 0)` computes `y - x` of own lane. Tiger Lake to Arrow Lake and Arc A-series, every version tested, newest source too | not reported, report ready | [explanation](intel-official-compiler/6-LOST-LANE.md) | [cause and proposal](intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md), not built | [report](intel-official-compiler/LOST-LANE-REPORT-FOR-INTEL.md) |
+| 52 | **2 numbers of 32 bits put together to 1 of 64 bits: wrong places are used.** `((ulong)p.z << 32) \| p.w` of a picture element takes 2 registers which nobody filled; `as_ulong2(v.xzyw).s1` takes part 0; a 64-byte block used in both sizes can send a write to a random address. New since October: releases 2.44.0 to 2.44.6 and newest source, Battlemage and Panther Lake | not reported, report ready | [explanation](intel-official-compiler/7-PACKED-PAIR.md) | [draft](intel-official-compiler/draft-fix/DRAFT-packed-pair.patch), not built | [report](intel-official-compiler/PACKED-PAIR-REPORT-FOR-INTEL.md) |
 
 ## Mesa, old Intel shader compiler (brw)
 

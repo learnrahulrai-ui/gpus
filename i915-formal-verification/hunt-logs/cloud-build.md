@@ -146,3 +146,12 @@ Machine: 4 cores, 15 GB memory, no Intel GPU.
 - Userptr version 2 rewritten: same code, comment and commit message now say why the call in the second branch stays. Job file, notes and model in it are new, unpacked and tested.
 - Laptop check program has tests L1, L2, L3, L-control. Right on an ordinary processor; in the model L1 and L3 wrong everywhere from 2.40.14 on, L2 wrong on Arc A-series. With normal package of Ubuntu 24.04 (1.0.15468): 64-bit minus wrong on Ice Lake and newer, byte cases right.
 
+## 30 December, later: bug 52
+- New random tester `memz.py`: 64 bytes of memory per lane, written and read in every size and at every place, plus a second kernel in the same file. 9000 kernels on Battlemage with 2.44.5: 28 bad ones, most of them right when compiled alone. With a private array instead of global memory far more: 1 of 60.
+- Shrunk kernel 100605: a store went to a garbage address. Listing before register allocation showed writes outside of a variable. Rule "every access ends inside its own variable" became `oob.py`; it needs no expected answer.
+- Same kernels are right with 2.43.10, 2.43.11 and 2.40.14. Master f690610 still wrong for some.
+- Suspects that were not it: DeSSA, variable reuse (their switches do nothing in a release build, so that first test was worthless), VectorAlias, private memory transpose.
+- Cause: `MatchPackPair` / `EmitPackPair`, commit 3ffd3ee2 of 29 October. Result variable has room only for used elements, shortcut writes all. Prediction "same for its input, so pictures are hit" was right: 7 of 16 pairs.
+- First test with sampler and with read-and-write images: right, because there the vector goes through a conversion which the shortcut refuses.
+- Not affected although written by hand too: `BitcastSearch()` (its vector is read by a bitcast, so nothing is left out).
+- Issue list of IGC read on 30 December: nobody reported it. Newest issue: 526.

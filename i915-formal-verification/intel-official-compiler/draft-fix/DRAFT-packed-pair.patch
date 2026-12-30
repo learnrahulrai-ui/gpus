@@ -1,0 +1,103 @@
+DRAFT. NOT compiled and NOT tested (30 December 2026). It only shows where the repair belongs.
+Made with help of an AI. Read it, understand it, build it and test it before
+you offer it. Write commit text yourself. Add your own Signed-off-by, project
+asks for it (CONTRIBUTING.md). Made against master branch (17a09073,
+2026-12-29).
+
+Title:  Honor the extract mask in MatchPackPair
+Text:   (write this yourself)
+
+diff --git a/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp b/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
+index 2d2f5596..a68f1cb4 100644
+--- a/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
++++ b/IGC/Compiler/CISACodeGen/EmitVISAPass.cpp
+@@ -2784,7 +2784,12 @@ void EmitPass::EmitPackI64Not(const SSource sources[2], const bool isI64Half[2],
+ 
+ // Packs i32 pairs (sources[2j], sources[2j + 1]) into i64 element j with
+ // stride-2 moves. See CodeGenPatternMatch::MatchPackPair.
+-void EmitPass::EmitPackPair(const SSource sources[], unsigned numHalves, const DstModifier &dstMod) {
++void EmitPass::EmitPackPair(llvm::Instruction *inst, const SSource sources[], unsigned numHalves,
++                            const DstModifier &dstMod) {
++  // The variable of a vector only has room for the elements set in its extract
++  // mask, one after the other (see GetNbVectorElementAndMask). This holds for
++  // the result and for a source vector which is read in place.
++  const CShader::ExtractMaskWrapper destMask(m_currShader, inst);
+   CVariable *dst = m_currShader->GetNewAlias(m_destination, ISA_TYPE_UD, 0, 0);
+   IGC_ASSERT(!dst->IsUniform());
+ 
+@@ -2795,24 +2800,30 @@ void EmitPass::EmitPackPair(const SSource sources[], unsigned numHalves, const D
+   const int numberOfLanes = numLanes(m_currShader->m_SIMDSize);
+ 
+   for (unsigned e = 0; e < numHalves; ++e) {
++    if (!destMask.isSet(e / 2))
++      continue;
++    SSource source = sources[e];
+     // A half may be a constant (BitCast handles immediates).
+-    CVariable *src = m_currShader->BitCast(GetSrcVariable(sources[e]), ISA_TYPE_UD);
++    CVariable *src = m_currShader->BitCast(GetSrcVariable(source), ISA_TYPE_UD);
+     // A half of an i64 is read with a <2;1,0> region.
+-    const bool isI64Half = sources[e].region_set && sources[e].region[0] == 2;
++    const bool isI64Half = source.region_set && source.region[0] == 2;
++    if (!isI64Half && source.value->getType()->isVectorTy())
++      source.SIMDOffset = m_currShader->AdjustExtractIndex(source.value, int_cast<uint16_t>(source.SIMDOffset));
++    const unsigned dstElt = m_currShader->AdjustExtractIndex(inst, int_cast<uint16_t>(e / 2));
+     for (unsigned part = 0; part < numParts; ++part) {
+       if (!src->IsImmediate())
+-        SetSourceModifiers(0, sources[e]);
++        SetSourceModifiers(0, source);
+       if (needsSplit && part > 0 && !src->IsUniform()) {
+-        int base = sources[e].SIMDOffset * numberOfLanes + sources[e].elementOffset;
++        int base = source.SIMDOffset * numberOfLanes + source.elementOffset;
+         m_encoder->SetSrcSubReg(0, base + (isI64Half ? 32 : 16)); // 16 lanes, stride 2 or 1
+       }
+       if (needsSplit) {
+         m_encoder->SetSimdSize(SIMDMode::SIMD16);
+         m_encoder->SetMask(part == 0 ? EMASK_H1 : EMASK_H2);
+       }
+-      // i64 element e / 2 starts at dword (e / 2) * 2 * lanes; lo / hi alternate.
++      // The i64 element at place p starts at dword p * 2 * lanes; lo / hi alternate.
+       m_encoder->SetDstRegion(2);
+-      m_encoder->SetDstSubReg(e / 2 * 2 * numberOfLanes + e % 2 + (needsSplit ? part * 32 : 0));
++      m_encoder->SetDstSubReg(dstElt * 2 * numberOfLanes + e % 2 + (needsSplit ? part * 32 : 0));
+       m_encoder->SetDstModifier(dstMod);
+       m_encoder->Copy(dst, src);
+       m_encoder->Push();
+diff --git a/IGC/Compiler/CISACodeGen/EmitVISAPass.hpp b/IGC/Compiler/CISACodeGen/EmitVISAPass.hpp
+index 7bf17a7d..8c742b6b 100644
+--- a/IGC/Compiler/CISACodeGen/EmitVISAPass.hpp
++++ b/IGC/Compiler/CISACodeGen/EmitVISAPass.hpp
+@@ -176,7 +176,7 @@ public:
+                    const e_opcode foldedOp[2], const DstModifier &dstMod);
+   void EmitPackI64Not(const SSource sources[2], const bool isI64Half[2], const uint32_t extractIdx[2],
+                       const DstModifier &dstMod);
+-  void EmitPackPair(const SSource sources[], unsigned numHalves, const DstModifier &dstMod);
++  void EmitPackPair(llvm::Instruction *inst, const SSource sources[], unsigned numHalves, const DstModifier &dstMod);
+   void EmitPackBfnI64(const SSource sources[6], const bool isI64Half[6], const uint32_t extractIdx[6],
+                       const uint8_t booleanFuncCtrl[2], const DstModifier &dstMod);
+   void EmitUnpack4i8(const SSource &source, uint32_t index, bool isUnsigned, const DstModifier &dstMod);
+diff --git a/IGC/Compiler/CISACodeGen/PatternMatchPass.cpp b/IGC/Compiler/CISACodeGen/PatternMatchPass.cpp
+index ab9bac05..88f0f84e 100644
+--- a/IGC/Compiler/CISACodeGen/PatternMatchPass.cpp
++++ b/IGC/Compiler/CISACodeGen/PatternMatchPass.cpp
+@@ -5673,9 +5673,12 @@ bool CodeGenPatternMatch::MatchPackPair(llvm::Instruction &I) {
+ 
+   constexpr unsigned MaxHalves = 16;
+   struct PackPairPattern : public Pattern {
++    Instruction *inst;          // the bitcast
+     SSource sources[MaxHalves]; // element 2j: lo of i64 j, element 2j + 1: hi
+     unsigned numHalves;
+-    virtual void Emit(EmitPass *pass, const DstModifier &modifier) { pass->EmitPackPair(sources, numHalves, modifier); }
++    virtual void Emit(EmitPass *pass, const DstModifier &modifier) {
++      pass->EmitPackPair(inst, sources, numHalves, modifier);
++    }
+   };
+ 
+   // Check: non-uniform bitcast <2m x i32> to i64 / <m x i64>
+@@ -5746,6 +5749,7 @@ bool CodeGenPatternMatch::MatchPackPair(llvm::Instruction &I) {
+     return false;
+ 
+   PackPairPattern *pattern = new (m_allocator) PackPairPattern();
++  pattern->inst = &I;
+   pattern->numHalves = numHalves;
+   for (unsigned e = 0; e < numHalves; ++e) {
+     if (inserted[e])

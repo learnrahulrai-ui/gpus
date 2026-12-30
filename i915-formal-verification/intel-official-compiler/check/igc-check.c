@@ -43,6 +43,10 @@ static u64 e_asat(const u64 *X, const u64 *Y, int i, int g) { int64_t v = (int64
 static u64 e_lbyte(const u64 *X, const u64 *Y, int i, int g) { return (u32)X[g + 4] >> 8 & 0xff; }
 static u64 e_lsub(const u64 *X, const u64 *Y, int i, int g) { return Y[i] - X[g]; }
 static u64 e_ldot(const u64 *X, const u64 *Y, int i, int g) { int s = 0; for (int n = 0; n < 4; n++) s += (int8_t)(X[g + 4] >> 8 * n) * (int8_t)(Y[i] >> 8 * n); return (u32)s; }
+static u64 e_pair(const u64 *X, const u64 *Y, int i, int g) { int j = (i & 511) * 2; return ((X[j + 1] >> 32 << 32) | X[j] >> 32) + 1; }
+static u64 e_pairc(const u64 *X, const u64 *Y, int i, int g) { int j = (i & 511) * 2; return ((u64)(u32)X[j + 1] << 32 | (u32)X[j]) + 1; }
+static u64 e_pic(const u64 *X, const u64 *Y, int i, int g) { return Y[i] + X[i]; }
+/* last number: 1 = needs a fixed number of lanes, 2 = needs a picture P, whose element i is (lower X, upper X, upper Y, lower Y) */
 /* a text which starts with '{' is a list of statements (it sets R[i] itself), all others are one expression */
 #define SWAP_OF(v) "(" v " << 24) | ((" v " << 8) & 0xff0000u) | ((" v " >> 8) & 0xff00u) | (" v " >> 24)"
 #define SWAP32 SWAP_OF("v")
@@ -80,6 +84,9 @@ static const struct { const char *name, *what, *expr; u64 (*f)(const u64 *, cons
    {"L2", "64-bit number minus the number of lane 0", "y - sub_group_broadcast(x, 0u)", e_lsub, 1},
    {"L3", "4 bytes of lane 4 times 4 own bytes, added up (as in 8-bit AI matrices)", "{ int v = ((global const int *)X)[i * 2], w = ((global const int *)Y)[i * 2]; R[i] = (ulong)(uint)(as_char4(sub_group_broadcast(v, 4u)).s0 * as_char4(w).s0 + as_char4(sub_group_broadcast(v, 4u)).s1 * as_char4(w).s1 + as_char4(sub_group_broadcast(v, 4u)).s2 * as_char4(w).s2 + as_char4(sub_group_broadcast(v, 4u)).s3 * as_char4(w).s3); }", e_ldot, 1},
    {"L-control", "same as L1, but compiler cannot know lane number", "{ uint v = ((global const uint *)X)[i * 2]; R[i] = (ulong)((sub_group_broadcast(v, 4u + (uint)get_global_offset(0)) >> 8) & 0xffu); }", e_lbyte, 1},
+   {"Q1", "4 numbers of 32 bits looked at as 2 of 64 bits, only the upper one is used", "{ uint4 v = ((global const uint4 *)X)[i & 511]; R[i] = as_ulong2(v.xzyw).s1 + 1; }", e_pair, 0},
+   {"Q2", "64-bit number stored in .z and .w of a picture element", "{ uint4 p = read_imageui(P, (int2)((int)i, 0)); ulong v = ((ulong)p.z << 32) | p.w; R[i] = v + x; }", e_pic, 2},
+   {"Q-control", "same as Q1, lower one is used", "{ uint4 v = ((global const uint4 *)X)[i & 511]; R[i] = as_ulong2(v.xzyw).s0 + 1; }", e_pairc, 0},
    {"A1", "add with limit, a number to itself", "(ulong)add_sat((long)x, (long)x)", e_asat, 0},
 };
 static char *info(cl_device_id d, cl_device_info k) { static char b[4][8192]; static int n; char *p = b[n++ & 3]; p[0] = 0; clGetDeviceInfo(d, k, 8192, p, NULL); return p; }
@@ -91,14 +98,19 @@ int main(void)
       for (cl_uint k = 0; k < nd; k++) {
          cl_device_id d = dv[k]; printf("\n=== DEVICE  %s\n    version %s\n    driver  %s\n", info(d, CL_DEVICE_NAME), info(d, CL_DEVICE_VERSION), info(d, CL_DRIVER_VERSION));
          size_t sizes[16], ns = 0; int sub = strstr(info(d, CL_DEVICE_EXTENSIONS), "cl_intel_required_subgroup_size") != NULL; if (sub) { clGetDeviceInfo(d, 0x4108 /* CL_DEVICE_SUB_GROUP_SIZES_INTEL */, sizeof sizes, sizes, &ns); ns /= sizeof *sizes; }
-         cl_context c = clCreateContext(NULL, 1, &d, NULL, NULL, &e); cl_command_queue q = clCreateCommandQueue(c, d, 0, &e); cl_mem mx = clCreateBuffer(c, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR, sizeof X, X, &e), my = clCreateBuffer(c, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR, sizeof Y, Y, &e), mr = clCreateBuffer(c, CL_MEM_READ_WRITE, sizeof R, NULL, &e);
+         cl_context c = clCreateContext(NULL, 1, &d, NULL, NULL, &e); cl_command_queue q = clCreateCommandQueue(c, d, 0, &e); cl_mem mx = clCreateBuffer(c, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR, sizeof X, X, &e), my = clCreateBuffer(c, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR, sizeof Y, Y, &e), mr = clCreateBuffer(c, CL_MEM_READ_WRITE, sizeof R, NULL, &e), mp = NULL;
+         cl_bool pic = CL_FALSE; clGetDeviceInfo(d, CL_DEVICE_IMAGE_SUPPORT, sizeof pic, &pic, NULL);
+         if (pic) { static u32 P[N][4]; for (int i = 0; i < N; i++) { P[i][0] = (u32)X[i]; P[i][1] = X[i] >> 32; P[i][2] = Y[i] >> 32; P[i][3] = (u32)Y[i]; }
+            cl_image_format pf = {CL_RGBA, CL_UNSIGNED_INT32}; cl_image_desc pd; memset(&pd, 0, sizeof pd); pd.image_type = CL_MEM_OBJECT_IMAGE2D; pd.image_width = N; pd.image_height = 1;
+            mp = clCreateImage(c, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR, &pf, &pd, P, &e); if (e) mp = NULL; }
          printf("    %-10s %-6s %-26s %s\n", "test", "lanes", "result", "what is tested");
          for (unsigned t = 0; t < sizeof T / sizeof *T; t++) for (size_t z = 0; z < (ns ? ns : 1); z++) {
-            int w = ns ? (int)sizes[z] : 0; if (w && w != 8 && w != 16 && w != 32) continue; if (T[t].sg && !w) { printf("    %-10s %-6s %s\n", T[t].name, "-", "skipped, device cannot fix number of lanes"); continue; }
+            int w = ns ? (int)sizes[z] : 0; if (w && w != 8 && w != 16 && w != 32) continue; if (T[t].sg == 2 && !mp) { printf("    %-10s %-6s %s\n", T[t].name, "-", "skipped, device has no pictures"); break; }
+            if (T[t].sg == 1 && !w) { printf("    %-10s %-6s %s\n", T[t].name, "-", "skipped, device cannot fix number of lanes"); continue; }
             char src[2000], a[100] = "", ln[16] = "-"; if (w) { snprintf(a, sizeof a, "__attribute__((intel_reqd_sub_group_size(%d)))", w); snprintf(ln, sizeof ln, "%d", w); }
-            snprintf(src, sizeof src, "#pragma OPENCL EXTENSION cl_intel_subgroups : enable\n__attribute__((reqd_work_group_size(64, 1, 1))) %s kernel void k(global const ulong *X, global const ulong *Y, global ulong *R) { size_t i = get_global_id(0); ulong x = X[i], y = Y[i]; %s%s%s }", a, T[t].expr[0] == '{' ? "" : "R[i] = ", T[t].expr, T[t].expr[0] == '{' ? "" : ";");
+            snprintf(src, sizeof src, "#pragma OPENCL EXTENSION cl_intel_subgroups : enable\n__attribute__((reqd_work_group_size(64, 1, 1))) %s kernel void k(global const ulong *X, global const ulong *Y, global ulong *R%s) { size_t i = get_global_id(0); ulong x = X[i], y = Y[i]; %s%s%s }", a, T[t].sg == 2 ? ", read_only image2d_t P" : "", T[t].expr[0] == '{' ? "" : "R[i] = ", T[t].expr, T[t].expr[0] == '{' ? "" : ";");
             const char *sp = src; cl_program pr = clCreateProgramWithSource(c, 1, &sp, NULL, &e); if (clBuildProgram(pr, 1, &d, "", NULL, NULL)) { static char log[4000]; clGetProgramBuildInfo(pr, d, CL_PROGRAM_BUILD_LOG, sizeof log, log, NULL); printf("    %-10s %-6s could not be compiled: %.150s\n", T[t].name, ln, log); continue; }
-            cl_kernel kn = clCreateKernel(pr, "k", &e); clSetKernelArg(kn, 0, sizeof mx, &mx); clSetKernelArg(kn, 1, sizeof my, &my); clSetKernelArg(kn, 2, sizeof mr, &mr); size_t gs = N, ls = 64;
+            cl_kernel kn = clCreateKernel(pr, "k", &e); clSetKernelArg(kn, 0, sizeof mx, &mx); clSetKernelArg(kn, 1, sizeof my, &my); clSetKernelArg(kn, 2, sizeof mr, &mr); if (T[t].sg == 2) clSetKernelArg(kn, 3, sizeof mp, &mp); size_t gs = N, ls = 64;
             memset(R, 0xee, sizeof R); e = clEnqueueWriteBuffer(q, mr, CL_TRUE, 0, sizeof R, R, 0, NULL, NULL); e |= clEnqueueNDRangeKernel(q, kn, 1, NULL, &gs, &ls, 0, NULL, NULL); e |= clEnqueueReadBuffer(q, mr, CL_TRUE, 0, sizeof R, R, 0, NULL, NULL); if (e) { printf("    %-10s %-6s could not run (%d)\n", T[t].name, ln, e); continue; }
             int bad = 0, f = -1; for (int i = 0; i < N; i++) { u64 v = T[t].f(X, Y, i, w ? i / w * w : 0); if (R[i] != v) { if (!bad++) f = i; } }
             char res[64]; if (bad) snprintf(res, sizeof res, "WRONG %d of %d numbers", bad, N); else snprintf(res, sizeof res, "right"); printf("    %-10s %-6s %-26s %s\n", T[t].name, ln, res, T[t].what); ran++;

@@ -1,0 +1,43 @@
+Raw results of 30 December 2026. ppa = 2.43.10 (LLVM 22), conda = 2.43.11 (LLVM 16), deb240 = 2.40.14, arch = 2.44.5 (LLVM 22), mine = build of master f690610. bmg = Battlemage, ptl = Panther Lake. simd = lanes.
+
+## swz.py: r[i] = as_ulong2(v.ORDER).sK + 1, all 256 orders of xyzw, K = 0 and 1, executed in the software model
+arch bmg simd16 {'ok': 416, 'WRONG': 96} wrong, e.g.: ['xxxw.s1', 'xxyw.s1', 'xxzx.s1', 'xxzy.s1', 'xxzz.s1', 'xxww.s1', 'xyxw.s1', 'xyyw.s1', 'xyzx.s1']
+arch bmg simd32 {'ok': 416, 'WRONG': 96} wrong, e.g.: ['xxxw.s1', 'xxyw.s1', 'xxzx.s1', 'xxzy.s1', 'xxzz.s1', 'xxww.s1', 'xyxw.s1', 'xyyw.s1', 'xyzx.s1']
+arch ptl simd16 {'ok': 416, 'WRONG': 96} wrong, e.g.: ['xxxw.s1', 'xxyw.s1', 'xxzx.s1', 'xxzy.s1', 'xxzz.s1', 'xxww.s1', 'xyxw.s1', 'xyyw.s1', 'xyzx.s1']
+arch ptl simd32 {'ok': 416, 'WRONG': 96} wrong, e.g.: ['xxxw.s1', 'xxyw.s1', 'xxzx.s1', 'xxzy.s1', 'xxzz.s1', 'xxww.s1', 'xyxw.s1', 'xyyw.s1', 'xyzx.s1']
+mine bmg simd16 {'ok': 416, 'WRONG': 96} wrong, e.g.: ['xxxw.s1', 'xxyw.s1', 'xxzx.s1', 'xxzy.s1', 'xxzz.s1', 'xxww.s1', 'xyxw.s1', 'xyyw.s1', 'xyzx.s1']
+mine bmg simd32 {'ok': 416, 'WRONG': 96} wrong, e.g.: ['xxxw.s1', 'xxyw.s1', 'xxzx.s1', 'xxzy.s1', 'xxzz.s1', 'xxww.s1', 'xyxw.s1', 'xyyw.s1', 'xyzx.s1']
+mine ptl simd16 {'ok': 416, 'WRONG': 96} wrong, e.g.: ['xxxw.s1', 'xxyw.s1', 'xxzx.s1', 'xxzy.s1', 'xxzz.s1', 'xxww.s1', 'xyxw.s1', 'xyyw.s1', 'xyzx.s1']
+mine ptl simd32 {'ok': 416, 'WRONG': 96} wrong, e.g.: ['xxxw.s1', 'xxyw.s1', 'xxzx.s1', 'xxzy.s1', 'xxzz.s1', 'xxww.s1', 'xyxw.s1', 'xyyw.s1', 'xyzx.s1']
+ppa bmg simd16 {'ok': 512} wrong, e.g.: []
+ppa ptl simd32 {'ok': 512} wrong, e.g.: []
+conda bmg simd16 {'ok': 512} wrong, e.g.: []
+conda ptl simd32 {'ok': 512} wrong, e.g.: []
+deb240 bmg simd16 {'ok': 512} wrong, e.g.: []
+deb240 ptl simd32 {'ok': 512} wrong, e.g.: []
+
+## imgsym.py: uint4 p = read_imageui(im, (int2)(i, 3)); r[i] = as_ulong(p.AB) + 1, all 16 pairs. Every byte of lane 0 is followed through the .visaasm listing.
+## "asks yw gets w#": the read message returns y and w, the addition gets w as lower half and a register outside of the variable (#) as upper half.
+arch bmg simd16 plain | 9 right, 7 wrong | .xw asks xw gets x#; .yw asks yw gets w#; .zz asks z gets ##; .wx asks xw gets #x; .wy asks yw gets #w; .wz asks zw gets ##; .ww asks w gets ##
+arch ptl simd16 plain | 9 right, 7 wrong | .xw asks xw gets x#; .yw asks yw gets w#; .zz asks z gets ##; .wx asks xw gets #x; .wy asks yw gets #w; .wz asks zw gets ##; .ww asks w gets ##
+mine bmg simd16 plain | 9 right, 7 wrong | .xw asks xw gets x#; .yw asks yw gets w#; .zz asks z gets ##; .wx asks xw gets #x; .wy asks yw gets #w; .wz asks zw gets ##; .ww asks w gets ##
+mine ptl simd16 plain | 9 right, 7 wrong | .xw asks xw gets x#; .yw asks yw gets w#; .zz asks z gets ##; .wx asks xw gets #x; .wy asks yw gets #w; .wz asks zw gets ##; .ww asks w gets ##
+conda bmg simd16 plain | 16 right, 0 wrong | 
+ppa bmg simd16 plain | 16 right, 0 wrong | 
+
+## natz.py: uint16 block = a[i]; uint *w = (uint *)&block; ulong *q = (ulong *)&block; w[M] = i (or not); q[J] = q[K] OP; r[i] = block, executed in the software model
+arch bmg 66 programs, 40 broken
+     w[1] = i;  q[0] = q[1] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[1] = i;  q[0] = q[2] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[1] = i;  q[0] = q[5] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[1] = i;  q[3] = q[1] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[1] = i;  q[3] = q[2] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[1] = i;  q[3] = q[5] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[1] = i;  q[7] = q[1] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[1] = i;  q[7] = q[2] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[1] = i;  q[7] = q[5] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[4] = i;  q[0] = q[1] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[4] = i;  q[0] = q[2] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+     w[4] = i;  q[0] = q[5] + 1 | simd16 MODEL store outside of any buffer: address 0x5d1ddc
+mine bmg 66 programs, 0 broken
+ppa bmg 66 programs, 0 broken
