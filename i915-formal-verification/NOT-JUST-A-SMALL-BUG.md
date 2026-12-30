@@ -15,6 +15,7 @@ A find goes out only if every answer below is "no".
 | suspend and resume, on and off | Does it need a change of power state? | no |
 | solved by a reboot | Is it gone after a restart? | no |
 | memory which must be freed | Is it about memory that is lost? | no |
+| a backport | Is it already repaired in newest source? | no |
 | something for a static analyzer | Is any function wrong when read alone? | no |
 
 Then 3 things must be there: a normal input, a wrong output, and a person who gets hurt.

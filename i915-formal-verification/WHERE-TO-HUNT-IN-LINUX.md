@@ -31,6 +31,32 @@ Rule for every place: wrong thing happens while machine is healthy, input is nor
 
 NVIDIA chips have a new driver in Rust, `drivers/gpu/nova-core`. It is young and has a public list of tasks, `Documentation/gpu/nova/core/todo.rst`, some for beginners.
 
+## Storage
+
+| Nr | Place | Lines | What can be wrong without any crash | Test without hardware | Maintainers |
+|---|---|---|---|---|---|
+| S1 | **Disk limits for groups**, `block/blk-iocost.c`, `blk-throttle.c` | 5649 | a group gets less than promised although disk is idle. Same kind as our video memory patches | fake disk `null_blk` | Tejun Heo, Josef Bacik, Jens Axboe |
+| S2 | **Disks served by a program**, `drivers/block/ublk_drv.c` | 6125 | kernel and program disagree who owns a request now | `selftests/ublk` | Ming Lei |
+| S3 | **Waiting for a free slot**, `lib/sbitmap.c` | 802 | slot is free, sleeper is not woken | `null_blk` | Jens Axboe |
+| S4 | **Order of writes on zoned disks**, `block/blk-zoned.c` | 2712 | writes arrive in wrong order | `null_blk` can pretend to be such a disk | Damien Le Moal |
+| S5 | **Fast disk in front of slow disk**, `drivers/md/dm-cache-target.c` | 3615 | cache gives old data | files as disks | Mike Snitzer, Mikulas Patocka and others |
+
+## Virtual machines
+
+| Nr | Place | Lines | What can be wrong without any crash | Test without hardware | Maintainers |
+|---|---|---|---|---|---|
+| V1 | **Memory map of a guest**, `arch/x86/kvm/mmu`, `virt/kvm` | 25662 | host moves a page while guest map is made, guest uses old page. Same kind as bugs 2 and 49 | `selftests/kvm`, processor with `AMD-V` or `VT-x` | Sean Christopherson, Paolo Bonzini |
+| V2 | **Who wrote which page**, `virt/kvm/dirty_ring.c` and dirty log | small | guest writes a page, nobody notes it. After a move to another computer guest has old data | `dirty_log_test` | same |
+| V3 | **Host and guest talk**, `drivers/vhost`, `drivers/virtio` | 13864 | each side believes that other side needs no wake-up | `tools/virtio` | Michael S. Tsirkin, Jason Wang, Eugenio Pérez |
+| V4 | **Messages between host and guest**, `net/vmw_vsock` | 11462 | room is counted wrong. Same kind as bug 4 | `vsock_loopback`, `tools/testing/vsock` | Stefan Hajnoczi, Stefano Garzarella |
+| V5 | **Shared folder of host and guest**, `fs/fuse/virtio_fs.c` | small | guest reads old text | QEMU | German Maglione, Vivek Goyal, Stefan Hajnoczi, Miklos Szeredi |
+
+Left out on purpose: disk timeouts and resets, rebuilding a RAID, reading a journal after a crash, start, stop and sleep of a guest, faults which are already repaired in newest source.
+
+**Best for somebody who wants to work in storage and in virtual machines:** S2, V3, V4, V5. There 2 worlds meet: host and guest, or kernel and program. That is also where 2 true beliefs collide.
+
+Company addresses of maintainers and reviewers in Linux's own list (addresses at kernel.org not counted): storage: Broadcom 15, Red Hat 11, IBM 6, Cisco 4. File systems: Red Hat 8, SUSE 2, Microsoft 2. Virtual machines: IBM 13, Red Hat 8, AMD 6, NVIDIA 6, Intel, Arm and Broadcom 5, Google 3.
+
 ## BPF
 
 BPF lets small programs run inside Linux. It needs no hardware, right. It is a bad place for you:
