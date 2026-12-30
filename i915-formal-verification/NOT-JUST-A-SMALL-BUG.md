@@ -66,3 +66,14 @@ Then 3 things must be there: a normal input, a wrong output, and a person who ge
 - Mails from Patchwork, CI, LGCI and sashiko-bot need no answer on graphics lists. Read them. Only act if a bot names a real fault.
 - **Networking is different:** its rules (`Documentation/process/maintainer-netdev.rst`) expect an answer on list to every review by a bot. Who does not want that should not send patches there.
 - A bot cannot dismiss a wrong number.
+
+## What it costs to ignore work near hardware: published cases
+
+| Case | Number | Source |
+|---|---|---|
+| Meta: 1 character in a program stopped a hidden copy | about 15000 servers per year saved | [Meta](https://engineering.fb.com/2025/01/21/production-engineering/strobelight-a-profiling-service-built-on-open-source-technology/) |
+| Google: work below programs, such as memory, copying and packing | nearly 30 % of computing time, more than 20000 machines in 3 years | [Google](https://research.google/pubs/profiling-a-warehouse-scale-computer/) |
+| Meta: Linux kernel moves unused memory away | 20 to 32 % of memory per server | [Meta](https://engineering.fb.com/2022/06/20/data-infrastructure/transparent-memory-offloading-more-memory-at-a-fraction-of-the-cost-and-power/) |
+| Windows XP: failures which came from drivers | 85 % | [thesis, 2006](https://pdos.csail.mit.edu/~micahbro/NooksSeniorThesis.pdf) |
+| Amazon 2025: renting out computers | 18 % of sales, 57 % of profit | [Amazon](https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Fourth-Quarter-Results/default.aspx) |
+| Linux 6.18.0 to 6.18.71, a normal update | 456 messages accepted, 0 delivered | [bug 54](vsock-virtual-machines/1-BUG-AND-FIX.md) |
