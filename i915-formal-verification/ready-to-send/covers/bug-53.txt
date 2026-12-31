@@ -1,7 +1,4 @@
 vsock/virtio: don't wait for more data than the peer can send
 
-The test program (Python, no root needed) is available on request. I can
-turn it into a test case for tools/testing/vsock if that is wanted.
-
-"vsock: wait for EOM before reporting SEQPACKET readable" (v3, December)
-changes the same lines. I can rebase on top of it.
+I can send the reproducer, or add it to vsock_test. "vsock: wait for EOM
+before reporting SEQPACKET readable" changes the same lines, I can rebase.

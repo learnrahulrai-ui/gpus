@@ -1,29 +1,12 @@
-From c58d0f017279a12c3f943e86569f4e59ae24c21f Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
 Date: Wed, 23 Dec 2026 11:52:07 +0000
 Subject: [PATCH] drm/xe: Don't build a page reclaim list from entries not
  written yet
 
-With page reclaim hardware assist, an unbind hands a list of the pages
-it unmaps to GuC, and only those are flushed from PPC, instead of all of
-it. The list is built from page table memory while the unbind is
-prepared.
-
-A previous bind of the same address may still be queued at that time,
-because it waits for an in-fence for example, so its entries are not in
-page table memory yet. add_pte_to_prl() falls back to a full flush if it
-finds a zero entry. But an entry which is not written yet is only zero if
-nothing was mapped at the address before. Otherwise it still is what the
-queued bind is about to replace:
-
- - The entry of another BO. Its pages end up in the list.
- - An entry with XE_PTE_NULL set, if there was a NULL mapping, or nothing
-   in a VM with scratch pages. Page 0 ends up in the list.
- - A pointer to a page table, where the queued bind puts a 2M page. This
-   does fall back to a full flush, but it also triggers the assert in
-   add_pte_to_prl().
-
-In the first two cases the pages which get unmapped are not flushed:
+The page reclaim list of an unbind is built from page table memory. If an
+earlier bind of the same address is still queued, that memory has the
+entries of what was mapped before, so the wrong pages are flushed:
 
   VM_BIND map X at A
   VM_BIND map Y at A, wait for fence F
@@ -31,51 +14,31 @@ In the first two cases the pages which get unmapped are not flushed:
   VM_BIND unmap A, wait for the exec       <- list has the pages of X
   close Y
 
-After that the pages of Y are free, while PPC may still have dirty lines
-for them. As described in xe_device_is_l2_flush_optimized(), those can be
-written back at any time, and hit whoever uses the pages by then.
+PPC can write back dirty lines of Y after its pages were freed.
 
-If Y is also mapped at another address, its pages are flushed when that
-mapping is removed, which hides the problem. Mesa's Vulkan driver, which
-queues binds on top of NULL mappings for sparse resources, does map each
-BO like that.
+Flush everything if an update of the range is still pending.
 
-Don't derive the state of the bind from the entries. Look for an update
-of the range which is still pending, and fall back to a full flush if
-there is one. The check for zero entries stays, since entries are also
-zero after xe_pt_zap_ptes().
-
-This was tested without hardware: the bind code of the driver, from the
-operations which are created by the VM_BIND ioctl down to the TLB
-invalidation request, was run for a fake device in User Mode Linux, with
-simple models of PPC and GuC. In the sequence above all pages of Y are
-still dirty in PPC when they are freed. With this change none are. Random
-sequences of map, NULL map and unmap, in one or several ioctls, queued or
-not, also leave dirty pages behind without this change and none with it.
-A list is still used whenever nothing is pending. The test is available
-on request. It has not been tested on hardware.
-
-The problem was found, and the test, this change and this message were
-written with the help of an AI coding assistant (Claude Code, Anthropic).
+Not tested on hardware. With the bind code in User Mode Linux and a model
+of PPC, the pages of Y are dirty when they are freed, and clean with this
+change. Found and written with the help of an AI coding assistant (Claude
+Code).
 
 Fixes: b912138df299 ("drm/xe: Create page reclaim list on unbind")
 ---
- drivers/gpu/drm/xe/xe_pt.c | 31 +++++++++++++++++++++++++++++++
- 1 file changed, 31 insertions(+)
+ drivers/gpu/drm/xe/xe_pt.c | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)
 
 diff --git a/drivers/gpu/drm/xe/xe_pt.c b/drivers/gpu/drm/xe/xe_pt.c
-index 76066cb22fc8..6a0892e86a53 100644
+index f18512a9a..6b537eeed 100644
 --- a/drivers/gpu/drm/xe/xe_pt.c
 +++ b/drivers/gpu/drm/xe/xe_pt.c
-@@ -2257,6 +2257,32 @@ static int bind_range_prepare(struct xe_vm *vm, struct xe_tile *tile,
+@@ -2255,6 +2255,30 @@ static int bind_range_prepare(struct xe_vm *vm, struct xe_tile *tile,
  	return err;
  }
  
 +/*
-+ * The entries of a VMA are written when its bind job runs, which can be long
-+ * after the VMA was created, since the job may have to wait for in-fences.
-+ * Until then, page table memory shows what was mapped before: nothing, but also
-+ * another BO which is being replaced, a NULL mapping, scratch, or a page table.
++ * Until the bind job of a VMA has run, page table memory shows what was mapped
++ * there before.
 + */
 +static bool xe_pt_vma_update_pending(struct xe_tile *tile, struct xe_vma *vma)
 +{
@@ -100,7 +63,7 @@ index 76066cb22fc8..6a0892e86a53 100644
  static int unbind_op_prepare(struct xe_tile *tile,
  			     struct xe_vm_pgtable_update_ops *pt_update_ops,
  			     struct xe_vma *vma)
-@@ -2291,6 +2317,11 @@ static int unbind_op_prepare(struct xe_tile *tile,
+@@ -2289,6 +2313,11 @@ static int unbind_op_prepare(struct xe_tile *tile,
  	pt_op->prl = (xe_page_reclaim_list_valid(&pt_update_ops->prl) &&
  		     !xe_page_reclaim_skip(tile, vma)) ? &pt_update_ops->prl : NULL;
  
@@ -112,6 +75,3 @@ index 76066cb22fc8..6a0892e86a53 100644
  	err = vma_reserve_fences(tile_to_xe(tile), vma);
  	if (err)
  		return err;
--- 
-2.43.0
-

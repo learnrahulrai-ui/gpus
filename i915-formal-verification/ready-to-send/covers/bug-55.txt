@@ -1,5 +1,3 @@
 drm/xe/pf: Invalidate the MERT TLB before freeing LMTT pages of a VF
 
-I don't have this hardware, so please tell me if a full invalidation by
-the GuC also covers the TLB of MERT. Then this patch is not needed, but
-xe_lmtt_invalidate_hw() would not need its MERT part either.
+Does a full invalidation by the GuC include MERT? Then this is not needed.

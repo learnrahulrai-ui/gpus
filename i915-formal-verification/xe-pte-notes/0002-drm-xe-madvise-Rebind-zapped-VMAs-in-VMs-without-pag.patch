@@ -1,63 +1,35 @@
-From af85929fb99e927d2bb08651dc5585a7f7f5ed46 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
 Date: Wed, 23 Dec 2026 16:08:47 +0000
 Subject: [PATCH 2/6] drm/xe/madvise: Rebind zapped VMAs in VMs without page
  faults
 
-A madvise for the atomic access mode or the PAT index zaps the PTEs of
-BO and userptr VMAs, so that they are written again with the new
-attribute. In a VM in fault mode the page fault handler does that on the
-next access.
+A madvise for the atomic mode or the PAT index zaps the PTEs of BO and
+userptr VMAs. In fault mode the next page fault writes them again. In
+other VMs nobody does, and the next exec runs into empty PTEs.
 
-In other VMs nobody does it. The VMAs are neither evicted nor on the
-rebind list, so the next exec sees nothing to do, and its job runs into
-empty PTEs:
+Treat these VMAs like those of an evicted BO or an invalidated userptr, so
+that the next exec or the rebind worker binds them again.
 
-  VM_BIND map a BO at A                 (VM not in fault mode)
-  EXEC which accesses A
-  MADVISE atomic or PAT for A
-  EXEC which accesses A                 <- no PTEs
-
-The first versions of this ioctl accepted only VMs in fault mode. During
-review, other VMs were allowed as well, since Mesa can't use fault mode.
-But nothing took over the part of the page fault handler there. Updates
-of the purgeable state are not affected, they do not zap any PTEs.
-
-Treat the VMAs like those of an evicted BO or an invalidated userptr
-instead. Then the next exec binds them again. In a VM with preempt
-fences the rebind worker does. It is always queued in this case, because
-xe_zap_ptes_in_madvise_range() waits for all fences of the VM, and so for
-the preempt fences too.
-
-This was tested without hardware: the ioctls of the driver, and the same
-steps as in xe_exec_ioctl() before a job is created, were run for a fake
-device in User Mode Linux, with a simple model of the page table walk of
-the GPU. After a madvise for the atomic mode or the PAT index, all 64
-pages of a BO were missing for the next job. With this change none are.
-VMs with preempt fences have not been tested. The test is available on
-request. It has not been tested on hardware.
-
-The problem was found, and the test, this change and this message were
-written with the help of an AI coding assistant (Claude Code, Anthropic).
+Not tested on hardware, and not with preempt fences. With the driver in
+User Mode Linux and a model of the GPU, all 64 pages of a BO were missing,
+and none with this change. Found and written with the help of an AI coding
+assistant (Claude Code).
 
 Fixes: ada7486c5668 ("drm/xe: Implement madvise ioctl for xe")
 ---
- drivers/gpu/drm/xe/xe_vm_madvise.c | 23 ++++++++++++++++++++++-
- 1 file changed, 22 insertions(+), 1 deletion(-)
+ drivers/gpu/drm/xe/xe_vm_madvise.c | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/gpu/drm/xe/xe_vm_madvise.c b/drivers/gpu/drm/xe/xe_vm_madvise.c
-index 1977aa78bdf8..1233ed678841 100644
+index 82fc30489..8d497dd17 100644
 --- a/drivers/gpu/drm/xe/xe_vm_madvise.c
 +++ b/drivers/gpu/drm/xe/xe_vm_madvise.c
-@@ -273,6 +273,21 @@ static const madvise_func madvise_funcs[] = {
+@@ -273,6 +273,17 @@ static const madvise_func madvise_funcs[] = {
  	[DRM_XE_VMA_ATTR_PURGEABLE_STATE] = madvise_purgeable,
  };
  
-+/*
-+ * In fault mode the page fault handler writes the PTEs again. Without page
-+ * faults, the next exec or the rebind worker has to do it, so let them know,
-+ * as if the BO had been evicted or the userptr had been invalidated.
-+ */
++/* Without page faults, the next exec or the rebind worker writes the PTEs */
 +static void madvise_queue_rebind(struct xe_vm *vm, struct xe_vma *vma)
 +{
 +	lockdep_assert_held_write(&vm->lock);
@@ -68,10 +40,10 @@ index 1977aa78bdf8..1233ed678841 100644
 +		list_move_tail(&vma->combined_links.rebind, &vm->rebind_list);
 +}
 +
- /*
-  * VMAs with a BO are not split at the boundaries of the madvise range, and
-  * their PTEs are always zapped as a whole. Extend @start and @end to cover
-@@ -303,9 +318,11 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 *start, u64 *end)
+ /* VMAs with a BO are always zapped as a whole, extend @start and @end to that */
+ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 *start, u64 *end)
+ {
+@@ -299,9 +310,11 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 *start, u64 *end)
  								      xe_vma_start(vma),
  								      xe_vma_end(vma));
  		} else {
@@ -84,7 +56,7 @@ index 1977aa78bdf8..1233ed678841 100644
  					zap_start = min(zap_start, xe_vma_start(vma));
  					zap_end = max(zap_end, xe_vma_end(vma));
  
-@@ -317,6 +334,10 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 *start, u64 *end)
+@@ -313,6 +326,10 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 *start, u64 *end)
  						   vma->tile_invalidated | BIT(id));
  				}
  			}
@@ -95,6 +67,3 @@ index 1977aa78bdf8..1233ed678841 100644
  		}
  	}
  
--- 
-2.43.0
-

@@ -1,68 +1,41 @@
-From 382956b8d2e059a3c3b9bb09fa423d5c739e12ae Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
 Date: Wed, 30 Dec 2026 12:31:18 +0000
 Subject: [PATCH net] vsock/virtio: don't wait for more data than the peer can
  send
 
-SO_RCVLOWAT can be anything up to the size of our own buffer, see
-vsock_set_rcvlowat(). That was fine as long as the peer could fill all of
-that buffer.
-
 Since commit 8ee784fdf006 ("vsock/virtio: cap TX credit to local buffer
-size"), a sender never has more in flight than its own buffer size. If
-this is less than SO_RCVLOWAT of the receiver, nobody makes progress
-anymore:
+size"), a sender stops when its own buffer size is in flight. If the
+receiver's SO_RCVLOWAT is larger than that, its poll() never returns, and
+the sender never gets new credit.
 
-  receiver                              sender
-  SO_VM_SOCKETS_BUFFER_SIZE = 1M        default buffer size, 256K
-  SO_RCVLOWAT = 512K
-  poll(POLLIN)
-                                        send() 700K
-                                          stops after 256K, needs credit
-  256K < SO_RCVLOWAT, not readable
+Report the socket as readable if the peer can't send more without a credit
+update, like tcp_epollin_ready() does. If the peer doesn't have this cap,
+the receiver may wake up too early, which is allowed.
 
-The receiver would send a credit update after reading something, but it
-is never told that there is something to read. It has no chance to avoid
-that, since it doesn't know the buffer size of the sender. The kernel
-does.
+To reproduce it over vsock_loopback, send 700K from a socket with the
+default buffer size (256K) to one with a 1M buffer and SO_RCVLOWAT of
+512K, which waits in poll(). v6.18.71, v7.0-rc4 and v7.4 hang each time.
+With this patch v7.4 doesn't, and vsock_test passes.
 
-Commit 0fe179896811 ("virtio/vsock: send credit update during setting
-SO_RCVLOWAT") solved the same kind of mutual hang for another case.
-
-Treat the socket as readable if everything has arrived which the peer can
-send without a credit update. TCP does the same if the receive window is
-used up, see tcp_epollin_ready(). If the peer doesn't cap its credit, the
-receiver is woken up earlier than necessary, which is allowed.
-
-The hang happens each time with vsock_loopback on unmodified v6.18.71,
-v7.0-rc4 and v7.4, and never on v6.18 (Ubuntu mainline builds in QEMU). A
-TLA+ model of both sides with all combinations of small buffer sizes
-hangs without and passes with this change. With it on top of v7.4, the
-receiver is woken up, and all 45 tests of tools/testing/vsock/vsock_test
-pass over vsock_loopback, as they do without it.
-
-This was found by an AI coding assistant (Claude Code, Anthropic), which
-searched for code relying on rules that recent commits have changed. The
-test, the model, this change and this message were written with its help,
-too.
+Found and written with the help of an AI coding assistant (Claude Code).
 
 Fixes: 8ee784fdf006 ("vsock/virtio: cap TX credit to local buffer size")
 Cc: stable@vger.kernel.org
 ---
- net/vmw_vsock/virtio_transport_common.c | 23 +++++++++++++++++++++--
- 1 file changed, 21 insertions(+), 2 deletions(-)
+ net/vmw_vsock/virtio_transport_common.c | 22 ++++++++++++++++++++--
+ 1 file changed, 20 insertions(+), 2 deletions(-)
 
 diff --git a/net/vmw_vsock/virtio_transport_common.c b/net/vmw_vsock/virtio_transport_common.c
-index 1e762a480df4..75b5f2e1e511 100644
+index bd2d43ff1..9e0aa6abc 100644
 --- a/net/vmw_vsock/virtio_transport_common.c
 +++ b/net/vmw_vsock/virtio_transport_common.c
-@@ -974,6 +974,23 @@ static u32 virtio_transport_tx_buf_size(struct virtio_vsock_sock *vvs)
+@@ -974,6 +974,22 @@ static u32 virtio_transport_tx_buf_size(struct virtio_vsock_sock *vvs)
  	return min(vvs->peer_buf_alloc, vvs->buf_alloc);
  }
  
-+/* The peer applies the same cap to what it sends to us, so it may stop
-+ * before our buffer, or even SO_RCVLOWAT, is reached. Everything it can send
-+ * without a credit update has arrived then, so don't wait for more.
++/* The peer may have a smaller buffer and stop before SO_RCVLOWAT is reached.
++ * Don't wait for more than it can send without a credit update.
 + */
 +static bool virtio_transport_is_readable(struct vsock_sock *vsk, size_t target)
 +{
@@ -80,7 +53,7 @@ index 1e762a480df4..75b5f2e1e511 100644
  int
  virtio_transport_seqpacket_enqueue(struct vsock_sock *vsk,
  				   struct msghdr *msg,
-@@ -1107,7 +1124,7 @@ virtio_transport_notify_poll_in(struct vsock_sock *vsk,
+@@ -1107,7 +1123,7 @@ virtio_transport_notify_poll_in(struct vsock_sock *vsk,
  				size_t target,
  				bool *data_ready_now)
  {
@@ -89,7 +62,7 @@ index 1e762a480df4..75b5f2e1e511 100644
  
  	return 0;
  }
-@@ -1602,7 +1619,9 @@ virtio_transport_recv_connected(struct sock *sk,
+@@ -1602,7 +1618,9 @@ virtio_transport_recv_connected(struct sock *sk,
  			vsock_remove_sock(vsk);
  			break;
  		}
@@ -100,6 +73,3 @@ index 1e762a480df4..75b5f2e1e511 100644
  		return err;
  	case VIRTIO_VSOCK_OP_CREDIT_REQUEST:
  		virtio_transport_send_credit_update(vsk);
--- 
-2.43.0
-

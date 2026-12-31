@@ -1,4 +1,4 @@
-How to post: https://github.com/intel/intel-graphics-compiler/issues/new . Title field: the line after TITLE. Text field: everything below the line of dashes.
+Details. The short text to send is in [to-send](to-send/).
 
 TITLE: dp4a gets a :uw source: the widening mov of a packed 4x8 operand is propagated into it
 

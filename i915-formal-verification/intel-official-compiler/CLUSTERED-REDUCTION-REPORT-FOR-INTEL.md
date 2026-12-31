@@ -1,4 +1,4 @@
-How to post: https://github.com/intel/intel-graphics-compiler/issues/new . Title field: the line after TITLE. Text field: everything below the line of dashes.
+Details. The short text to send is in [to-send](to-send/).
 
 TITLE: sub_group_clustered_reduce_* inside an if overwrites the values of lanes which did not enter it
 

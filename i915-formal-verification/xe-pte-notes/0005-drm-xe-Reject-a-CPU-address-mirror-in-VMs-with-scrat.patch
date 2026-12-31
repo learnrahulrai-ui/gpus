@@ -1,61 +1,37 @@
-From a75dd61ecd351ad70467d39eea503f7d9d950cbc Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
 Date: Wed, 23 Dec 2026 16:08:50 +0000
 Subject: [PATCH 5/6] drm/xe: Reject a CPU address mirror in VMs with scratch
  pages
 
-On Xe2 and Xe3, a VM in fault mode can have scratch pages. The GPU does
-not fault where it finds one, so commit 5b658b7e89c3 ("drm/xe: Clear
-scratch page on vm_bind") removes them from an address range when
-something is mapped there.
+In a VM with scratch pages, the GPU only faults where they were cleared.
+VM_BIND clears them since commit 5b658b7e89c3 ("drm/xe: Clear scratch page
+on vm_bind"), but not for a CPU address mirror. The GPU never faults
+there, reads zeros and loses its writes.
 
-This is not done for DRM_XE_VM_BIND_FLAG_CPU_ADDR_MIRROR. op_prepare()
-skips such a bind, although invalidate_on_bind is set for it. The GPU
-then never faults in this range. Instead of the memory of the program, it
-reads zeros, and its writes are dropped, without any error.
+Supporting this would mean to clear the scratch pages of the whole mirror,
+and again after each removed SVM range. Nobody seems to need it, so reject
+it. The IGT subtest xe_vm@single-op-map-mirror-over-bound will be skipped.
 
-Memory which has been prefetched does work, but only until the program
-unmaps it. Removing the SVM range writes scratch pages back, and other
-memory which is mapped there later is out of reach again.
-
-To support both together, the scratch pages would have to be cleared for
-the whole range of the mirror, which often is the whole address space of
-the program, and removed SVM ranges would have to be left empty. As long
-as nobody needs that, reject the combination, so that user space learns
-about it. Intel's compute runtime does not create VMs with scratch pages
-on these platforms. The IGT subtest xe_vm@single-op-map-mirror-over-bound
-does use both, but only to test the bind itself, the GPU accesses
-nothing. It will be skipped.
-
-This was tested without hardware: the ioctls, the page fault worker and
-the SVM code of the driver were run for a fake device in User Mode Linux,
-with a simple model of the page table walk of the GPU. In a VM with
-scratch pages there was no page fault, all reads of the GPU returned
-zero, and all its writes were lost. Without scratch pages everything
-worked. The test is available on request. It has not been tested on
-hardware.
-
-The problem was found, and the test, this change and this message were
-written with the help of an AI coding assistant (Claude Code, Anthropic).
+Not tested on hardware. Reproduced with the driver in User Mode Linux and
+a model of the GPU. Found and written with the help of an AI coding
+assistant (Claude Code).
 
 Fixes: ae28e34400aa ("drm/xe: Allow scratch page under fault mode for certain platform")
 ---
- drivers/gpu/drm/xe/xe_vm.c | 5 +++++
+ drivers/gpu/drm/xe/xe_vm.c | 2 ++
  include/uapi/drm/xe_drm.h  | 8 +++++---
- 2 files changed, 10 insertions(+), 3 deletions(-)
+ 2 files changed, 7 insertions(+), 3 deletions(-)
 
 diff --git a/drivers/gpu/drm/xe/xe_vm.c b/drivers/gpu/drm/xe/xe_vm.c
-index f6d26811e6b6..711458c7b14f 100644
+index 147b6a225..f405383d6 100644
 --- a/drivers/gpu/drm/xe/xe_vm.c
 +++ b/drivers/gpu/drm/xe/xe_vm.c
-@@ -3920,8 +3920,13 @@ static int vm_bind_ioctl_check_args(struct xe_device *xe, struct xe_vm *vm,
+@@ -3917,8 +3917,10 @@ static int vm_bind_ioctl_check_args(struct xe_device *xe, struct xe_vm *vm,
  		u16 coh_mode;
  		bool comp_en;
  
-+		/*
-+		 * The mirror is filled by page faults. There are none where
-+		 * the GPU finds scratch pages.
-+		 */
++		/* The GPU doesn't fault where it finds scratch pages */
  		if (XE_IOCTL_DBG(xe, is_cpu_addr_mirror &&
  				 (!xe_vm_in_fault_mode(vm) ||
 +				  xe_vm_has_scratch(vm) ||
@@ -63,7 +39,7 @@ index f6d26811e6b6..711458c7b14f 100644
  			err = -EINVAL;
  			goto free_bind_ops;
 diff --git a/include/uapi/drm/xe_drm.h b/include/uapi/drm/xe_drm.h
-index 578f0c1eb43e..989d0544ff6f 100644
+index 578f0c1eb..989d0544f 100644
 --- a/include/uapi/drm/xe_drm.h
 +++ b/include/uapi/drm/xe_drm.h
 @@ -1047,9 +1047,11 @@ struct drm_xe_vm_destroy {
@@ -81,6 +57,3 @@ index 578f0c1eb43e..989d0544ff6f 100644
   *  - %DRM_XE_VM_BIND_FLAG_MADVISE_AUTORESET - Can be used in combination with
   *    %DRM_XE_VM_BIND_FLAG_CPU_ADDR_MIRROR to reset madvises when the underlying
   *    CPU address space range is unmapped (typically with munmap(2) or brk(2)).
--- 
-2.43.0
-

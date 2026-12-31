@@ -1,4 +1,4 @@
-How to post: https://github.com/intel/intel-graphics-compiler/issues/new . Title field: the line after TITLE. Text field: everything below the line of dashes.
+Details. The short text to send is in [to-send](to-send/).
 
 TITLE: Red/blue swap and 64-bit halves are mixed up inside an if or a loop: Repack4i8, Pack4i8 and PackI64 write in place
 

@@ -1,58 +1,38 @@
-From 666525ab6002f123ed3e98b4b298dd84f5c72254 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
 Date: Wed, 23 Dec 2026 16:48:41 +0000
 Subject: [PATCH 3/3] drm/ttm: Check the protection of the evictor against each
  evictee
 
-If an allocation is covered by dmem.min or dmem.low, TTM evicts buffers
-of unprotected cgroups before it tries the next placement. Only protected
-allocations can evict unprotected ones that way, so that applications
-don't keep evicting each other.
-
 Since commit 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and
-evictee as limit pool") this is not true anymore. The protection of the
-evictee is calculated below the common ancestor of both, the protection
-of the evictor still below the root cgroup. Seen from there, a cgroup also
-gets a share of the protection which its ancestors don't use themselves.
-So the unprotected children of a protected cgroup count as protected when
-they allocate, and as unprotected when a buffer to evict is searched for:
+evictee as limit pool"), the protection of the evictee is calculated below
+the common ancestor, but that of the evictor still below the root cgroup.
+Seen from there, unprotected children of a protected cgroup count as
+protected, and evict each other all the time:
 
   app.slice       dmem.low = max
     game          dmem.low = max
     browser
     chat
 
-This is what dmemcg-booster and the foreground booster for KDE set up. If
-VRAM is full, each job of the browser brings its buffers back by evicting
-buffers of the chat, and the other way round, without end. If nothing is
-protected at all, buffers which don't fit just stay in system memory.
+This is what dmemcg-booster and the foreground booster for KDE set up.
 
-Calculate the protection of the evictor below the common ancestor, too,
-and only evict buffers protected by dmem.low if the evictor is protected
-by dmem.min there. Remember the result, since most evictees have the same
-common ancestor with the evictor.
+Calculate both below the common ancestor, and only evict buffers protected
+by dmem.low if the evictor is protected by dmem.min there. This includes
+the check for the evictor's own buffers.
 
-A cgroup is not protected against itself, so this includes the check for
-the own buffers of the cgroup. It now also works for dmem.min, where TTM
-evicted own buffers even if there were unprotected ones.
-
-This was tested without hardware: TTM and the dmem controller were run in
-User Mode Linux with a fake device, and processes in real cgroups. With
-the cgroups from above and 64 buffers of VRAM, ten rounds of jobs led to
-400 evictions, and to none with this change. The fake device is available
-on request.
-
-The problem was found, and the test, this change and this message were
-written with the help of an AI coding assistant (Claude Code, Anthropic).
+Not tested on hardware. With a fake device in User Mode Linux, ten rounds
+of jobs led to 400 evictions, and to none with this change. Found and
+written with the help of an AI coding assistant (Claude Code).
 
 Fixes: 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and evictee as limit pool")
 Cc: <stable@vger.kernel.org> # v7.3+
 ---
- drivers/gpu/drm/ttm/ttm_bo.c | 70 +++++++++++++++++++++++++++++-------
- 1 file changed, 58 insertions(+), 12 deletions(-)
+ drivers/gpu/drm/ttm/ttm_bo.c | 67 +++++++++++++++++++++++++++++-------
+ 1 file changed, 55 insertions(+), 12 deletions(-)
 
 diff --git a/drivers/gpu/drm/ttm/ttm_bo.c b/drivers/gpu/drm/ttm/ttm_bo.c
-index 53c68e29ebc2..5d7dede4744c 100644
+index 53c68e29e..c7b26af37 100644
 --- a/drivers/gpu/drm/ttm/ttm_bo.c
 +++ b/drivers/gpu/drm/ttm/ttm_bo.c
 @@ -499,6 +499,11 @@ struct ttm_bo_alloc_state {
@@ -137,7 +117,7 @@ index 53c68e29ebc2..5d7dede4744c 100644
  		return 0;
  
  	limit_pool = evict_walk->alloc_state->limit_pool;
-@@ -663,9 +697,21 @@ static s64 ttm_bo_evict_cb(struct ttm_lru_walk *walk, struct ttm_buffer_object *
+@@ -663,9 +697,18 @@ static s64 ttm_bo_evict_cb(struct ttm_lru_walk *walk, struct ttm_buffer_object *
  		limit_pool = ancestor;
  	}
  
@@ -145,11 +125,8 @@ index 53c68e29ebc2..5d7dede4744c 100644
 -							  evict_walk->try_low,
 -							  &evict_walk->hit_low);
 +	/*
-+	 * If eviction is only allowed because of the evictor's protection, look at
-+	 * that protection from the same subtree as well. Seen from the root cgroup,
-+	 * the evictor also gets a share of the protection its ancestors don't use,
-+	 * but so do its siblings. Between them, only protection set for the evictor
-+	 * itself counts. Otherwise, unprotected siblings keep evicting each other.
++	 * The evictor has to be protected in the same subtree, or unprotected
++	 * siblings keep evicting each other.
 +	 */
 +	if (evict_walk->alloc_state->need_protection && ancestor &&
 +	    !ttm_bo_evictor_protected(evict_walk, ancestor))
@@ -162,6 +139,3 @@ index 53c68e29ebc2..5d7dede4744c 100644
  	if (ancestor)
  		dmem_cgroup_pool_state_put(ancestor);
  
--- 
-2.43.0
-

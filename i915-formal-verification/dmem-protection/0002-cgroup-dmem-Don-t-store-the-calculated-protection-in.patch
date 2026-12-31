@@ -1,49 +1,22 @@
-From 90440f6abefc7e83e11cb8b1a4564a86ef15dc59 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
 Date: Wed, 23 Dec 2026 17:17:58 +0000
 Subject: [PATCH 2/3] cgroup/dmem: Don't store the calculated protection in the
  pools
 
-Effective protection depends on the subtree in which it is calculated.
-dmem_cgroup_calculate_protection() stores the result in the page_counter
-of the pool, and its callers read it from there. But evictions run in
-parallel, and since commit 3d33e9c726d6 ("drm/ttm: Use common ancestor of
-evictor and evictee as limit pool") each pair of evictor and evictee has
-its own subtree. They overwrite each other's results:
+dmem_cgroup_calculate_protection() stores its result in the pool, where
+the callers read it. Since commit 3d33e9c726d6 ("drm/ttm: Use common
+ancestor of evictor and evictee as limit pool") the result depends on the
+common ancestor, so parallel evictions overwrite each other's results. A
+cgroup can lose buffers which dmem.min covers.
 
-  evictor in B, evictee in A/1          evictor in A/2, evictee in A/1
-  -----------------------------         ------------------------------
-  calculate below the root cgroup:
-  A/1 is protected by A's dmem.min
-                                        calculate below A: A/1 has no
-                                        protection against A/2
-  read the result: not protected
-  evict
+Add page_counter_effective_protection(), which returns the result, and the
+usage it is valid for, instead of storing them.
 
-So a cgroup can lose buffers even if all of its memory is covered by
-dmem.min, which is documented as a hard guarantee. Such different subtrees
-were possible before, but only if a dmem.max limit had been hit.
-
-page_counter_calculate_protection() warns that it is not meant for
-isolated queries. Add page_counter_effective_protection() for them, which
-returns the result instead of storing it. It also returns the usage for
-which the result is valid. A cgroup's share of the protection of its
-parent depends on it, so the callers must not read it again after another
-buffer may have been charged.
-
-The new function only looks at the ancestors of the pool. The old code
-walked through all cgroups which come before the pool in the subtree, for
-each buffer which was considered for eviction.
-
-This was tested without hardware: TTM and the dmem controller were run in
-User Mode Linux with SMP and a fake device. In the test, processes in A/1
-and A/2 evict buffers of each other, and a process in B evicts its own
-ones. dmem.min of A and B covers all of their memory. In six runs with
-20000 allocations by each process, B evicted between 1 and 56 buffers of
-A, and none with this change. The fake device is available on request.
-
-The problem was found, and the test, this change and this message were
-written with the help of an AI coding assistant (Claude Code, Anthropic).
+Not tested on hardware. With a fake device in User Mode Linux, a cgroup
+lost 1 to 56 protected buffers in each of six runs, and none with this
+change. Found and written with the help of an AI coding assistant (Claude
+Code).
 
 Fixes: 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and evictee as limit pool")
 Cc: <stable@vger.kernel.org> # v7.3+
@@ -54,7 +27,7 @@ Cc: <stable@vger.kernel.org> # v7.3+
  3 files changed, 74 insertions(+), 49 deletions(-)
 
 diff --git a/include/linux/page_counter.h b/include/linux/page_counter.h
-index 2baf7a2b29b2..c89b17e64eb6 100644
+index 2baf7a2b2..c89b17e64 100644
 --- a/include/linux/page_counter.h
 +++ b/include/linux/page_counter.h
 @@ -104,6 +104,11 @@ static inline void page_counter_reset_watermark(struct page_counter *counter)
@@ -70,7 +43,7 @@ index 2baf7a2b29b2..c89b17e64eb6 100644
  static inline void page_counter_calculate_protection(struct page_counter *root,
  						     struct page_counter *counter,
 diff --git a/kernel/cgroup/dmem.c b/kernel/cgroup/dmem.c
-index ad143f45da42..fc3ddd879f95 100644
+index ad143f45d..fc3ddd879 100644
 --- a/kernel/cgroup/dmem.c
 +++ b/kernel/cgroup/dmem.c
 @@ -303,41 +303,6 @@ static struct dmem_cgroup_pool_state *pool_parent(struct dmem_cgroup_pool_state
@@ -187,7 +160,7 @@ index ad143f45da42..fc3ddd879f95 100644
  EXPORT_SYMBOL_GPL(dmem_cgroup_below_low);
  
 diff --git a/mm/page_counter.c b/mm/page_counter.c
-index 5293460831f8..15866a2f73fd 100644
+index 529346083..15866a2f7 100644
 --- a/mm/page_counter.c
 +++ b/mm/page_counter.c
 @@ -491,4 +491,62 @@ void page_counter_calculate_protection(struct page_counter *root,
@@ -253,6 +226,3 @@ index 5293460831f8..15866a2f73fd 100644
 +	}
 +}
  #endif /* CONFIG_MEMCG || CONFIG_CGROUP_DMEM */
--- 
-2.43.0
-

@@ -1,4 +1,4 @@
-How to post: https://github.com/intel/intel-graphics-compiler/issues/new . Title field: the line after TITLE. Text field: everything below the line of dashes.
+Details. The short text to send is in [to-send](to-send/).
 
 TITLE: 64-bit and/or/xor with sub_group_broadcast in SIMD32: lanes 16 to 31 use the value of lane 16
 

@@ -1,4 +1,4 @@
-How to post: https://github.com/intel/intel-graphics-compiler/issues/new . Title field: the line after TITLE. Text field: everything below the line of dashes.
+Details. The short text to send is in [to-send](to-send/).
 
 TITLE: add_sat(7, 7) on long returns LONG_MAX: select -> and in CustomSafeOptPass is not safe for poison
 

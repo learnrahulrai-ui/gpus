@@ -1,4 +1,4 @@
-How to post: https://github.com/intel/intel-graphics-compiler/issues/new . Title field: the line after TITLE. Text field: everything below the line of dashes.
+Details. The short text to send is in [to-send](to-send/).
 
 TITLE: Constant-lane sub_group_broadcast/shuffle loses its lane in byte unpack, byte pack and 64-bit sub (wrong results, OpenVINO mmad.cl is hit)
 

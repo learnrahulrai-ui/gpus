@@ -1,30 +1,18 @@
-From 5f7db4dda957289797b188d01bfa09bd7888332a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
 Date: Wed, 30 Dec 2026 12:49:58 +0000
 Subject: [PATCH] drm/xe/pf: Invalidate the MERT TLB before freeing LMTT pages
  of a VF
 
-lmtt_drop_pages() clears the PDE of a VF, invalidates the TLBs and frees
-the page tables. After that, pf_provision_vf_lmem() frees the LMEM of the
-VF. But lmtt_invalidate_hw() only sends requests to the GuCs. The TLB of
-MERT is invalidated by xe_lmtt_invalidate_hw(), which came with commit
-1fc309601506 ("drm/xe/pf: Add TLB invalidation support for MERT") and is
-only used after new pages were added.
+lmtt_drop_pages() only tells the GuCs to invalidate their TLBs, not MERT.
+The page tables and the LMEM of the VF are freed right after that. If
+vram_quota of an enabled VF is changed, MERT can still access the old LMEM
+through its TLB, although somebody else may use it by then.
 
-The LMEM of a VF can be changed while the VF is enabled, see vram_quota in
-Documentation/ABI/testing/sysfs-driver-intel-xe-sriov. If it is set to 0,
-nothing invalidates the MERT TLB at all. If it is set to another size,
-pf_update_vf_lmtt() does, but by then the old LMEM and page tables were
-already freed. Meanwhile MERT can still use the old translation for this
-VF, and access memory which belongs to somebody else now.
+Use xe_lmtt_invalidate_hw(), which includes MERT.
 
-Use xe_lmtt_invalidate_hw() in lmtt_drop_pages(), too.
-
-This was found by an AI coding assistant (Claude Code, Anthropic), which
-looked for page tables being freed before every TLB was told. The issue
-was not triggered, and this change is only compile-tested, for lack of
-the hardware (Crescent Island). A TLA+ model of the sequence reaches the
-access to foreign memory without, and not with this change.
+Compile-tested only, for lack of hardware. Found and written with the help
+of an AI coding assistant (Claude Code).
 
 Fixes: 1fc309601506 ("drm/xe/pf: Add TLB invalidation support for MERT")
 Cc: stable@vger.kernel.org # v7.0+
@@ -33,7 +21,7 @@ Cc: stable@vger.kernel.org # v7.0+
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/drivers/gpu/drm/xe/xe_lmtt.c b/drivers/gpu/drm/xe/xe_lmtt.c
-index ea2a3eeefccd..455185c44aca 100644
+index ea2a3eeef..455185c44 100644
 --- a/drivers/gpu/drm/xe/xe_lmtt.c
 +++ b/drivers/gpu/drm/xe/xe_lmtt.c
 @@ -395,7 +395,7 @@ static void lmtt_drop_pages(struct xe_lmtt *lmtt, unsigned int vfid)
@@ -45,6 +33,3 @@ index ea2a3eeefccd..455185c44aca 100644
  
  	lmtt_assert(lmtt, pd->level > 0);
  	lmtt_assert(lmtt, pt->level == pd->level - 1);
--- 
-2.43.0
-

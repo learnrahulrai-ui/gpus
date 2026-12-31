@@ -1,4 +1,4 @@
-How to post: https://github.com/intel/intel-graphics-compiler/issues/new . Title field: the line after TITLE. Text field: everything below the line of dashes.
+Details. The short text to send is in [to-send](to-send/).
 
 TITLE: MatchPackPair ignores the extract mask: wrong 64-bit values from read_imageui().zw and from as_ulong2(v).s1 (Xe2/Xe3, regression in 2.44)
 

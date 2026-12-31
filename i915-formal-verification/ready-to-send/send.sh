@@ -13,10 +13,12 @@ set -u
 top=$(cd "$(dirname "$0")/.." && pwd); W=${GIFTS:-$HOME/gifts}/trees
 die() { printf '\nSTOP: %s\nNothing was sent.\n' "$*"; exit 1; }
 stopped() { printf '\nSTOP: b4 stopped. Do not try again before somebody has read its text above. Paste it to Claude.\n'; exit 1; }
-ask() { local a; printf '\n%s ' "$1"; read -r a; [ "$a" = "$2" ]; }
+# asks again after a typing mistake; "stop" ends it
+ask() { local a; while :; do printf '\n%s ' "$1"; read -r a || return 1; a=${a%"${a##*[![:space:]]}"}; [ "$a" = "$2" ] && return 0; [ "$a" = stop ] && return 1; echo "Not right. Type: $2     (or: stop)"; done; }
 [ -t 0 ] && [ -t 1 ] || die "this needs a human in a terminal."
 bug=${1:-}; dry=${2:-}; rev=1; pre=; list=intel-xe@lists.freedesktop.org; tree=xe
 url=https://gitlab.freedesktop.org/drm/xe/kernel.git; branch=drm-xe-next
+case $bug/$dry in 1/|2/) die "version 2 of this patch was sent on 31 December. Do not send it again.";; esac
 case $bug in
 53) tree=net url=https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git branch=main pre=net list=netdev@vger.kernel.org
     d=vsock-virtual-machines p='0001-vsock-virtio-*.patch' c=ready-to-send/covers/bug-53.txt;;
@@ -70,17 +72,17 @@ sed 's/V1_MESSAGE_ID/20261223-userptr-tlb-wait-v1-1-57cd101144d6@gmail.com/' "$t
 GIT_EDITOR="cp $PWD/.git/gift.cover" b4 prep --edit-cover >/dev/null 2>&1 || die "b4: notes."
 b4 prep --auto-to-cc > .git/gift.cc 2>&1 || die "b4 could not find addresses, see $W/$tree/.git/gift.cc"
 b4 prep --check > .git/gift.b4check 2>&1
-b4 send --dry-run > .git/gift.mail 2>&1 || { tail -5 .git/gift.mail; die "b4 could not build the mail. If it speaks of a key: bash $top/ready-to-send/start.sh"; }
+b4 send --use-web-endpoint --dry-run > .git/gift.mail 2>&1 || { tail -5 .git/gift.mail; die "b4 could not build the mail. If it speaks of a key: bash $top/ready-to-send/start.sh"; }
 grep -q "$list" .git/gift.mail || die "$list is not among receivers."
 grep -q 'REPLACE ME\|EDITME\|V1_MESSAGE_ID' .git/gift.mail && die "a placeholder is still in the mail."
 echo; echo "5. This is what goes out:"; sed -n '/| *From:/,/^ *| *$/p' .git/gift.mail | grep -v 'X-Developer\|Message-Id\| i=\| b[h]*=\| h=\|[A-Za-z0-9+/=]\{50,\}' | head -40; grep 'Would have sent' .git/gift.mail
 echo "   Whole mail: less $W/$tree/.git/gift.mail"
 if [ "$dry" = --me ]; then
-  ask "Type ME to mail it only to $mail. Anything else stops:" ME || die "you stopped it."
-  b4 send --reflect || stopped
+  ask "Type ME to mail it only to $mail:" ME || die "you stopped it."
+  b4 send --use-web-endpoint --reflect || stopped
   printf '\nMailed only to you. Read it there. To mail it to Linux: bash send.sh %s\n' "$bug"; exit 0
 fi
 [ -z "$dry" ] || { printf '\nDry run is done. Nothing was sent. To send: bash send.sh %s\n' "$bug"; exit 0; }
-ask "Type SEND to mail it to everybody above. Anything else stops:" SEND || die "you stopped it."
-b4 send || stopped
+ask "Type SEND to mail it to everybody above:" SEND || die "you stopped it."
+b4 send --use-web-endpoint || stopped
 echo "Sent. Note its link in DONE.txt, and look for answers each day."
