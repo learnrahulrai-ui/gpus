@@ -1,5 +1,7 @@
 # Continue here
 
+**Since 31 December finds are being sent. Order, links and commands: [ready-to-send/README.md](ready-to-send/README.md).** It replaces part 2 below.
+
 For an agent or a human who starts without any memory. State: 30 December 2026. On that day all kernel patches applied to newest Intel tree (956b03b2ecdd), all compiler drafts to newest IGC source (17a09073), and nobody else had posted these finds.
 
 **Say this to a new agent:** "Repo learnrahulrai-ui/gpus, branch `claude/awesome-hawking-mf13cx`. Read `i915-formal-verification/CONTINUE-HERE.md`, then do part 2."

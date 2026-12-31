@@ -1,5 +1,7 @@
 Send the vsock finds (bugs 53, 54). For a coding agent. The agent never sends and never signs, the human does.
 
+SHORTER WAY since 31 December: ../ready-to-send/README.md has a link for bug 54, and ../ready-to-send/send.sh 53 does all steps for bug 53.
+
 1. Look for news in a browser: https://lore.kernel.org/netdev/?q=vsock and https://lore.kernel.org/virtualization/?q=vsock
    If somebody has posted the same, STOP and tell the human.
 2. Bug 54 first, it is only a report: SEQPACKET-REPORT.txt. Get the addresses with

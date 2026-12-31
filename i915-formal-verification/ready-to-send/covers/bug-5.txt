@@ -1,0 +1,4 @@
+drm/xe: Don't build a page reclaim list from entries not
+
+The test for this and its output are available on request. It runs the
+code of the driver on User Mode Linux, there is no hardware behind it.

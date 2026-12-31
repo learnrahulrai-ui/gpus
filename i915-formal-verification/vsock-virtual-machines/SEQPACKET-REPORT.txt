@@ -1,45 +1,64 @@
-To: Stefano Garzarella <sgarzare@redhat.com>, Eric Dumazet <edumazet@kernel.org>
-Cc: Stefan Hajnoczi, Michael S. Tsirkin, Paolo Abeni, Jakub Kicinski (addresses: scripts/get_maintainer.pl),
-    netdev@vger.kernel.org, virtualization@lists.linux.dev, kvm@vger.kernel.org, regressions@lists.linux.dev
-Subject: [REGRESSION] vsock/virtio: SOCK_SEQPACKET connection with default settings is closed after 456 small messages
+To:      Stefano Garzarella <sgarzare@osdev.it>,
+         Eric Dumazet <edumazet@kernel.org>
+Cc:      Stefan Hajnoczi <stefanha@redhat.com>,
+         Bobby Eshleman <bobbyeshleman@meta.com>,
+         Michael S. Tsirkin <mst@redhat.com>,
+         Paolo Abeni <pabeni@redhat.com>,
+         Jakub Kicinski <kuba@kernel.org>,
+         netdev@vger.kernel.org, virtualization@lists.linux.dev,
+         kvm@vger.kernel.org, regressions@lists.linux.dev
+Subject: [REGRESSION] vsock/virtio: SOCK_SEQPACKET connection closed after 456 small messages
 
+(The mail starts below this line. No attachments, plain text only.)
+------------------------------------------------------------------------
 Hi,
 
-since v7.1, and in 6.12.y and 6.18.y, a SOCK_SEQPACKET connection over virtio-vsock
-gets closed if 456 small messages wait to be read. All of them are lost, although the
-sender has never exceeded its credit. No socket option is needed for that.
+since v7.1, and in 6.12.y and 6.18.y, a SOCK_SEQPACKET connection over
+virtio-vsock is closed if 456 small messages wait to be read. All of
+them are lost, although the sender has never exceeded its credit. No
+socket option is needed for that:
 
-  - both sides: socket(AF_VSOCK, SOCK_SEQPACKET), default buffer sizes, vsock_loopback
-  - sender: 456 times send() of 100 bytes, then shutdown(SHUT_WR)
-  - receiver: sleep(1), then recv() until EOF
+- both sides: socket(AF_VSOCK, SOCK_SEQPACKET), default buffer sizes,
+  vsock_loopback
+- sender: 456 times send() of 100 bytes, then shutdown(SHUT_WR)
+- receiver: sleep(1), then recv() until EOF
 
-  kernel     messages accepted by send()   received
-  6.18.0     456                           456
-  6.18.71    456                           0, recv() fails with ENOBUFS
-  7.0-rc4    456                           456
-  7.4        456                           0, recv() fails with ENOBUFS
+  kernel    accepted by send()  received
+  6.18.0    456                 456
+  6.18.71   456                 0, recv() fails with ENOBUFS
+  7.0-rc4   456                 456
+  7.4       456                 0, recv() fails with ENOBUFS
 
 (Unmodified Ubuntu mainline builds, run in QEMU.)
 
-With 455 messages everything arrives. The same data as a SOCK_STREAM arrives, too. In
-the failing case the sender doesn't get any error, since it was done already.
+With 455 messages everything arrives. The same data as a SOCK_STREAM
+arrives, too. In the failing case the sender doesn't get any error,
+since it was done already.
 
-456 messages are 45600 bytes, 17 % of the 262144 bytes of credit. But since commit
-059b7dbd20a6 ("vsock/virtio: fix potential unbounded skb queue") and c6087c5aaad6
-("vsock/virtio: fix skb overhead accounting to preserve full buf_alloc") the receiver
-also wants (queue length + 1) * SKB_TRUESIZE(0) <= buf_alloc, and 262144 / 576 = 455.
-The sender has no way to know about that. Since commit a4f0b001782b ("vsock/virtio:
-reset connection on receiving queue overflow") the connection is closed then.
+456 messages are 45600 bytes, 17 % of the 262144 bytes of credit. But
+since commit 059b7dbd20a6 ("vsock/virtio: fix potential unbounded skb
+queue") and c6087c5aaad6 ("vsock/virtio: fix skb overhead accounting to
+preserve full buf_alloc") the receiver also wants
 
-Commit 2a12c05aef21 ("vsock/virtio: collapse receive queue under memory pressure")
-solved this for streams. Packets with VIRTIO_VSOCK_SEQ_EOM are left out, and here this
-is every packet. The cover letter says that this part is left for net-next. I'm not
-sure if it was clear that the default settings are enough to lose a connection, and
-the new test covers SOCK_STREAM only, so here are the numbers.
+  (queue length + 1) * SKB_TRUESIZE(0) <= buf_alloc
+
+and 262144 / 576 = 455. The sender has no way to know about that. Since
+commit a4f0b001782b ("vsock/virtio: reset connection on receiving queue
+overflow") the connection is closed then.
+
+Commit 2a12c05aef21 ("vsock/virtio: collapse receive queue under memory
+pressure") solved this for streams. Packets with VIRTIO_VSOCK_SEQ_EOM
+are left out, and here this is every packet. The cover letter says that
+the rest is left for net-next. I'm not sure if it was clear that the
+default settings are enough to lose a connection, and the new test
+covers SOCK_STREAM only, so here are the numbers.
 
 A test program is available. I can also test patches.
 
-The problem was found, and the test and this mail were written with the help of an AI
-coding assistant (Claude Code, Anthropic). The tests were run on real kernels.
+The problem was found, and the test and this mail were written with the
+help of an AI coding assistant (Claude Code, Anthropic). The tests were
+run on real kernels.
 
 #regzbot introduced: 059b7dbd20a6f0c539a45ddff1573cb8946685b5
+
+[your name]
