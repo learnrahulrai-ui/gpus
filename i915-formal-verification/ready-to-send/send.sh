@@ -39,6 +39,9 @@ PATH=$PATH:$HOME/gifts/b4/bin
 for t in git perl b4; do command -v $t >/dev/null || die "$t is missing here. Run: bash $top/ready-to-send/start.sh"; done
 name=$(git config user.name); mail=$(git config user.email)
 [ -n "$name" ] && [ -n "$mail" ] || die "git does not know your name. Run: bash $top/ready-to-send/start.sh"
+# as git writes them, without spaces around
+ident=$(git var GIT_AUTHOR_IDENT) || die "git does not accept your name. Run: bash $top/ready-to-send/start.sh"
+name=${ident%% <*}; mail=${ident#*<}; mail=${mail%%>*}
 case $mail in *noreply.github.com) die "Linux needs a real mail address. Run: bash $top/ready-to-send/start.sh";; esac
 files=$(ls "$top/$d"/$p) || die "patch file not found in $d."; n=$(echo "$files" | wc -l)
 
@@ -57,6 +60,7 @@ echo "3. Read it now. Arrow keys move, q ends."; sleep 1
 git log -p --reverse "$base..HEAD" > .git/gift.txt; pager=${PAGER:-less}; command -v ${pager%% *} >/dev/null || pager=more; $pager .git/gift.txt
 ask "Can you explain this change without help? Type yes:" yes || die "read $d/ on GitHub before you send it."
 echo; echo "Linux wants your signature. It means: I may give this code away, and I stand behind it. Full text: https://developercertificate.org"
+echo "Wrong name below? Type stop, then run: bash $top/ready-to-send/start.sh"
 ask "Type your name to sign. git knows you as: $name" "$name" || die "not signed."
 git rebase -q --signoff "$base" >/dev/null 2>&1 || die "signing failed."
 [ "$(git log --format=%B "$base..HEAD" | grep -cxF "Signed-off-by: $name <$mail>")" = "$n" ] || die "your signature is not in every patch."

@@ -21,10 +21,11 @@ else
 fi
 
 echo; echo "2. Who are you? Everybody on Linux lists will see this."
-name=$(git config user.name); mail=$(git config user.email)
+trim() { local t=$1; t=${t#"${t%%[![:space:]]*}"}; printf %s "${t%"${t##*[![:space:]]}"}"; }
+name=$(trim "$(git config user.name)"); mail=$(trim "$(git config user.email)")
 case $mail in *noreply.github.com) mail=;; esac
-read -r -p "Your real name [$name]: " a; name=${a:-$name}
-read -r -p "Your mail address [$mail]: " a; mail=${a:-$mail}
+read -r -p "Your real name [$name]: " a; name=$(trim "${a:-$name}")
+read -r -p "Your mail address [$mail]: " a; mail=$(trim "${a:-$mail}")
 [ -n "$name" ] || die "Linux wants a name."
 [[ $mail =~ ^[^[:space:]\<\>@]+@[^[:space:]\<\>@]+\.[^[:space:]\<\>@]+$ ]] || die "this is not a mail address: $mail"
 git config --global user.name "$name"; git config --global user.email "$mail"
@@ -49,4 +50,4 @@ else
 fi
 
 echo; echo "Ready. Now try it on yourself, nobody else gets a mail:"
-echo; echo "    bash $here/send.sh 2 --me"; echo
+echo; echo "    bash $here/send.sh 53 --me"; echo
