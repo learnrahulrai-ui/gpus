@@ -1,5 +1,5 @@
 drm/xe/guc: Return G2H credits when the CT is stopped
 
-Resend, v1 is not in the archive.
+Resend, v1 didn't make it to the archive.
 
 - Link to v1: https://lore.kernel.org/r/20261221-xe-g2h-credits-v1-1-4d9055d852f3@gmail.com

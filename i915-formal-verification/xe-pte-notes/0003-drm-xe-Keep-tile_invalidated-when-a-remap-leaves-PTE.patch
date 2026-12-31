@@ -4,17 +4,16 @@ Date: Wed, 23 Dec 2026 16:08:48 +0000
 Subject: [PATCH 3/6] drm/xe: Keep tile_invalidated when a remap leaves PTEs in
  place
 
-If a part of a VMA is unmapped, the VMAs for the rest inherit
-tile_present, but not tile_invalidated. After an eviction or a madvise
-they claim to have valid PTEs. The page fault handler then sees nothing to
-do, and the GPU faults forever.
+On a partial unmap the remaining VMAs inherit tile_present, but not
+tile_invalidated. If the PTEs were already zapped, the page fault handler
+considers the VMA valid and does nothing, and the GPU gets stuck on the
+same fault.
 
-Copy tile_invalidated as well. Do it under the BO lock, or it could
-overwrite what an eviction has set.
+Fix this by copying tile_invalidated too. Do it under the BO lock, since
+eviction can set it at the same time.
 
-Not tested on hardware. Reproduced with the driver in User Mode Linux and
-a model of the GPU, fixed with this change. Found and written with the
-help of an AI coding assistant (Claude Code).
+Reproduced with the driver code on UML and a simple GPU model, not on real
+HW. Found and written with an AI assistant (Claude Code).
 
 Fixes: 81d11b9d6625 ("drm/xe: Adjust tile_present mask when skipping rebinds")
 ---

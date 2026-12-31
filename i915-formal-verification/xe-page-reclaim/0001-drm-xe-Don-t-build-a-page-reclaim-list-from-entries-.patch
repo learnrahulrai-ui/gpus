@@ -4,24 +4,16 @@ Date: Wed, 23 Dec 2026 11:52:07 +0000
 Subject: [PATCH] drm/xe: Don't build a page reclaim list from entries not
  written yet
 
-The page reclaim list of an unbind is built from page table memory. If an
-earlier bind of the same address is still queued, that memory has the
-entries of what was mapped before, so the wrong pages are flushed:
+The page reclaim list is built from the PTEs when an unbind is prepared. If
+an earlier bind of the same range is still queued, e.g. waiting for a
+fence, these PTEs are stale. The pages which get unmapped are then not
+flushed from PPC, and can be corrupted by a late writeback after they were
+freed.
 
-  VM_BIND map X at A
-  VM_BIND map Y at A, wait for fence F
-  EXEC which writes to A, wait for the second bind
-  VM_BIND unmap A, wait for the exec       <- list has the pages of X
-  close Y
+Fix this by doing a full flush if an update of the range is still pending.
 
-PPC can write back dirty lines of Y after its pages were freed.
-
-Flush everything if an update of the range is still pending.
-
-Not tested on hardware. With the bind code in User Mode Linux and a model
-of PPC, the pages of Y are dirty when they are freed, and clean with this
-change. Found and written with the help of an AI coding assistant (Claude
-Code).
+Reproduced with the bind code on UML and a simple PPC model, not on real
+HW. Found and written with an AI assistant (Claude Code).
 
 Fixes: b912138df299 ("drm/xe: Create page reclaim list on unbind")
 ---

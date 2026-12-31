@@ -3,18 +3,15 @@ From: REPLACE ME <replace-me@example.invalid>
 Date: Sat, 19 Dec 2026 14:44:32 +0000
 Subject: [PATCH] drm/xe/guc: Return G2H credits when the CT is stopped
 
-Stopping the CT clears ct->g2h_outstanding, but keeps the reserved G2H
-credits. xe_guc_ct_enable() resets them, but xe_guc_ct_restart(), added by
-commit 16b6dd1a906f ("drm/xe/vf: Start CTs before resfix VF post migration
-recovery"), does not. Each VF migration with G2H in flight loses credits,
-until guc_ct_send_locked() retries forever with ct->lock held. A GT reset
-then blocks on the same lock.
+Stopping the CT clears g2h_outstanding, but leaks the G2H credits reserved
+for it. xe_guc_ct_enable() resets them, xe_guc_ct_restart() doesn't. After
+some VF migrations with G2H in flight there are not enough credits left,
+guc_ct_send_locked() retries forever with ct->lock held, and a GT reset
+gets stuck on that lock.
 
-Return all G2H credits when g2h_outstanding is cleared.
+Fix this by returning all credits when g2h_outstanding is cleared.
 
-Compile-tested only, for lack of hardware. A TLA+ model gets stuck after
-two migrations, and doesn't with this change. Found and written with the
-help of an AI coding assistant (Claude Code).
+Compile tested only. Found and written with an AI assistant (Claude Code).
 
 Fixes: 16b6dd1a906f ("drm/xe/vf: Start CTs before resfix VF post migration recovery")
 ---

@@ -4,18 +4,16 @@ Date: Wed, 23 Dec 2026 16:08:49 +0000
 Subject: [PATCH 4/6] drm/gpuvm: Don't split DRM_GPUVA_SPARSE mappings for
  madvise
 
-A madvise for a part of a mapping without a GEM object splits the VMA and
-leaves the page tables alone. That is fine for a CPU address mirror. A
-sparse mapping has PTEs, though, and the new VMA doesn't know about them.
-They survive the unmap and hide a BO mapped there later: the GPU reads
-zeros, and its writes are lost.
+madvise splits a sparse mapping without updating the page tables.
+tile_present is not set for the new VMA, so its PTEs are not removed on
+unmap. If a BO is mapped there later in fault mode, the GPU still uses the
+old PTEs: reads return zero and writes are dropped.
 
-Don't split sparse mappings, their attributes don't matter. xe is the only
-user of this function.
+Don't split sparse mappings, the attributes have no effect on them. xe is
+the only user of this function.
 
-Not tested on hardware. Reproduced with the driver in User Mode Linux and
-a model of the GPU, fixed with this change. Found and written with the
-help of an AI coding assistant (Claude Code).
+Reproduced with the driver code on UML and a simple GPU model, not on real
+HW. Found and written with an AI assistant (Claude Code).
 
 Fixes: baf1638c0956 ("drm/gpuvm: Introduce drm_gpuvm_madvise_ops_create")
 ---

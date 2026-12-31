@@ -4,16 +4,15 @@ Date: Wed, 23 Dec 2026 16:08:47 +0000
 Subject: [PATCH 2/6] drm/xe/madvise: Rebind zapped VMAs in VMs without page
  faults
 
-A madvise for the atomic mode or the PAT index zaps the PTEs of BO and
-userptr VMAs. In fault mode the next page fault writes them again. In
-other VMs nobody does, and the next exec runs into empty PTEs.
+madvise for atomic access or PAT index zaps the PTEs of the VMA. In fault
+mode the next page fault rebinds it. In other VMs nothing does, so the next
+exec runs without PTEs.
 
-Treat these VMAs like those of an evicted BO or an invalidated userptr, so
-that the next exec or the rebind worker binds them again.
+Fix this by marking the VMAs for rebind, same as for an evicted BO or an
+invalidated userptr.
 
-Not tested on hardware, and not with preempt fences. With the driver in
-User Mode Linux and a model of the GPU, all 64 pages of a BO were missing,
-and none with this change. Found and written with the help of an AI coding
+VMs with preempt fences are not tested. Reproduced with the driver code
+on UML and a simple GPU model, not on real HW. Found and written with an AI
 assistant (Claude Code).
 
 Fixes: ada7486c5668 ("drm/xe: Implement madvise ioctl for xe")

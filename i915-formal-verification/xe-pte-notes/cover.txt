@@ -1,23 +1,23 @@
 drm/xe: Fix PTE state tracking around madvise, remap and scratch pages
 
-tile_present and tile_invalidated say if a VMA has valid PTEs. In six
-cases they are wrong, all reached with valid ioctls:
+tile_present and tile_invalidated tell if the PTEs of a VMA are valid. This
+series fixes six cases where they get out of sync, all reachable with valid
+ioctls:
 
-1. madvise for a part of a BO: no TLB flush for the rest
-2. madvise in a VM without page faults: nobody writes the PTEs again
-3. unmap of a part of a zapped VMA: endless page faults on the rest
-4. madvise for a part of a sparse mapping: its PTEs survive the unmap
-5. CPU address mirror with scratch pages: the GPU never faults
-6. map and partial unmap in one array of binds: no PTEs for the rest
+1. madvise for a part of a BO doesn't flush the TLB for the rest.
+2. madvise in a VM without page faults leaves the VMA without PTEs.
+3. Partial unmap of a zapped VMA results in endless page faults.
+4. madvise for a part of a sparse mapping leaves stale PTEs behind.
+5. A CPU address mirror doesn't work with scratch pages.
+6. Map and partial unmap in the same bind array can leave a VMA unbound.
 
-Patch 1 matters most, the GPU can write to freed pages there. Patch 2
-needs it, the others are independent. I don't know of user space which
-hits any of these today.
+Patch 1 is the important one, the GPU can write to freed pages there. Patch
+2 depends on it. I'm not aware of any UMD hitting these today.
 
-Tested with the driver in User Mode Linux and a model of the GPU, not on
-hardware. I can send the tests. Found and written with the help of an AI
-coding assistant (Claude Code).
+Tested with the driver code on UML and a simple GPU model, not on real HW.
+I can share the tests. Found and written with an AI assistant (Claude
+Code).
 
-Patch 3 touches the same place as "drm/xe: Leave a remap remnant without
-pages invalidated on a fault-mode VM" by Baoli Zhang, patch 1 the lines
-next to "Decouple TLB invalidations from GT topology" by Brian Nguyen.
+Patches 1 and 3 overlap with "Decouple TLB invalidations from GT topology"
+(Brian Nguyen) and "drm/xe: Leave a remap remnant without pages invalidated
+on a fault-mode VM" (Baoli Zhang).

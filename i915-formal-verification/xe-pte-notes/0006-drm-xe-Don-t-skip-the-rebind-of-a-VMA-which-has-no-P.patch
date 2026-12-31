@@ -4,23 +4,17 @@ Date: Wed, 23 Dec 2026 16:08:50 +0000
 Subject: [PATCH 6/6] drm/xe: Don't skip the rebind of a VMA which has no PTEs
  yet
 
-If a BO is mapped and partly unmapped in the same array of binds, the rest
-may never get PTEs:
+A remap skips the rebind of the remaining VMA if the split is aligned to
+the page size of the old one. If the old VMA is from the same bind array,
+it has no PTEs yet, and the remaining VMA never gets any. Commit
+5ad6af5c91e9 ("drm/xe: Assume large page size if VMA not yet bound")
+assumes 1G pages in this case, but the split can be aligned to 1G too.
 
-  map a BO of 2G at 4G
-  unmap 4G to 5G
+Only skip the rebind if the old VMA is bound, or if a page fault can bind
+the remaining one later.
 
-The remap skips the bind of the rest if the cut is aligned to the page
-size of the old VMA, since its PTEs can stay. But they are not written
-yet. Commit 5ad6af5c91e9 ("drm/xe: Assume large page size if VMA not yet
-bound") assumes 1G pages to avoid that, which doesn't help if the cut is
-aligned to 1G.
-
-Only skip the bind if there are PTEs, or if a page fault can write them.
-
-Not tested on hardware. Reproduced with the driver in User Mode Linux and
-a model of the GPU, fixed with this change. Found and written with the
-help of an AI coding assistant (Claude Code).
+Reproduced with the driver code on UML and a simple GPU model, not on real
+HW. Found and written with an AI assistant (Claude Code).
 
 Fixes: 5ad6af5c91e9 ("drm/xe: Assume large page size if VMA not yet bound")
 ---

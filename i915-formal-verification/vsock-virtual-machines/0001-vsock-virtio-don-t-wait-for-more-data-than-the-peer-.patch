@@ -5,20 +5,18 @@ Subject: [PATCH net] vsock/virtio: don't wait for more data than the peer can
  send
 
 Since commit 8ee784fdf006 ("vsock/virtio: cap TX credit to local buffer
-size"), a sender stops when its own buffer size is in flight. If the
-receiver's SO_RCVLOWAT is larger than that, its poll() never returns, and
-the sender never gets new credit.
+size"), the sender stops at its own buffer size. If SO_RCVLOWAT of the
+receiver is larger than that, both sides get stuck: the receiver waits for
+data in poll(), the sender waits for credit.
 
-Report the socket as readable if the peer can't send more without a credit
-update, like tcp_epollin_ready() does. If the peer doesn't have this cap,
-the receiver may wake up too early, which is allowed.
+Fix this by treating the socket as readable when the peer can't send more
+without a credit update, as tcp_epollin_ready() does.
 
-To reproduce it over vsock_loopback, send 700K from a socket with the
-default buffer size (256K) to one with a 1M buffer and SO_RCVLOWAT of
-512K, which waits in poll(). v6.18.71, v7.0-rc4 and v7.4 hang each time.
-With this patch v7.4 doesn't, and vsock_test passes.
+Reproduced on v6.18.71 and v7.4, but not on v6.18, over vsock_loopback with
+a 1M buffer and SO_RCVLOWAT 512K on the receiver and the default buffer on
+the sender. With this patch the receiver wakes up. vsock_test passes.
 
-Found and written with the help of an AI coding assistant (Claude Code).
+Found and written with an AI assistant (Claude Code).
 
 Fixes: 8ee784fdf006 ("vsock/virtio: cap TX credit to local buffer size")
 Cc: stable@vger.kernel.org

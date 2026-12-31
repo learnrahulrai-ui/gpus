@@ -4,15 +4,13 @@ Date: Wed, 30 Dec 2026 12:49:58 +0000
 Subject: [PATCH] drm/xe/pf: Invalidate the MERT TLB before freeing LMTT pages
  of a VF
 
-lmtt_drop_pages() only tells the GuCs to invalidate their TLBs, not MERT.
-The page tables and the LMEM of the VF are freed right after that. If
-vram_quota of an enabled VF is changed, MERT can still access the old LMEM
-through its TLB, although somebody else may use it by then.
+lmtt_drop_pages() only invalidates the GuC TLBs. If vram_quota of an
+enabled VF is changed, MERT can keep stale translations to LMEM which is
+already freed.
 
-Use xe_lmtt_invalidate_hw(), which includes MERT.
+Fix this by using xe_lmtt_invalidate_hw(), which also covers MERT.
 
-Compile-tested only, for lack of hardware. Found and written with the help
-of an AI coding assistant (Claude Code).
+Compile tested only. Found and written with an AI assistant (Claude Code).
 
 Fixes: 1fc309601506 ("drm/xe/pf: Add TLB invalidation support for MERT")
 Cc: stable@vger.kernel.org # v7.0+

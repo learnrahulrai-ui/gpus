@@ -5,25 +5,17 @@ Subject: [PATCH 3/3] drm/ttm: Check the protection of the evictor against each
  evictee
 
 Since commit 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and
-evictee as limit pool"), the protection of the evictee is calculated below
-the common ancestor, but that of the evictor still below the root cgroup.
-Seen from there, unprotected children of a protected cgroup count as
-protected, and evict each other all the time:
+evictee as limit pool") the protection of the evictee is relative to the
+common ancestor, but that of the evictor is still relative to the root
+cgroup. This can lead to unprotected siblings evicting each other all the
+time if their parent is protected. dmemcg-booster and the KDE foreground
+booster set up such cgroups.
 
-  app.slice       dmem.low = max
-    game          dmem.low = max
-    browser
-    chat
+Fix this by using the common ancestor for both. Only evict buffers
+protected by dmem.low if the evictor is protected by dmem.min.
 
-This is what dmemcg-booster and the foreground booster for KDE set up.
-
-Calculate both below the common ancestor, and only evict buffers protected
-by dmem.low if the evictor is protected by dmem.min there. This includes
-the check for the evictor's own buffers.
-
-Not tested on hardware. With a fake device in User Mode Linux, ten rounds
-of jobs led to 400 evictions, and to none with this change. Found and
-written with the help of an AI coding assistant (Claude Code).
+Reproduced with a fake TTM device on UML, not on real HW. Found and written
+with an AI assistant (Claude Code).
 
 Fixes: 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and evictee as limit pool")
 Cc: <stable@vger.kernel.org> # v7.3+

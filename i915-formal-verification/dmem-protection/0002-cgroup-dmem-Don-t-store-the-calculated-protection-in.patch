@@ -4,19 +4,16 @@ Date: Wed, 23 Dec 2026 17:17:58 +0000
 Subject: [PATCH 2/3] cgroup/dmem: Don't store the calculated protection in the
  pools
 
-dmem_cgroup_calculate_protection() stores its result in the pool, where
-the callers read it. Since commit 3d33e9c726d6 ("drm/ttm: Use common
-ancestor of evictor and evictee as limit pool") the result depends on the
-common ancestor, so parallel evictions overwrite each other's results. A
-cgroup can lose buffers which dmem.min covers.
+dmem_cgroup_calculate_protection() stores the effective protection in the
+pool. Since commit 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor
+and evictee as limit pool") it depends on the evictor, so parallel
+evictions race and buffers protected by dmem.min can get evicted.
 
-Add page_counter_effective_protection(), which returns the result, and the
-usage it is valid for, instead of storing them.
+Fix this by adding page_counter_effective_protection(), which returns the
+values instead of storing them.
 
-Not tested on hardware. With a fake device in User Mode Linux, a cgroup
-lost 1 to 56 protected buffers in each of six runs, and none with this
-change. Found and written with the help of an AI coding assistant (Claude
-Code).
+Reproduced with a fake TTM device on UML, not on real HW. Found and written
+with an AI assistant (Claude Code).
 
 Fixes: 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and evictee as limit pool")
 Cc: <stable@vger.kernel.org> # v7.3+

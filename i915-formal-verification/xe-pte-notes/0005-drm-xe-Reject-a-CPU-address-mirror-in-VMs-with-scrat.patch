@@ -4,18 +4,16 @@ Date: Wed, 23 Dec 2026 16:08:50 +0000
 Subject: [PATCH 5/6] drm/xe: Reject a CPU address mirror in VMs with scratch
  pages
 
-In a VM with scratch pages, the GPU only faults where they were cleared.
-VM_BIND clears them since commit 5b658b7e89c3 ("drm/xe: Clear scratch page
-on vm_bind"), but not for a CPU address mirror. The GPU never faults
-there, reads zeros and loses its writes.
+The GPU doesn't fault on scratch pages, so VM_BIND has to clear them. This
+is not done for a CPU address mirror: reads return zero and writes are
+dropped.
 
-Supporting this would mean to clear the scratch pages of the whole mirror,
-and again after each removed SVM range. Nobody seems to need it, so reject
-it. The IGT subtest xe_vm@single-op-map-mirror-over-bound will be skipped.
+To support this, scratch pages would have to be cleared for the whole
+mirror, and again whenever an SVM range is removed. Reject it for now.
+xe_vm@single-op-map-mirror-over-bound in IGT will be skipped.
 
-Not tested on hardware. Reproduced with the driver in User Mode Linux and
-a model of the GPU. Found and written with the help of an AI coding
-assistant (Claude Code).
+Reproduced with the driver code on UML and a simple GPU model, not on real
+HW. Found and written with an AI assistant (Claude Code).
 
 Fixes: ae28e34400aa ("drm/xe: Allow scratch page under fault mode for certain platform")
 ---

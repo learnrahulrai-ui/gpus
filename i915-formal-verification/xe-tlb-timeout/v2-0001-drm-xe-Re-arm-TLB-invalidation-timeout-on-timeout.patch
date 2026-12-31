@@ -3,15 +3,13 @@ From: REPLACE ME <replace@me.invalid>
 Date: Thu, 24 Dec 2026 07:47:55 +0000
 Subject: [PATCH v2] drm/xe: Re-arm TLB invalidation timeout on timeout_wq
 
-fence_tdr runs on tlb_inval->timeout_wq, so that it can't overlap a GT
-reset. But xe_tlb_inval_reset_timeout() queues it on system_wq. fence_tdr
-can then signal -ETIME fences and capture a devcoredump in the middle of a
-reset.
+fence_tdr has to run on timeout_wq, which is ordered with GT resets.
+xe_tlb_inval_reset_timeout() still queues it on system_wq, so it can race
+with a GT reset.
 
-Use timeout_wq there, too.
+Use timeout_wq here too.
 
-Compile-tested only. Found and written with the help of an AI coding
-assistant.
+Compile tested only. Found and written with an AI assistant.
 
 Fixes: a3753a331989 ("drm/xe: Replace use of system_wq with tlb_inval->timeout_wq")
 ---

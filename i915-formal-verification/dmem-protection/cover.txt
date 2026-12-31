@@ -1,23 +1,21 @@
 cgroup/dmem, drm/ttm: Fix the protection of cgroups against each other
 
 Since commit 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and
-evictee as limit pool"), protection is not calculated from the root cgroup
-anymore. Three places still expect that:
+evictee as limit pool") protection is relative to the common ancestor.
+Three places still assume the root cgroup:
 
-1. A shortcut ignores dmem.min and dmem.low if only the root is shared.
-2. Parallel evictions overwrite each other's results.
-3. The protection of the evictor is still calculated from the root.
+1. dmem.min and dmem.low are ignored if only the root is shared.
+2. Parallel evictions overwrite each other's effective protection.
+3. The protection of the evictor is still relative to the root.
 
-Desktops with dmemcg-booster and the foreground booster for KDE can hit
-this. With their settings and 64 buffers of VRAM, a system service pushes
-the foreground application from 48 buffers to 8, and two background
-applications evict each other in each job.
+This can be hit on desktops with dmemcg-booster and the KDE foreground
+booster: a system service can evict most of the foreground application, and
+background applications keep evicting each other.
 
-Tested with a fake device in User Mode Linux, not on hardware. The KUnit
-tests of TTM pass. I can send the fake device. Found and written with the
-help of an AI coding assistant (Claude Code).
+Tested with a fake TTM device on UML, not on real HW. The TTM KUnit tests
+pass. Found and written with an AI assistant (Claude Code).
 
-Patch 1 changes what a kernel worker may evict, see "cgroup/dmem: which
-cgroup should a buffer moved back by another ..." by Brian Witte.
+Related: "cgroup/dmem: which cgroup should a buffer moved back by another
+..." by Brian Witte. Patch 1 changes what a kernel worker can evict.
 
 Cc: intel-xe@lists.freedesktop.org
