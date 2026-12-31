@@ -2,14 +2,17 @@
 # For a human, in a real terminal. Agents must not run this: only a human may sign and send Linux patches.
 #
 #   bash send.sh 53 --dry     goes through everything and sends nothing. Start with this.
-#   bash send.sh 53           same, and sends after you type SEND
+#   bash send.sh 53 --me      same, and mails it only to yourself after you type ME
+#   bash send.sh 53           same, and mails it to Linux after you type SEND
 #
+# New machine, or a terminal inside your browser? Run start.sh before.
 # Numbers: 53 vsock | 2 userptr | 1 page fault | 55 shared GPU | 3 TLB timeout | 9 page tables (9 to 14)
 #          5 GPU cache | 4 reply credits | 6 video memory (6 to 8, test on an AMD chip before)
 # Needs git, perl and b4 (https://b4.docs.kernel.org). Downloads about 300 MB per source tree, only once.
 set -u
 top=$(cd "$(dirname "$0")/.." && pwd); W=${GIFTS:-$HOME/gifts}/trees
 die() { printf '\nSTOP: %s\nNothing was sent.\n' "$*"; exit 1; }
+stopped() { printf '\nSTOP: b4 stopped. Do not try again before somebody has read its text above. Paste it to Claude.\n'; exit 1; }
 ask() { local a; printf '\n%s ' "$1"; read -r a; [ "$a" = "$2" ]; }
 [ -t 0 ] && [ -t 1 ] || die "this needs a human in a terminal."
 bug=${1:-}; dry=${2:-}; rev=1; pre=; list=intel-xe@lists.freedesktop.org; tree=xe
@@ -25,16 +28,21 @@ case $bug in
 5)  d=xe-page-reclaim p='0001-*.patch' c=ready-to-send/covers/bug-5.txt;;
 4)  d=xe-g2h-credits p='0001-*.patch' c=ready-to-send/covers/bug-4.txt pre=RESEND;;
 6)  d=dmem-protection p='000*.patch' c=dmem-protection/cover.txt list=dri-devel@lists.freedesktop.org;;
-*)  sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 1;;
+*)  sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 1;;
 esac
-[ -z "$dry" ] || [ "$dry" = --dry ] || die "unknown word: $dry"
-for t in git perl b4; do command -v $t >/dev/null || die "$t is missing on this computer."; done
+# GitHub's browser terminal may set these to its own name, and that name would end up in your signature
+unset GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL
+case $dry in ''|--dry|--me) ;; *) die "unknown word: $dry";; esac
+PATH=$PATH:$HOME/gifts/b4/bin
+for t in git perl b4; do command -v $t >/dev/null || die "$t is missing here. Run: bash $top/ready-to-send/start.sh"; done
 name=$(git config user.name); mail=$(git config user.email)
-[ -n "$name" ] && [ -n "$mail" ] || die "git does not know your name. Run: git config --global user.name 'Your Name'   and   git config --global user.email 'you@example.org'"
+[ -n "$name" ] && [ -n "$mail" ] || die "git does not know your name. Run: bash $top/ready-to-send/start.sh"
+case $mail in *noreply.github.com) die "Linux needs a real mail address. Run: bash $top/ready-to-send/start.sh";; esac
 files=$(ls "$top/$d"/$p) || die "patch file not found in $d."; n=$(echo "$files" | wc -l)
 
 echo "1. Getting newest source ($tree). First time: several minutes."
 mkdir -p "$W" && { [ -d "$W/$tree/.git" ] || git clone -q --depth 1 --single-branch --branch $branch $url "$W/$tree"; } && cd "$W/$tree" || die "download failed. Try again."
+git config commit.gpgsign false
 git fetch -q --depth 1 origin $branch || die "download failed. Try again."
 base=$(git rev-parse FETCH_HEAD); [ -z "$(git status --porcelain)" ] || die "somebody changed files in $W/$tree."
 git switch -q -c "gift-$bug-$(date +%m%d-%H%M%S)" "$base" || die "could not make a branch."
@@ -44,11 +52,12 @@ echo "$files" | while read -r f; do sed "s/^From: REPLACE ME <.*>\$/From: $(prin
 git am -q .git/gift.mbox || { git am --abort; die "patch does not fit any more. This code has changed. Ask Claude to adapt it."; }
 
 echo "3. Read it now. Arrow keys move, q ends."; sleep 1
-git log -p --reverse "$base..HEAD" > .git/gift.txt; ${PAGER:-less} .git/gift.txt
+git log -p --reverse "$base..HEAD" > .git/gift.txt; pager=${PAGER:-less}; command -v ${pager%% *} >/dev/null || pager=more; $pager .git/gift.txt
 ask "Can you explain this change without help? Type yes:" yes || die "read $d/ on GitHub before you send it."
 echo; echo "Linux wants your signature. It means: I may give this code away, and I stand behind it. Full text: https://developercertificate.org"
 ask "Type your name to sign. git knows you as: $name" "$name" || die "not signed."
 git rebase -q --signoff "$base" >/dev/null 2>&1 || die "signing failed."
+[ "$(git log --format=%B "$base..HEAD" | grep -cxF "Signed-off-by: $name <$mail>")" = "$n" ] || die "your signature is not in every patch."
 
 echo; echo "4. Checking."
 # our download has no history, so the checker cannot look up old commit ids
@@ -61,11 +70,17 @@ sed 's/V1_MESSAGE_ID/20261223-userptr-tlb-wait-v1-1-57cd101144d6@gmail.com/' "$t
 GIT_EDITOR="cp $PWD/.git/gift.cover" b4 prep --edit-cover >/dev/null 2>&1 || die "b4: notes."
 b4 prep --auto-to-cc > .git/gift.cc 2>&1 || die "b4 could not find addresses, see $W/$tree/.git/gift.cc"
 b4 prep --check > .git/gift.b4check 2>&1
-b4 send --dry-run > .git/gift.mail 2>&1 || { tail -5 .git/gift.mail; die "b4 could not build the mail. If it speaks of a key: b4 needs its set-up again, as in December (patatt genkey, b4 send --web-auth-new)."; }
+b4 send --dry-run > .git/gift.mail 2>&1 || { tail -5 .git/gift.mail; die "b4 could not build the mail. If it speaks of a key: bash $top/ready-to-send/start.sh"; }
 grep -q "$list" .git/gift.mail || die "$list is not among receivers."
 grep -q 'REPLACE ME\|EDITME\|V1_MESSAGE_ID' .git/gift.mail && die "a placeholder is still in the mail."
 echo; echo "5. This is what goes out:"; sed -n '/| *From:/,/^ *| *$/p' .git/gift.mail | grep -v 'X-Developer\|Message-Id\| i=\| b[h]*=\| h=\|[A-Za-z0-9+/=]\{50,\}' | head -40; grep 'Would have sent' .git/gift.mail
 echo "   Whole mail: less $W/$tree/.git/gift.mail"
+if [ "$dry" = --me ]; then
+  ask "Type ME to mail it only to $mail. Anything else stops:" ME || die "you stopped it."
+  b4 send --reflect || stopped
+  printf '\nMailed only to you. Read it there. To mail it to Linux: bash send.sh %s\n' "$bug"; exit 0
+fi
 [ -z "$dry" ] || { printf '\nDry run is done. Nothing was sent. To send: bash send.sh %s\n' "$bug"; exit 0; }
 ask "Type SEND to mail it to everybody above. Anything else stops:" SEND || die "you stopped it."
-b4 send && echo "Sent. Note its link in DONE.txt, and look for answers each day."
+b4 send || stopped
+echo "Sent. Note its link in DONE.txt, and look for answers each day."

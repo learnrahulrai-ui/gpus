@@ -3,7 +3,7 @@
 Checked on 31 December 2026, 04:52 UTC: every patch fits newest source of that day. No other post of these finds was found.
 Only a human sends and signs. No agent may do it.
 
-## Today: 4 gifts, only a browser is needed
+## Today: only a browser is needed
 
 ### 1. Bug 54: a normal Linux update loses messages (mail)
 
@@ -97,16 +97,32 @@ These results are not from an Intel GPU. They come from a software model which r
 Found and written with the help of an AI coding assistant (Claude Code).
 ````
 
-## After that: patches, on your computer
+## After that: patches for Linux, in a browser too
 
-1 command for each. It gets newest source, shows a patch, lets you sign it with your name, shows who gets a mail, and sends only after you type SEND.
+GitHub can open a Linux terminal inside a browser page. Its name is Codespaces. It is free for 120 compute hours each month (60 hours on its smallest machine), and it stops by itself after 30 minutes without use. You install nothing, and you need no mail password: your patch goes out through kernel.org. Use a computer, not a phone.
+
+**Set-up, needed 1 time, about 5 minutes**
+
+1. **[Open a terminal in your browser](https://codespaces.new/learnrahulrai-ui/gpus/tree/claude/awesome-hawking-mf13cx)**. Press "Create codespace". Wait until a line at its bottom ends with `$`.
+2. Click into that line, paste this, press Enter:
 
 ```bash
-git clone --depth 1 --branch claude/awesome-hawking-mf13cx https://github.com/learnrahulrai-ui/gpus.git ~/gifts/gpus
-bash ~/gifts/gpus/i915-formal-verification/ready-to-send/send.sh 2 --dry
+git fetch -q origin claude/awesome-hawking-mf13cx && git checkout -q FETCH_HEAD && bash i915-formal-verification/ready-to-send/start.sh
 ```
 
-`--dry` goes through everything and sends nothing. Without `--dry` it can send.
+It asks your real name and your mail address. kernel.org mails you a code. Paste that code.
+
+**Then, for each patch**
+
+```bash
+bash i915-formal-verification/ready-to-send/send.sh 2 --me
+```
+
+It gets newest source, shows a patch, lets you sign it with your name, and mails it **only to you**. Read that mail. If you like it, use same line without `--me`: it mails to Linux after you type SEND. With `--dry` nothing is mailed at all.
+
+On your own Linux computer it works in same way: `git clone --depth 1 --branch claude/awesome-hawking-mf13cx https://github.com/learnrahulrai-ui/gpus.git`, then same commands inside folder `gpus`.
+
+Tested on 31 December against a stand-in for kernel.org: set-up, mail to yourself, mail to Linux, and a refusal. Not tested inside a real Codespace.
 
 | Order | Command | What | Before that |
 |---|---|---|---|
