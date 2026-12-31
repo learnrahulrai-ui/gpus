@@ -9,7 +9,7 @@ them private and to hand them to maintainers who ask.
 Kernel bugs 1 to 14 were checked against titles on Intel's and dri-devel's lists on 25 and 30 December: nobody else had posted them.
 Bug 49 was already known, see its row.
 
-**Corrected on 31 December, after a second look at each bug by another agent:** 19, 33 and 34 are repaired by now. 44 and 49 are known at Intel. 25, 37, 38 and 42 never showed a wrong result in many thousand test programs. So 55 - 3 - 2 - 4 = **46 are left to report**. Do not send those 9.
+**Corrected on 31 December, after a second look at each bug by another agent:** 19, 33 and 34 are repaired by now. 44 and 49 are known at Intel. 25, 37, 38 and 42 never showed a wrong result in many thousand test programs. So 55 - 3 - 2 - 4 = **46 are left to report**. Do not send those 9. Bug 15 went to Intel later that day, as pull request 528.
 
 "Steps" is a file for a coding agent: it prepares and checks everything and stops where a human signs and sends.
 
@@ -45,7 +45,7 @@ Bug 49 was already known, see its row.
 
 | nr | bug | state | explanation | patch or small program | steps |
 |---|---|---|---|---|---|
-| 15 | Rotate goes in the wrong direction | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (A) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-rotate.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 15 | Rotate loses a minus, or goes in the wrong direction. TornadoVM (Java on graphics chips) is hit, on a real Intel chip | repair sent on 31 December, [pull request 528](https://github.com/intel/intel-graphics-compiler/pull/528) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (A) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-rotate.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 16 | Byte swap inside an `if` destroys data; **a real program is hit: hashcat misses passwords** | not reported, [report ready](intel-official-compiler/BYTE-SWAP-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (B) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-byte-swap.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 17 | Broadcast: some lanes take a value from a wrong lane | not reported, [report ready](intel-official-compiler/BROADCAST-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (C) | [patch, compiled, test could not run here](intel-official-compiler/draft-fix/DRAFT-broadcast.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 18 | **`add_sat(7, 7)` gives 9223372036854775807**: 64-bit `add_sat(x, x)` is wrong for every x except 0. Packages built with LLVM 22 (2.43.10, 2.44.5) | not reported, [report ready](intel-official-compiler/ADD-SAT-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
