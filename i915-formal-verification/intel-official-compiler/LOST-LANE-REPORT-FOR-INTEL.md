@@ -6,6 +6,8 @@ TITLE: Constant-lane sub_group_broadcast/shuffle loses its lane in byte unpack, 
 
 Found and written with the help of an AI coding assistant. We have not run this on Intel hardware. The evidence is the generated machine code shown below, and a software model of the EU that executes it.
 
+No hardware is needed to see it: with IGC 2.44.5, `(sub_group_broadcast(x, 4) >> 8) & 0xff` and the same with lane 0 compile to the same instructions for bmg, dg2 and ptl. So do `y - sub_group_broadcast(x, 0)` and `y - x` (`ulong`) for dg2. In each pair at least one kernel is wrong.
+
 ## Problem
 
 ```c

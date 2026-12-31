@@ -6,6 +6,8 @@ TITLE: rotate() silently drops a minus or an absolute value on its inputs (sourc
 
 Found and written with the help of an AI coding assistant. We have not run it on Intel hardware; what the evidence is, is listed below.
 
+No hardware is needed to see it: with IGC 2.44.5, `rotate(0u - x, 7u)` and `rotate(x, 7u)` compile to the same instructions for bmg, dg2 and ptl. For `x = 1` they have to give 4294967295 and 128, so at least one of the two kernels is wrong.
+
 ## Problem
 
 `MatchFunnelShiftRotate()` lets `-x` and `abs(x)` fold into a source modifier of `rol` / `ror`. These instructions have no source modifiers: IGC's own pages `documentation/visa/instructions/ROL.md` and `ROR.md` say `Source Modifier: false`. The modifier is still there in the vISA text and gone in the machine code, so the program gets the rotate of `x`.

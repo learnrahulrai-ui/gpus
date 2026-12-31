@@ -137,3 +137,15 @@ recv()  1024 KB / 1024 KB / 512 KB  control  woken after 0.320 s
 poll()  1024 KB / default / 256 KB  control  woken after 0.006 s
 poll()  1024 KB / default / 512 KB  over TCP woken after 0.018 s
 Linux's own tests (tools/testing/vsock/vsock_test): 45 ok, client exit 0, server exit 0
+
+=== 31 December, 12:00 UTC: same test with final patch, which reads the sender's room under its lock
+kernel 7.4.0-070400-generic
+
+1. Is the receiver ever woken? (receiver buffer / sender buffer / wake at)
+poll()  1024 KB / default / 512 KB           woken after 0.011 s
+recv()  1024 KB / default / 512 KB           woken after 0.330 s
+poll()  1024 KB / 1024 KB / 512 KB  control  woken after 0.011 s
+recv()  1024 KB / 1024 KB / 512 KB  control  woken after 0.323 s
+poll()  1024 KB / default / 256 KB  control  woken after 0.005 s
+poll()  1024 KB / default / 512 KB  over TCP woken after 0.017 s
+Linux's own tests (tools/testing/vsock/vsock_test): 45 ok, client exit 0, server exit 0

@@ -9,6 +9,8 @@ them private and to hand them to maintainers who ask.
 Kernel bugs 1 to 14 were checked against titles on Intel's and dri-devel's lists on 25 and 30 December: nobody else had posted them.
 Bug 49 was already known, see its row.
 
+**Corrected on 31 December, after a second look at each bug by another agent:** 19, 33 and 34 are repaired by now. 44 and 49 are known at Intel. 25, 37, 38 and 42 never showed a wrong result in many thousand test programs. So 55 - 3 - 2 - 4 = **46 are left to report**. Do not send those 9.
+
 "Steps" is a file for a coding agent: it prepares and checks everything and stops where a human signs and sends.
 
 ## Linux kernel
@@ -47,10 +49,10 @@ Bug 49 was already known, see its row.
 | 16 | Byte swap inside an `if` destroys data; **a real program is hit: hashcat misses passwords** | not reported, [report ready](intel-official-compiler/BYTE-SWAP-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (B) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-byte-swap.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 17 | Broadcast: some lanes take a value from a wrong lane | not reported, [report ready](intel-official-compiler/BROADCAST-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (C) | [patch, compiled, test could not run here](intel-official-compiler/draft-fix/DRAFT-broadcast.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 18 | **`add_sat(7, 7)` gives 9223372036854775807**: 64-bit `add_sat(x, x)` is wrong for every x except 0. Packages built with LLVM 22 (2.43.10, 2.44.5) | not reported, [report ready](intel-official-compiler/ADD-SAT-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
-| 19 | `mad_sat(negative, 0, z)`, 64 bit | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | - |
+| 19 | `mad_sat(negative, 0, z)`, 64 bit | **repaired** in source of 25 November, no release has it yet. Do not send | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | - |
 | 20 | Dot product of widened 16-bit numbers loses its sign | not reported | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (small ones) | - | - |
 | 43 | **Minus sign gets lost**: `v = -q; s = 1 - q;` with 16-bit numbers inside an `if`. Every chip, every version | not reported, [report ready](intel-official-compiler/LOST-MINUS-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (D) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-lost-minus.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
-| 44 | **Clustered reduction destroys values of sleeping lanes** inside an `if`. Every chip, every version | not reported, [report ready](intel-official-compiler/CLUSTERED-REDUCTION-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (E) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-clustered-reduction.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
+| 44 | **Clustered reduction destroys values of sleeping lanes** inside an `if`. Every chip, every version | **known at Intel**: repaired on 16 December, taken back, tried again on 18 December, taken back. Do not send as new | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (E) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-clustered-reduction.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 45 | **Swap red and blue of a pixel destroys colors** inside an `if`: bytes are moved inside same register, piece by piece. Versions 2.40.14, 2.43.10, 2.44.5, nearly every chip; mixing bytes of two numbers also in today's source | not reported, [report ready](intel-official-compiler/PIECES-IN-PLACE-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (F) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-pieces-in-place.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 46 | **Halves of a 64-bit number get mixed up** inside an `if` or a loop, for example `x = (x << 32) \| next`. Newer versions, newest chips and data center | not reported, [report ready](intel-official-compiler/PIECES-IN-PLACE-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (G) | same patch as 45 | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
 | 47 | **Sign of an 8-bit product is taken from wide product**: `q = x * 3; q / 4`, also `p < 0` and `p == 0`. Every version, Skylake to Meteor Lake and Arc A-series | not reported, [report ready](intel-official-compiler/BYTE-PRODUCT-SIGN-REPORT-FOR-INTEL.md) | [explanation](intel-official-compiler/1-BUG-AND-FIX.md) (H) | [patch, tested](intel-official-compiler/draft-fix/DRAFT-byte-product-sign.patch) | [steps](intel-official-compiler/INTEL-COMPILER-CHECK.md) |
@@ -67,7 +69,7 @@ Bug 49 was already known, see its row.
 | 22 | Compiler reads an ingredient again after it has changed | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (B) | [draft patch](shader-compiler/old-compiler-draft-fixes/0003-DRAFT-brw-only-look-through-ALU-when-its-registers-a.patch) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
 | 23 | "First lane decides for everybody" is ignored | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (C) | [draft patch](shader-compiler/old-compiler-draft-fixes/0004-DRAFT-brw-cmod-propagation-with-a-single-channel-as-.patch) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
 | 24 | Shuffle inside an `if` overwrites its own source | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (D) | [draft patch](shader-compiler/old-compiler-draft-fixes/0005-DRAFT-brw-shuffle-in-place-needs-its-own-register.patch) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
-| 25 | A parked value gets destroyed (rare) | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (E) | [draft patch](shader-compiler/old-compiler-draft-fixes/0006-DRAFT-brw-SUB_SAT-of-any-size-can-write-accumulator.patch) | - |
+| 25 | A parked value gets destroyed (rare) | never showed a wrong result. Do not send | [explanation](shader-compiler/1-BUG-AND-FIX.md) (E) | [draft patch](shader-compiler/old-compiler-draft-fixes/0006-DRAFT-brw-SUB_SAT-of-any-size-can-write-accumulator.patch) | - |
 
 ## Mesa, new Intel shader compiler (Jay)
 
@@ -82,16 +84,16 @@ Trial repairs which show the causes: [shader-compiler/new-compiler-trial-repairs
 | 30 | Register which selects a buffer is overwritten without waiting | not reported | [explanation](shader-compiler/1-BUG-AND-FIX.md) (H) | - | - |
 | 31 | Adding certain big constants uses a wrong sign | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (2) | [shader](shader-compiler/shaders/J-64bit-constant.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
 | 32 | Counting lanes with a shared condition also counts sleeping lanes | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (3) | [shader](shader-compiler/shaders/J-ballot-same-for-all.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
-| 33 | Compiler itself crashes on a choice between two constants | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (5) | - | - |
-| 34 | Lane count used as shift amount reads a wrong register | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (6) | [shader](shader-compiler/shaders/J-ballot-as-shift.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
+| 33 | Compiler itself crashes on a choice between two constants | **repaired** on 29 December. Do not send | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (5) | - | - |
+| 34 | Lane count used as shift amount reads a wrong register | **repaired** on 26 December. Do not send | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (6) | [shader](shader-compiler/shaders/J-ballot-as-shift.comp) | [steps](shader-compiler/chip-check/CHIP-CHECK.md) |
 | 35 | "Not" of a zero constant is lost | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (7) | - | - |
 | 36 | Yes / no value as input of some instructions gives illegal machine code | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (8) | - | - |
-| 37 | Shuffle of a small value overwrites its neighbour | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (9) | - | - |
-| 38 | Lower part of a value is read where the upper part is needed (least checked) | not reported | [explanation](hunt-logs/shader-compiler.md) (22:57 UTC) | - | - |
+| 37 | Shuffle of a small value overwrites its neighbour | never showed a wrong result. Do not send | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (9) | - | - |
+| 38 | Lower part of a value is read where the upper part is needed (least checked) | never showed a wrong result. Do not send | [explanation](hunt-logs/shader-compiler.md) (22:57 UTC) | - | - |
 | 39 | A constant "yes" counts for a single lane only | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (12) | [patch](shader-compiler/new-compiler-trial-repairs/0011-wip-12-1-bit-true-read-as-lane-mask.patch) for study | - |
 | 40 | Comparison for all lanes runs for a single lane only | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (14) | [patch](shader-compiler/new-compiler-trial-repairs/0013-wip-14-per-lane-cmp-must-not-merge-into-scalar-def.patch) for study | - |
 | 41 | Constant as third input of a dot product (only read in the code) | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (15) | [patch](shader-compiler/new-compiler-trial-repairs/0014-wip-15-no-dp4a-src2-bfe-src2-immediates.patch) for study | - |
-| 42 | Absolute value of a constant (only read in the code) | not reported | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (16) | [patch](shader-compiler/new-compiler-trial-repairs/0015-wip-16-no-immediates-into-abs-sources.patch) for study | - |
+| 42 | Absolute value of a constant (only read in the code) | never showed a wrong result. Do not send | [explanation](tools/shader-compiler-fuzzer/BUGS.md) (16) | [patch](shader-compiler/new-compiler-trial-repairs/0015-wip-16-no-immediates-into-abs-sources.patch) for study | - |
 
 ## Not counted
 

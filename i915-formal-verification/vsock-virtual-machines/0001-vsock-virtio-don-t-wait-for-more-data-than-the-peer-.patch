@@ -1,4 +1,4 @@
-From 6ff36d83ba7babafb1615ac0d0d8591d3e64946b Mon Sep 17 00:00:00 2001
+From 382956b8d2e059a3c3b9bb09fa423d5c739e12ae Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
 Date: Wed, 30 Dec 2026 12:31:18 +0000
 Subject: [PATCH net] vsock/virtio: don't wait for more data than the peer can
@@ -49,14 +49,14 @@ too.
 Fixes: 8ee784fdf006 ("vsock/virtio: cap TX credit to local buffer size")
 Cc: stable@vger.kernel.org
 ---
- net/vmw_vsock/virtio_transport_common.c | 18 ++++++++++++++++--
- 1 file changed, 16 insertions(+), 2 deletions(-)
+ net/vmw_vsock/virtio_transport_common.c | 23 +++++++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
 
 diff --git a/net/vmw_vsock/virtio_transport_common.c b/net/vmw_vsock/virtio_transport_common.c
-index 1e762a480df4..d0c93dcf1b69 100644
+index 1e762a480df4..75b5f2e1e511 100644
 --- a/net/vmw_vsock/virtio_transport_common.c
 +++ b/net/vmw_vsock/virtio_transport_common.c
-@@ -974,6 +974,18 @@ static u32 virtio_transport_tx_buf_size(struct virtio_vsock_sock *vvs)
+@@ -974,6 +974,23 @@ static u32 virtio_transport_tx_buf_size(struct virtio_vsock_sock *vvs)
  	return min(vvs->peer_buf_alloc, vvs->buf_alloc);
  }
  
@@ -66,8 +66,13 @@ index 1e762a480df4..d0c93dcf1b69 100644
 + */
 +static bool virtio_transport_is_readable(struct vsock_sock *vsk, size_t target)
 +{
-+	size_t window = virtio_transport_tx_buf_size(vsk->trans);
++	struct virtio_vsock_sock *vvs = vsk->trans;
 +	s64 data = vsock_stream_has_data(vsk);
++	size_t window;
++
++	spin_lock_bh(&vvs->tx_lock);
++	window = virtio_transport_tx_buf_size(vvs);
++	spin_unlock_bh(&vvs->tx_lock);
 +
 +	return data > 0 && data >= min(target, window);
 +}
@@ -75,7 +80,7 @@ index 1e762a480df4..d0c93dcf1b69 100644
  int
  virtio_transport_seqpacket_enqueue(struct vsock_sock *vsk,
  				   struct msghdr *msg,
-@@ -1107,7 +1119,7 @@ virtio_transport_notify_poll_in(struct vsock_sock *vsk,
+@@ -1107,7 +1124,7 @@ virtio_transport_notify_poll_in(struct vsock_sock *vsk,
  				size_t target,
  				bool *data_ready_now)
  {
@@ -84,7 +89,7 @@ index 1e762a480df4..d0c93dcf1b69 100644
  
  	return 0;
  }
-@@ -1602,7 +1614,9 @@ virtio_transport_recv_connected(struct sock *sk,
+@@ -1602,7 +1619,9 @@ virtio_transport_recv_connected(struct sock *sk,
  			vsock_remove_sock(vsk);
  			break;
  		}

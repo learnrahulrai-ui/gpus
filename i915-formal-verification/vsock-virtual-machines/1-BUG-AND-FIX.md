@@ -43,7 +43,7 @@ Nobody ever moves again. Exact border: with 256 KB as wake-up mark it works, wit
 
 **It was repaired before.** In December 2023 authors closed another way into this hang and wrote: *"Otherwise mutual hungup for tx/rx is possible"* ([commit 0fe179896811](https://github.com/torvalds/linux/commit/0fe1798968115488c0c02f4633032a015b1faf97)). January 2026 opened a new way ([commit 8ee784fdf006](https://github.com/torvalds/linux/commit/8ee784fdf006cbe8739cfa093f54d326cbf54037)).
 
-**Repair (built and tested on kernel 7.4):** wake receiver when everything has arrived that its sender is able to send. TCP has such a rule already (`tcp_epollin_ready()`). File `0001-vsock-virtio-...patch`, 16 new lines, 2 removed. `checkpatch.pl --strict` complains only about a missing signature, which a human has to add.
+**Repair (built and tested on kernel 7.4):** wake receiver when everything has arrived that its sender is able to send. TCP has such a rule already (`tcp_epollin_ready()`). File `0001-vsock-virtio-...patch`, 21 new lines, 2 removed. Since 31 December it reads that size under its lock (`tx_lock`), as `virtio_vsock.h` asks. A second agent had found that gap. `checkpatch.pl --strict` complains only about a missing signature, which a human has to add.
 
 **Test of repair:** same kernel 7.4, same compiler, only this patch differs.
 
