@@ -6,7 +6,7 @@ been run through a model checker. This directory runs it, and adds a second mode
 
 Run everything: `./run.sh` (Java 11+; downloads `tla2tools.jar` v1.8.0 on first run).
 
-**[ready-to-send/](ready-to-send/README.md): links and 1 command per patch.** **[ALL-BUGS.md](ALL-BUGS.md) lists all 57 bugs with their state. [CONTINUE-HERE.md](CONTINUE-HERE.md) says what is open and how to go on. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads. [HOW-TO-BE-AHEAD.md](HOW-TO-BE-AHEAD.md) says where Intel does not look. [NOT-JUST-A-SMALL-BUG.md](NOT-JUST-A-SMALL-BUG.md) answers "this is just ...". [WHERE-TO-HUNT-IN-LINUX.md](WHERE-TO-HUNT-IN-LINUX.md) lists places which need no hardware.**
+**[ready-to-send/](ready-to-send/README.md): links and 1 command per patch.** **[ALL-BUGS.md](ALL-BUGS.md) lists all 58 bugs with their state. [CONTINUE-HERE.md](CONTINUE-HERE.md) says what is open and how to go on. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads. [HOW-TO-BE-AHEAD.md](HOW-TO-BE-AHEAD.md) says where Intel does not look. [NOT-JUST-A-SMALL-BUG.md](NOT-JUST-A-SMALL-BUG.md) answers "this is just ...". [WHERE-TO-HUNT-IN-LINUX.md](WHERE-TO-HUNT-IN-LINUX.md) lists places which need no hardware.**
 
 ## Start here
 

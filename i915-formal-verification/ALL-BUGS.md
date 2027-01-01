@@ -1,8 +1,8 @@
-# 57 bugs, found from 19 December 2026 to 1 January 2027
+# 58 bugs, found from 19 December 2026 to 1 January 2027
 
 State of 1 January 2027. **No GPU bug here was run on a real Intel GPU by us.** Proof is a formal model, driver code on a test kernel, or machine code in a chip model. Bugs 53 and 54 ran on released kernels, bug 6 on a real AMD chip. Found and written with help of an AI coding assistant.
 
-- Sent: 1 to 4, 6, 15, 52 to 54, 57. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
+- Sent: 1 to 4, 6, 15, 52 to 54, 57, 58. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
 - Do not send: 19, 25, 33, 34, 37, 38, 42, 44, 49.
 - Test programs for kernel bugs are private. Maintainers get them on request.
 - "Steps" is a file for a coding agent. It stops where a human signs and sends.
@@ -35,6 +35,12 @@ State of 1 January 2027. **No GPU bug here was run on a real Intel GPU by us.** 
 |---|---|---|---|---|---|
 | 53 | **vsock: sender and receiver wait for each other forever** | **[sent](https://lore.kernel.org/all/20270101-gift-53-0101-121718-v1-1-3484b5297c75@gmail.com/)** on 1 January. Bug and repair shown on released Linux 7.4 on a real computer | [explanation](vsock-virtual-machines/1-BUG-AND-FIX.md) | [patch, tested on 7.4](vsock-virtual-machines/0001-vsock-virtio-don-t-wait-for-more-data-than-the-peer-.patch) | [steps](vsock-virtual-machines/AGENT-INSTRUCTIONS.txt) |
 | 54 | **vsock: 456 messages accepted, 0 delivered** | **[sent](https://lore.kernel.org/all/1090bb48-924d-4582-b090-1d705f69e931@gmail.com/)** | [explanation](vsock-virtual-machines/1-BUG-AND-FIX.md) | [report](vsock-virtual-machines/SEQPACKET-REPORT.txt) | [steps](vsock-virtual-machines/AGENT-INSTRUCTIONS.txt) |
+
+## NVIDIA's CUDA compiler
+
+| nr | bug | state | explanation | patch or small program | steps |
+|---|---|---|---|---|---|
+| 58 | **Upper part of a small number is its lower part**: 5 instead of 0. Newest version, all chips from Turing to B300, normal settings | **sent** on 1 January: [NVIDIA bug 7372347](https://developer.nvidia.com/bugs/7372347). Shown on a real Turing chip: 256 of 256 numbers wrong | [explanation](nvidia-cuda-upper-half/README.md) | [program](nvidia-cuda-upper-half/repro.cu) | [report](nvidia-cuda-upper-half/REPORT.md) |
 
 ## LLVM, code inside Clang and many GPU compilers
 

@@ -8,6 +8,7 @@ Only a human sends and signs. No agent may do it.
 |---|---|
 | **Bug 6, video memory promise. Proven on a real AMD chip** (1 January) | [patch](https://lore.kernel.org/all/20270101-gift-61-0101-113931-v1-1-c70e2a329dc1@gmail.com/) |
 | **Bug 53, vsock waits forever. Bug and repair shown on a real computer** (1 January) | [patch](https://lore.kernel.org/all/20270101-gift-53-0101-121718-v1-1-3484b5297c75@gmail.com/) |
+| **Bug 58, NVIDIA's CUDA compiler: 5 instead of 0. Shown on a real NVIDIA chip** (1 January) | [NVIDIA bug 7372347](https://developer.nvidia.com/bugs/7372347), [text](../nvidia-cuda-upper-half/REPORT.md) |
 | **Bug 57, Clang reads a number before it has written it** (1 January) | [issue 258087](https://github.com/llvm/llvm-project/issues/258087), [pull request 258118](https://github.com/llvm/llvm-project/pull/258118) |
 | Bug 1, sleeping worker | [answer to Matthew Brost](https://lore.kernel.org/all/3174a507-14de-4c29-88c1-13c6f04919c2@gmail.com/), [version 2](https://lore.kernel.org/all/20261231-gift-1-1231-174212-v2-1-6f6e53567c0b@gmail.com/) |
 | Bug 2, userptr | [answer to Matthew Brost](https://lore.kernel.org/all/b5511139-63d6-4740-afe2-c6927fc5960f@gmail.com/), [version 2](https://lore.kernel.org/all/20261231-gift-2-1231-173201-v2-1-e0a8d6f434e0@gmail.com/) |
