@@ -1,6 +1,6 @@
 # Bug 58: NVIDIA's CUDA compiler mixes up 2 parts of a number
 
-State of 1 January 2027: **reported to NVIDIA as bug 7372347** ([text](REPORT.md)). No earlier report found. Found with a random program tester, written with an AI assistant (Claude Code).
+State of 2 January 2027: **reported to NVIDIA as bug 7372347** ([text](REPORT.md)). No earlier report found. Found with a random program tester, written with an AI assistant (Claude Code).
 
 ## Words
 

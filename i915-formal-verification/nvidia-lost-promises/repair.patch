@@ -1,0 +1,71 @@
+diff --git a/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits.go b/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits.go
+index 2341034..8f52d77 100644
+--- a/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits.go
++++ b/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits.go
+@@ -19,12 +19,15 @@ package cudamemorylimits
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
++	"os"
+ 	"strconv"
+ 	"strings"
+ 
+ 	"github.com/NVIDIA/go-nvml/pkg/nvml"
+ 	"github.com/urfave/cli/v3"
++	"golang.org/x/sys/unix"
+ 
+ 	"github.com/NVIDIA/nvidia-container-toolkit/internal/info/cgroup"
+ 	"github.com/NVIDIA/nvidia-container-toolkit/internal/logger"
+@@ -42,6 +45,8 @@ const (
+ 
+ 	mebiByteMultiplier = 1024 * 1024
+ 	maxMebiBytes       = nvml.DEVICE_MEMORY_LIMIT_MAX / mebiByteMultiplier
++
++	cgroupRoot = "/sys/fs/cgroup"
+ )
+ 
+ type config struct {
+@@ -191,6 +196,12 @@ func (m command) runApplyCudaMemoryLimits(cgroupPath string, requestBytes uint64
+ 		_ = nvmllib.Shutdown()
+ 	}()
+ 
++	unlock, err := lock(cgroupRoot)
++	if err != nil {
++		return fmt.Errorf("failed to lock %s: %w", cgroupRoot, err)
++	}
++	defer unlock()
++
+ 	for _, gpuID := range gpuIDs {
+ 		device, ret := nvmllib.DeviceGetHandleByUUID(gpuID)
+ 		if ret != nvml.SUCCESS {
+@@ -207,6 +218,28 @@ func (m command) runApplyCudaMemoryLimits(cgroupPath string, requestBytes uint64
+ 	return nil
+ }
+ 
++// lock takes an exclusive lock on path and returns a function that releases it.
++// SetMemoryLimits_v1 adds the soft limit of a container to dmem.min of each
++// parent cgroup. It reads the old value and writes the sum, so an update gets
++// lost if the hooks of two containers do this at the same time.
++func lock(path string) (func(), error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	for {
++		err = unix.Flock(int(f.Fd()), unix.LOCK_EX)
++		if !errors.Is(err, unix.EINTR) {
++			break
++		}
++	}
++	if err != nil {
++		_ = f.Close()
++		return nil, err
++	}
++	return func() { _ = f.Close() }, nil
++}
++
+ func parseMebiBytes(value string) (uint64, error) {
+ 	mebiBytes, err := strconv.ParseUint(value, 10, 64)
+ 	if err != nil {

@@ -25,6 +25,8 @@ Bug 1 and bug 6: answered on 1 January. Make no version 3 of bug 1 before Matthe
 
 | When | What |
 |---|---|
+| any day, 5 minutes | bug 59 to NVIDIA: [report](../nvidia-opencl-mad-sat/REPORT.md) |
+| after a test on a real chip | bug 60 to [NVIDIA Container Toolkit](https://github.com/NVIDIA/nvidia-container-toolkit/issues): an issue must come before a patch there |
 | 8 January, if nobody has reviewed it | write `Ping` under LLVM's [pull request 258118](https://github.com/llvm/llvm-project/pull/258118) (bug 57) |
 | Matthew Brost has answered, then 1 every few days | `send.sh 9` (page tables, 6 patches), `56` (read-only memory, RFC), `55` (MERT), `5` (page reclaim). `3` (timeout) and `4` (reply credits) last |
 | patch for bug 6 is applied, or somebody asks for them | `send.sh 7`: bugs 7 and 8, the other 2 patches for video memory. Bugs and patches were shown on a real AMD chip |
