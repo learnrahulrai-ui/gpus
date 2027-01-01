@@ -1,0 +1,6 @@
+drm/xe/pagefault: Wake a worker which is asleep for a new page fault
+
+Changes in v3:
+- Drop the second wakeup, in xe_pagefault_queue_pop()
+- Shorten the commit message
+- Link to v2: https://lore.kernel.org/r/20261231-gift-1-1231-174212-v2-1-6f6e53567c0b@gmail.com

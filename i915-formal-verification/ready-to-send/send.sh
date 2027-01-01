@@ -7,7 +7,8 @@
 #
 # New machine, or a terminal inside your browser? Run start.sh before.
 # Numbers: 53 vsock | 2 userptr | 1 page fault | 55 shared GPU | 3 TLB timeout | 9 page tables (9 to 14)
-#          5 GPU cache | 4 reply credits | 61 video memory, patch 1 alone
+#          5 GPU cache | 4 reply credits | 7 video memory (7 and 8, after an answer to bug 6)
+#          1v3 bug 1 without its second wakeup, 2v3 bug 2 with a shorter text: only if a reviewer asks for that
 # Needs git, perl and b4 (https://b4.docs.kernel.org). Downloads about 300 MB per source tree, only once.
 set -u
 top=$(cd "$(dirname "$0")/.." && pwd); W=${GIFTS:-$HOME/gifts}/trees
@@ -16,12 +17,12 @@ stopped() { printf '\nSTOP: b4 stopped. Do not try again before somebody has rea
 # asks again after a typing mistake; "stop" ends it
 ask() { local a; while :; do printf '\n%s ' "$1"; read -r a || return 1; a=${a%"${a##*[![:space:]]}"}; [ "$a" = "$2" ] && return 0; [ "$a" = stop ] && return 1; echo "Not right. Type: $2     (or: stop)"; done; }
 [ -t 0 ] && [ -t 1 ] || die "this needs a human in a terminal."
-bug=${1:-}; dry=${2:-}; rev=1; pre=; list=intel-xe@lists.freedesktop.org; tree=xe
+bug=${1:-}; dry=${2:-}; rev=1; pre=; below=; list=intel-xe@lists.freedesktop.org; tree=xe
 url=https://gitlab.freedesktop.org/drm/xe/kernel.git; branch=drm-xe-next
 case $bug/$dry in
 1/|2/) die "version 2 of this patch was sent on 31 December. Do not send it again.";;
 61/) die "this patch was sent on 1 January. Do not send it again.";;
-6/) die "patch 1 of this series goes alone: send.sh 61. Ask Claude for a new series with patches 2 and 3.";;
+6/*) die "bug 6 was sent alone on 1 January. For bugs 7 and 8: send.sh 7";;
 esac
 case $bug in
 53) tree=net url=https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git branch=main pre=net list=netdev@vger.kernel.org
@@ -29,13 +30,17 @@ case $bug in
 55) d=xe-mert-flush p='0001-*.patch' c=ready-to-send/covers/bug-55.txt;;
 2)  d=xe-userptr-tlb p='v2-0001-*.patch' c=xe-userptr-tlb/cover-v2.txt rev=2;;
 1)  d=xe-multi-queue/version-2 p='v2-0001-*.patch' c=xe-multi-queue/version-2/cover-v2.txt rev=2;;
+1v3) d=xe-multi-queue/version-3-if-asked p='v3-0001-*.patch' c=xe-multi-queue/version-3-if-asked/cover.txt rev=3;;
+2v3) d=xe-userptr-tlb/version-3-if-asked p='v3-0001-*.patch' c=xe-userptr-tlb/version-3-if-asked/cover.txt rev=3;;
 3)  d=xe-tlb-timeout p='v2-0001-*.patch' c=xe-tlb-timeout/cover.txt rev=2;;
 9)  d=xe-pte-notes p='000*.patch' c=xe-pte-notes/cover.txt;;
 5)  d=xe-page-reclaim p='0001-*.patch' c=ready-to-send/covers/bug-5.txt;;
 4)  d=xe-g2h-credits p='0001-*.patch' c=ready-to-send/covers/bug-4.txt pre=RESEND;;
 61) d=dmem-protection/patch-1-alone p='0001-*.patch' c=dmem-protection/patch-1-alone/cover.txt list=dri-devel@lists.freedesktop.org;;
-6)  d=dmem-protection p='000*.patch' c=dmem-protection/cover.txt list=dri-devel@lists.freedesktop.org;;
-*)  sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 1;;
+7)  d=dmem-protection/after-patch-1 p='000*.patch' c=dmem-protection/after-patch-1/cover.txt list=dri-devel@lists.freedesktop.org
+    # these 2 need patch 1, which was sent alone. Put it below them while newest source does not have it
+    below=dmem-protection/patch-1-alone/0001-cgroup-dmem-Respect-protection-if-only-the-root-cgro.patch belowif='if (!parent_dmemcs(limit_pool->cs))' belowfile=kernel/cgroup/dmem.c;;
+*)  sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 1;;
 esac
 # GitHub's browser terminal may set these to its own name, and that name would end up in your signature
 unset GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL
@@ -57,9 +62,13 @@ git fetch -q --depth 1 origin $branch || die "download failed. Try again."
 base=$(git rev-parse FETCH_HEAD); [ -z "$(git status --porcelain)" ] || die "somebody changed files in $W/$tree."
 git switch -q -c "gift-$bug-$(date +%m%d-%H%M%S)" "$base" || die "could not make a branch."
 
+if [ -n "$below" ] && grep -qF "$belowif" "$belowfile"; then
+  sed "s/^From: REPLACE ME <.*>\$/From: $name <$mail>/" "$top/$below" | git am -q || { git am --abort; die "the patch below this series does not fit any more."; }
+  base=$(git rev-parse HEAD)
+fi
 echo "2. Applying patch, $n in total."
 echo "$files" | while read -r f; do sed "s/^From: REPLACE ME <.*>\$/From: $(printf %s "$name" | sed 's/[&/\]/\\&/g') <$(printf %s "$mail" | sed 's/[&/\]/\\&/g')>/" "$f"; done > .git/gift.mbox
-git am -q .git/gift.mbox || { git am --abort; die "patch does not fit any more. This code has changed. Ask Claude to adapt it."; }
+git am -q .git/gift.mbox || { git am --abort; die "patch does not fit any more: somebody changed this code, maybe repaired it. Do not send it. Look at the newest mails about it."; }
 
 echo "3. Read it now. Arrow keys move, q ends."; sleep 1
 git log -p --reverse "$base..HEAD" > .git/gift.txt; pager=${PAGER:-less}; command -v ${pager%% *} >/dev/null || pager=more; $pager .git/gift.txt
