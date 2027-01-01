@@ -1,0 +1,12 @@
+drm/gpusvm: Copy device pages that are shared after a fork()
+
+After a fork(), the GPU of the parent writes to device pages that the
+child still uses. Patch 1 fixes this for drm_gpusvm, patch 2 corrects
+the documentation of HMM.
+
+amdkfd needs its own fix, and I can't test one. Making HMM fault these
+pages doesn't work for it: svm_migrate_to_ram() returns 0 without
+migrating if the current task is in hmm_range_fault(), so HMM would
+loop.
+
+Not tested: real hardware.

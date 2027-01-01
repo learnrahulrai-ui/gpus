@@ -11,7 +11,7 @@ Answer: **1709.** All others are zeros. If a CPU writes these pages: 8192.
 
 ## Why this is so annoying
 
-1. **Your program is right, your GPU is right, and your result is wrong.** Nobody reports an error.
+1. **Your program is right, your GPU is right, and your result is wrong.** Nobody reports an error. With Microsoft's hypervisor it is not a GPU which writes, but a whole virtual machine: pieces of its RAM change back.
 2. **It happens only when RAM is tight.** Try again, and all is fine. It looks like broken hardware.
 3. **Sometimes old results come back** instead of zeros. They look real. You can only see it if you know what should be there.
 
@@ -66,6 +66,7 @@ Often. Number = pages lost out of 1024, when Linux takes them:
 | Intel `xe` | normal memory for SYCL and Level Zero (SVM, userptr) | no |
 | nouveau | SVM | no |
 | NVIDIA's open driver 620 | CUDA on normal memory (`malloc`) | no |
+| **Microsoft's hypervisor** (`mshv`) | **whole RAM of a virtual machine** | no |
 | RDMA network cards | memory on demand | **yes**, `set_page_dirty()` |
 
 ## Proof

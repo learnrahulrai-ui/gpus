@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
-Date: Fri, 1 Jan 2027 21:01:45 +0000
+Date: Fri, 1 Jan 2027 21:32:02 +0000
 Subject: [PATCH] mm/hmm: don't report clean pages as writable
 
 hmm_range_fault() reports a page as writable if its page table entry is
@@ -19,8 +19,9 @@ process has used another 56M, 79% of these pages are zero.
 
 Only RDMA marks the pages itself, in ib_umem_odp_unmap_dma_pages().
 amdgpu did until commit 899fbde14646 ("drm/amdgpu: replace
-get_user_pages with HMM mirror helpers"). amdkfd, nouveau and drm_gpusvm
-don't.
+get_user_pages with HMM mirror helpers"). amdkfd, nouveau, drm_gpusvm
+and mshv don't. With mshv, it is the RAM of a virtual machine that gets
+lost.
 
 Report a page as writable only if its entry is dirty, too. If a driver
 asks for write access, HMM then triggers a write fault, which sets the
@@ -39,6 +40,7 @@ Cc: Alistair Popple <apopple@nvidia.com>
 Cc: Matthew Brost <matthew.brost@intel.com>
 Cc: Felix Kuehling <Felix.Kuehling@amd.com>
 Cc: dri-devel@lists.freedesktop.org
+Cc: linux-hyperv@vger.kernel.org
 ---
  Documentation/mm/hmm.rst |  9 ++++++++-
  mm/hmm.c                 | 22 +++++++++++++++++-----

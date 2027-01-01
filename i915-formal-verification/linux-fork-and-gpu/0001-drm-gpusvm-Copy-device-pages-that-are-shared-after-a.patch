@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Fri, 1 Jan 2027 21:35:27 +0000
+Subject: [PATCH] drm/gpusvm: Copy device pages that are shared after a fork()
+
+After a fork(), parent and child share their device private pages until
+one of them writes. If the GPU of the parent writes, the parent must get
+its own copy. But the GPU writes to the shared page, and the child sees
+the new data.
+
+drm_gpusvm_get_pages() asks hmm_range_fault() for write access and takes
+success as permission. But HMM only reports device private pages of the
+caller. It doesn't fault them, even if they aren't writable.
+
+So check HMM_PFN_WRITE. If it is missing, ask HMM again without owning
+the pages. Then a write fault migrates them to system memory and copies
+them.
+
+Tested with a fake device that uses drm_gpusvm and drm_pagemap like the
+example in the documentation: a process forks, then its GPU writes 4M.
+The child sees the new data in all 1024 pages, and with this patch in
+none. I don't have hardware for xe.
+
+amdkfd has the same problem: svm_range_map_to_gpus() only looks at the
+flags of the VMA. NVIDIA's own driver avoids it, it doesn't migrate
+memory that is shared after a fork().
+
+Found and written with an AI assistant (Claude Code).
+
+Fixes: 99624bdff867 ("drm/gpusvm: Add support for GPU Shared Virtual Memory")
+Cc: <stable@vger.kernel.org>
+Cc: Felix Kuehling <Felix.Kuehling@amd.com>
+---
+ drivers/gpu/drm/drm_gpusvm.c | 34 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)
+
+diff --git a/drivers/gpu/drm/drm_gpusvm.c b/drivers/gpu/drm/drm_gpusvm.c
+index de2fa2684e84..38ee7207167c 100644
+--- a/drivers/gpu/drm/drm_gpusvm.c
++++ b/drivers/gpu/drm/drm_gpusvm.c
+@@ -1739,6 +1739,27 @@ err_unmap:
+ 	return err;
+ }
+ 
++/**
++ * drm_gpusvm_pfns_writable() - Check if all pages of a PFN list are writable
++ * @pfns: PFN list from hmm_range_fault()
++ * @npages: Number of pages in @pfns
++ *
++ * Return: True if HMM_PFN_WRITE is set for all pages, false otherwise.
++ */
++static bool drm_gpusvm_pfns_writable(const unsigned long *pfns,
++				     unsigned long npages)
++{
++	unsigned long i;
++
++	for (i = 0; i < npages;
++	     i += 1ul << drm_gpusvm_hmm_pfn_to_order(pfns[i], i, npages)) {
++		if (!(pfns[i] & HMM_PFN_WRITE))
++			return false;
++	}
++
++	return true;
++}
++
+ /**
+  * drm_gpusvm_get_pages() - Get pages and populate GPU SVM pages struct
+  * @gpusvm: Pointer to the GPU SVM structure
+@@ -1844,6 +1865,19 @@ retry:
+ 	if (err)
+ 		goto err_free;
+ 
++	/*
++	 * HMM only reports device private pages of the caller and never faults
++	 * them. After a fork() they are shared with the other process, and the
++	 * device must not write to them. Ask again without owning them: then a
++	 * write fault migrates them to system memory and copies them.
++	 */
++	if (!ctx->read_only && hmm_range.dev_private_owner &&
++	    !drm_gpusvm_pfns_writable(pfns, npages)) {
++		hmm_range.dev_private_owner = NULL;
++		kvfree(pfns);
++		goto retry;
++	}
++
+ 	if (map_dma) {
+ 		for (p = 0; p < num_pages; ++p) {
+ 			if (drm_gpusvm_pages_first_dma(&svm_pages[p], NULL))
+-- 
+2.43.0
+

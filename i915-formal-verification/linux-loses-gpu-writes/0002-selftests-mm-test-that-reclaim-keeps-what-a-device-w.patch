@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
-Date: Fri, 1 Jan 2027 21:02:01 +0000
+Date: Fri, 1 Jan 2027 21:32:02 +0000
 Subject: [PATCH] selftests/mm: test that reclaim keeps what a device wrote
 
 Let a device write to shared memory that the CPU has only read, and to
