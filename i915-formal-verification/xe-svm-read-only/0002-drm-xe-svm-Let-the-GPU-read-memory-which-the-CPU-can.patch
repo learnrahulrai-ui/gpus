@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
-Date: Fri, 1 Jan 2027 12:49:47 +0000
+Date: Fri, 1 Jan 2027 13:04:24 +0000
 Subject: [RFC PATCH 2/2] drm/xe/svm: Let the GPU read memory which the CPU
  can't write to
 
@@ -19,11 +19,12 @@ Code).
 ---
  drivers/gpu/drm/xe/xe_pt.c  |  5 +++++
  drivers/gpu/drm/xe/xe_svm.c | 11 +++++++++++
+ drivers/gpu/drm/xe/xe_svm.h | 14 ++++++++++++++
  drivers/gpu/drm/xe/xe_vm.c  |  2 ++
- 3 files changed, 18 insertions(+)
+ 4 files changed, 32 insertions(+)
 
 diff --git a/drivers/gpu/drm/xe/xe_pt.c b/drivers/gpu/drm/xe/xe_pt.c
-index f18512a9a..517ba0775 100644
+index f18512a9a..f8d147188 100644
 --- a/drivers/gpu/drm/xe/xe_pt.c
 +++ b/drivers/gpu/drm/xe/xe_pt.c
 @@ -300,6 +300,8 @@ struct xe_pt_stage_bind_walk {
@@ -48,7 +49,7 @@ index f18512a9a..517ba0775 100644
  			addr = xe_svm_range_first_dma(range, &contiguous);
  			xe_res_first_dma(addr, 0, xe_svm_range_size(range),
  					 contiguous, &curs);
-+			xe_walk.read_only = range->pages.flags.read_only;
++			xe_walk.read_only = xe_svm_range_read_only(range);
  			xe_svm_range_debug(range, "BIND PREPARE - MIXED");
  		} else {
  			xe_assert(xe, false);
@@ -81,6 +82,38 @@ index ec07e2ffa..3afb1fc73 100644
  		goto out;
  	}
  
+diff --git a/drivers/gpu/drm/xe/xe_svm.h b/drivers/gpu/drm/xe/xe_svm.h
+index 9c013dcf1..74be0f494 100644
+--- a/drivers/gpu/drm/xe/xe_svm.h
++++ b/drivers/gpu/drm/xe/xe_svm.h
+@@ -168,6 +168,19 @@ static inline bool xe_svm_range_has_dma_mapping(struct xe_svm_range *range)
+ 	return range->pages.flags.has_dma_mapping;
+ }
+ 
++/**
++ * xe_svm_range_read_only() - SVM range is mapped read-only
++ * @range: SVM range
++ *
++ * Return: True if the CPU can't write to the pages of the SVM range, so that
++ * the GPU must not either, False otherwise
++ */
++static inline bool xe_svm_range_read_only(struct xe_svm_range *range)
++{
++	lockdep_assert_held(&range->base.gpusvm->notifier_lock);
++	return range->pages.flags.read_only;
++}
++
+ /**
+  * xe_svm_range_is_removed() - SVM range is removed from GPU SVM tree
+  * @range: SVM range
+@@ -477,6 +490,7 @@ xe_svm_range_first_dma(struct xe_svm_range *range, bool *contiguous)
+ }
+ 
+ #define xe_svm_range_has_dma_mapping(...) false
++#define xe_svm_range_read_only(...) false
+ #endif /* CONFIG_DRM_XE_GPUSVM */
+ 
+ #if IS_ENABLED(CONFIG_DRM_GPUSVM) /* Need to support userptr without XE_GPUSVM */
 diff --git a/drivers/gpu/drm/xe/xe_vm.c b/drivers/gpu/drm/xe/xe_vm.c
 index d823537e4..2d8a04985 100644
 --- a/drivers/gpu/drm/xe/xe_vm.c

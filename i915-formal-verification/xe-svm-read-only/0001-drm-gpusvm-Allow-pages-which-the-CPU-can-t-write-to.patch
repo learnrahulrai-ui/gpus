@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: REPLACE ME <replace-me@example.invalid>
-Date: Fri, 1 Jan 2027 12:49:47 +0000
+Date: Fri, 1 Jan 2027 13:04:24 +0000
 Subject: [RFC PATCH 1/2] drm/gpusvm: Allow pages which the CPU can't write to
 
 Without ctx->read_only, a CPU mapping without VM_WRITE is refused with

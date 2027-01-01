@@ -35,7 +35,9 @@ Intel's real code for page faults and prefetch, on a Linux which runs as an ordi
 | same file, program forbids writing again | **refused** | right value | refused |
 | prefetch of a file, reading only | **fails** | works | refused |
 
-Hard test: a program changed rights 263083 times in 15 seconds while GPU was reading and writing. 0 wrong values, 0 endless faults.
+Hard test: a program changed rights 202679 times in 15 seconds while GPU was reading and writing. 0 wrong values, 0 endless faults.
+
+Patches build without warnings (`W=1`) for x86 with and without shared memory, and for User Mode Linux. `checkpatch.pl --strict`: only signature is missing.
 
 ## 4. Who runs into it
 
