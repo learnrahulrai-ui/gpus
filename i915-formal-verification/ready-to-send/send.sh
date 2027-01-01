@@ -20,6 +20,7 @@ bug=${1:-}; dry=${2:-}; rev=1; pre=; list=intel-xe@lists.freedesktop.org; tree=x
 url=https://gitlab.freedesktop.org/drm/xe/kernel.git; branch=drm-xe-next
 case $bug/$dry in
 1/|2/) die "version 2 of this patch was sent on 31 December. Do not send it again.";;
+61/) die "this patch was sent on 1 January. Do not send it again.";;
 6/) die "patch 1 of this series goes alone: send.sh 61. Ask Claude for a new series with patches 2 and 3.";;
 esac
 case $bug in

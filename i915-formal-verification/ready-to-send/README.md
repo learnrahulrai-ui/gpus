@@ -2,10 +2,11 @@
 
 Only a human sends and signs. No agent may do it.
 
-## Sent on 31 December. Do not send again
+## Sent. Do not send again
 
 | What | Link |
 |---|---|
+| **Bug 6, video memory promise. Proven on a real AMD chip** (1 January) | [patch](https://lore.kernel.org/all/20270101-gift-61-0101-113931-v1-1-c70e2a329dc1@gmail.com/) |
 | Bug 1, sleeping worker | [answer to Matthew Brost](https://lore.kernel.org/all/3174a507-14de-4c29-88c1-13c6f04919c2@gmail.com/), [version 2](https://lore.kernel.org/all/20261231-gift-1-1231-174212-v2-1-6f6e53567c0b@gmail.com/) |
 | Bug 2, userptr | [answer to Matthew Brost](https://lore.kernel.org/all/b5511139-63d6-4740-afe2-c6927fc5960f@gmail.com/), [version 2](https://lore.kernel.org/all/20261231-gift-2-1231-173201-v2-1-e0a8d6f434e0@gmail.com/) |
 | Bug 54, lost messages | [report](https://lore.kernel.org/all/1090bb48-924d-4582-b090-1d705f69e931@gmail.com/) |
@@ -44,8 +45,7 @@ wakeup, requeued faults are serviced one by one: 16 faults of 20 ms take
 |---|---|
 | Stefano Garzarella agrees, or from 11 January | `send.sh 53`, vsock waits forever |
 | Matthew Brost has answered, then 1 every few days | `send.sh 9` (page tables, 6 patches), `55` (MERT), `3` (timeout), `5` (page reclaim), `4` (reply credits) |
-| from 4 January | `send.sh 61`, bug 6 alone: Linux breaks a promise about video memory. Bug and repair are shown on a real AMD chip |
-| after an answer to that | patches 2 and 3, bugs 7 and 8 |
+| somebody has answered the patch for bug 6 | bugs 7 and 8, the other 2 patches for video memory |
 | Intel has answered 527 or 528, then 1 at a time | compiler reports below |
 
 Texts are short on purpose: 40 to 117 words. Middle case of real repairs: 28 on Intel's list in 2023 and 2024 (87 repairs), 84 for vsock (145 repairs).

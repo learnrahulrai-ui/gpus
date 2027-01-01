@@ -2,7 +2,7 @@
 
 State of 31 December 2026. **No GPU bug here was run on a real Intel GPU by us.** Proof is a formal model, driver code on a test kernel, or machine code in a chip model. Bugs 53 and 54 ran on released kernels, bug 6 on a real AMD chip. Found and written with help of an AI coding assistant.
 
-- Sent: 1 to 4, 15, 52, 54. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
+- Sent: 1 to 4, 6, 15, 52, 54. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
 - Do not send: 19, 25, 33, 34, 37, 38, 42, 44, 49.
 - Test programs for kernel bugs are private. Maintainers get them on request.
 - "Steps" is a file for a coding agent. It stops where a human signs and sends.
@@ -16,7 +16,7 @@ State of 31 December 2026. **No GPU bug here was run on a real Intel GPU by us.*
 | 3 | Timeout runs in a wrong queue and can overlap a reset | version 1 mailed, version 2 ready | [explanation](xe-tlb-timeout/README.md) | [patch](xe-tlb-timeout/v2-0001-drm-xe-Re-arm-TLB-invalidation-timeout-on-timeout.patch) | [steps](xe-tlb-timeout/AGENT-INSTRUCTIONS.txt) |
 | 4 | Reply credits get lost until a sender hangs | mailed, not in archive, ready to send again | [explanation](xe-g2h-credits/README.md) | [patch](xe-g2h-credits/0001-drm-xe-guc-Return-G2H-credits-when-the-CT-is-stopped.patch) | [steps](xe-g2h-credits/AGENT-INSTRUCTIONS-SEND-AGAIN.txt) |
 | 5 | GPU cache flushes wrong pages (Nova Lake P) | ready | [explanation](xe-page-reclaim/1-BUG-AND-FIX.md) | [patch](xe-page-reclaim/0001-drm-xe-Don-t-build-a-page-reclaim-list-from-entries-.patch) | [steps](xe-page-reclaim/AGENT-INSTRUCTIONS.txt) |
-| 6 | Video memory protection is skipped between top groups | ready. **Bug and repair shown on a real AMD chip:** of 307 MB, Linux 7.4 leaves 0 to 59, with patch 1 all 307 | [explanation](dmem-protection/1-BUG-AND-FIX.md) | [patch](dmem-protection/patch-1-alone/0001-cgroup-dmem-Respect-protection-if-only-the-root-cgro.patch) | [steps](dmem-protection/AGENT-INSTRUCTIONS.txt) |
+| 6 | Video memory protection is skipped between top groups | **[sent](https://lore.kernel.org/all/20270101-gift-61-0101-113931-v1-1-c70e2a329dc1@gmail.com/)** on 1 January. Bug and repair shown on a real AMD chip: of 307 MB, Linux 7.4 leaves 0 to 59, with the patch all 307 | [explanation](dmem-protection/1-BUG-AND-FIX.md) | [patch](dmem-protection/patch-1-alone/0001-cgroup-dmem-Respect-protection-if-only-the-root-cgro.patch) | [steps](dmem-protection/AGENT-INSTRUCTIONS.txt) |
 | 7 | Parallel evictions overwrite each other's result | ready | [explanation](dmem-protection/1-BUG-AND-FIX.md) | [patch](dmem-protection/0002-cgroup-dmem-Don-t-store-the-calculated-protection-in.patch) | [steps](dmem-protection/AGENT-INSTRUCTIONS.txt) |
 | 8 | Unprotected programs throw each other out forever | ready | [explanation](dmem-protection/1-BUG-AND-FIX.md) | [patch](dmem-protection/0003-drm-ttm-Check-the-protection-of-the-evictor-against-.patch) | [steps](dmem-protection/AGENT-INSTRUCTIONS.txt) |
 | 9 | GPU can write to freed pages after a hint | ready | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0001-drm-xe-madvise-Flush-the-TLB-for-everything-that-get.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
