@@ -1,4 +1,4 @@
-# 56 bugs, found from 19 December 2026 to 1 January 2027
+# 57 bugs, found from 19 December 2026 to 1 January 2027
 
 State of 1 January 2027. **No GPU bug here was run on a real Intel GPU by us.** Proof is a formal model, driver code on a test kernel, or machine code in a chip model. Bugs 53 and 54 ran on released kernels, bug 6 on a real AMD chip. Found and written with help of an AI coding assistant.
 
@@ -35,6 +35,12 @@ State of 1 January 2027. **No GPU bug here was run on a real Intel GPU by us.** 
 |---|---|---|---|---|---|
 | 53 | **vsock: sender and receiver wait for each other forever** | **[sent](https://lore.kernel.org/all/20270101-gift-53-0101-121718-v1-1-3484b5297c75@gmail.com/)** on 1 January. Bug and repair shown on released Linux 7.4 on a real computer | [explanation](vsock-virtual-machines/1-BUG-AND-FIX.md) | [patch, tested on 7.4](vsock-virtual-machines/0001-vsock-virtio-don-t-wait-for-more-data-than-the-peer-.patch) | [steps](vsock-virtual-machines/AGENT-INSTRUCTIONS.txt) |
 | 54 | **vsock: 456 messages accepted, 0 delivered** | **[sent](https://lore.kernel.org/all/1090bb48-924d-4582-b090-1d705f69e931@gmail.com/)** | [explanation](vsock-virtual-machines/1-BUG-AND-FIX.md) | [report](vsock-virtual-machines/SEQPACKET-REPORT.txt) | [steps](vsock-virtual-machines/AGENT-INSTRUCTIONS.txt) |
+
+## LLVM, code inside Clang and many GPU compilers
+
+| nr | bug | state | explanation | patch or small program | steps |
+|---|---|---|---|---|---|
+| 57 | **Clang reads a number before it has written it**: a plain `omp simd` loop moves 1020 of 1024 particles to a wrong place. Clang 18 to 24 | new on 1 January, **can be reported now, in a browser** | [explanation](llvm-omp-simd/README.md) | [program](llvm-omp-simd/particles.c), [patch with test](llvm-omp-simd/0001-LV-dependences-within-an-iteration.patch) | [text for LLVM](llvm-omp-simd/ISSUE-TEXT.md) |
 
 ## Intel's official compiler (IGC)
 

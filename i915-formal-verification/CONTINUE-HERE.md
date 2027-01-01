@@ -12,7 +12,7 @@ Everything is on that branch (draft pull request 1). `main` does not have it. Do
 
 | Open this | For |
 |---|---|
-| `ALL-BUGS.md` | all 56 bugs, state of each, links to explanation, patch, steps |
+| `ALL-BUGS.md` | all 57 bugs, state of each, links to explanation, patch, steps |
 | `xe-svm-stale-map/` | prefetch writes old pages into GPU page tables. Found with TLA+, but Intel posted own repair on 22 December, before us. Test report for them is ready |
 | `HOW-TO-BE-AHEAD.md` | why Intel found that bug too, where they do not look, and what follows for next hunt |
 | `xe-mert-flush/` | **newest (30 December, 12:50 UTC):** Intel driver, 1 GPU shared by virtual machines. Memory goes back while 1 address cache still knows it. Patch of 1 word |
