@@ -4,7 +4,8 @@ Date: Fri, 1 Jan 2027 12:49:47 +0000
 Subject: [RFC PATCH 1/2] drm/gpusvm: Allow pages which the CPU can't write to
 
 Without ctx->read_only, a CPU mapping without VM_WRITE is refused with
--EPERM, even if the device only wants to read.
+-EPERM, even if the device only wants to read. xe doesn't handle that, and
+the amdgpu SVM series retries with read_only set.
 
 Add ctx->allow_read_only for such an access. drm_gpusvm_get_pages() then
 falls back to read-only pages and sets flags.read_only, so that the driver

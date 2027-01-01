@@ -2,7 +2,9 @@ drm/xe/svm: Let the GPU read memory which the CPU can't write to
 
 Is it intended that the GPU can't read a PROT_READ mapping through a CPU
 address mirror VMA? The fault handler returns -EPERM and the job dies.
-amdkfd and nouveau support such reads.
+amdkfd and nouveau support such reads. "drm/amdgpu: AMDGPU SVM support
+based on DRM" (v9, August) uses drm_gpusvm, too, and retries with
+read_only set. With patch 1, it wouldn't have to.
 
 This is an RFC because a range can contain read-only and writable memory
 after a partial mprotect(). All of it is mapped read-only then, and GPU

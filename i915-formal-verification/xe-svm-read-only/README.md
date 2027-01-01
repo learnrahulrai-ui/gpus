@@ -47,7 +47,8 @@ Hard test: a program changed rights 263083 times in 15 seconds while GPU was rea
 
 - Not run on a real GPU.
 - If a program makes only a part of a range read-only, whole range is mapped read-only. GPU writes to its other part are refused. Today each access to such a range is refused, so it is not worse, but a better way may be to split that range. So these patches are a proposal (RFC).
-- Searched on 1 January 2027: list of intel-xe by web search, 3 times. No report, no patch. An early version of this code (January 2024) did look at rights of memory.
+- Searched on 1 January 2027: list of intel-xe by web search, 3 times. No report and no patch for xe. An early version of this code (January 2024) did look at rights of memory.
+- **Known on AMD's side:** Honglei Huang (AMD) uses same shared code for a new version of AMD's driver, met this fault in May 2026 and worked around it there: "the drm gpu svm framework denies no RO flag range insert for RO VMAs, so treat -EPERM as an indication of RO and retry" ([series](https://ratatoskr.run/dri-devel/2026/08/17362475/t), not merged yet). So patch 1 helps AMD's driver too.
 
 ## 6. Files
 
