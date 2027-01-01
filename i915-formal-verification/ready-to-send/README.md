@@ -43,7 +43,7 @@ wakeup, requeued faults are serviced one by one: 16 faults of 20 ms take
 
 | When | What |
 |---|---|
-| Stefano Garzarella agrees, or from 11 January | `send.sh 53`, vsock waits forever |
+| now | `send.sh 53`, vsock waits forever. Bug and repair were shown on released Linux 7.4 on a real computer |
 | Matthew Brost has answered, then 1 every few days | `send.sh 9` (page tables, 6 patches), `55` (MERT), `3` (timeout), `5` (page reclaim), `4` (reply credits) |
 | somebody has answered the patch for bug 6 | `send.sh 7`: bugs 7 and 8, the other 2 patches for video memory |
 | a reviewer asks for it | `send.sh 1v3` (bug 1 without its second wakeup), `send.sh 2v3` (bug 2 with a shorter text) |
