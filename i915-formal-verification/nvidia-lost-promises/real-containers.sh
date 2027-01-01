@@ -1,17 +1,22 @@
 #!/bin/bash
 # Real containers, 8 start at the same time. Does each one start, and does each promise of GPU memory arrive?
 #
-#   sudo bash real-containers.sh | tee real-containers.txt                         about 5 minutes
-#   sudo bash real-containers.sh PATH-OF-HOOK PATH-OF-REPAIRED-HOOK                with your own builds
+#   sudo bash real-containers.sh HOOK [REPAIRED-HOOK]
 #
-# It starts containers with runc 1.3.7, the program which Docker, containerd and Kubernetes use for this. Each container has
-# NVIDIA_GPU_MEMORY_REQUEST=64 and NVIDIA's program as a createRuntime hook, as in NVIDIA's container software. If a hook
-# fails, runc doesn't start the container. Inside runs only "busybox sleep". No GPU program runs, no network, no Docker.
+# HOOK: path of nvidia-cdi-hook, 1.20.1 or newer. REPAIRED-HOOK: a build with repair.patch. With both, the script alternates
+# between them. 300 rounds take about 3 minutes; ROUNDS=50 is enough to see wrong sums.
+# Needs: runc, a static busybox (package busybox-static), cgroup v2 with dmem, driver 615 or newer.
+#
+# Each container has NVIDIA_GPU_MEMORY_REQUEST=64 and the hook as a createRuntime hook, as in NVIDIA's container software. If a
+# hook fails, runc doesn't start the container. Inside runs only "busybox sleep". No GPU program runs, no network, no Docker.
 # It makes containers and groups below /sys/fs/cgroup/nvreal and files in a new folder in /tmp, and removes all of it.
-cd "$(dirname "$0")"; HERE=$PWD; CG=/sys/fs/cgroup; P=$CG/nvreal; DEV=${DEV:-/dev/nvidia0}; N=8; MB=64; ROUNDS=${ROUNDS:-300}; BLOCK=${BLOCK:-25}
+CG=/sys/fs/cgroup; P=$CG/nvreal; DEV=${DEV:-/dev/nvidia0}; N=8; MB=64; ROUNDS=${ROUNDS:-300}; BLOCK=${BLOCK:-25}
 die() { echo "STOP: $*"; exit 2; }
 [ "$(id -u)" = 0 ] || die "run it with sudo"
-OLD=$(realpath "${1:-nvidia-cdi-hook-1.20.3}"); NEW=$(realpath "${2:-nvidia-cdi-hook-repaired}"); RUNC=${RUNC:-$HERE/runc}; [ -x "$OLD" ] && [ -x "$NEW" ] && [ -x "$RUNC" ] || die "a program is missing or not executable"
+[ $# -gt 0 ] || die "give the path of nvidia-cdi-hook"
+RUNC=${RUNC:-$(command -v runc)}; BUSYBOX=${BUSYBOX:-$(command -v busybox)}; declare -A HOOK; NAMES=(original); HOOK[original]=$(realpath "${1:-missing}")
+[ -n "$2" ] && { NAMES+=(repaired); HOOK[repaired]=$(realpath "$2"); }
+for x in "${HOOK[@]}" "$RUNC" "$BUSYBOX"; do [ -x "$x" ] || die "a program is missing: ${x:-runc or busybox}"; done
 GPU=${GPU:-$(nvidia-smi --query-gpu=uuid --format=csv,noheader -i 0)}; [ -n "$GPU" ] || die "no GPU"
 echo "chip and driver: $(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader -i 0), Linux $(uname -r), $($RUNC --version | head -1)"
 T=$(mktemp -d /tmp/nvreal.XXXXXX); before=" $(cat $CG/cgroup.subtree_control) "; r() { $RUNC --root $T/state "$@"; }
@@ -19,7 +24,7 @@ clean() { for i in $(seq $N); do r delete -f nvreal$i 2> /dev/null; done; kill $
 trap clean EXIT; trap 'exit 130' INT TERM
 sleep 3000 < $DEV & keep=$!; sleep 1.5; R=$(awk '/^nvidia\//{print $1; exit}' $CG/dmem.capacity); [ -n "$R" ] || die "NVIDIA's memory is not in $CG/dmem.capacity"
 echo +dmem > $CG/cgroup.subtree_control && mkdir $P && echo +dmem > $P/cgroup.subtree_control || die "could not make groups"
-mkdir -p $T/rootfs/bin $T/rootfs/proc $T/rootfs/dev $T/rootfs/sys; cp busybox $T/rootfs/bin/ && chmod 755 $T/rootfs/bin/busybox
+mkdir -p $T/rootfs/bin $T/rootfs/proc $T/rootfs/dev $T/rootfs/sys; cp "$BUSYBOX" $T/rootfs/bin/busybox && chmod 755 $T/rootfs/bin/busybox
 make() { # HOOK: writes 8 container descriptions with this hook
 	local i; for i in $(seq $N); do mkdir -p $T/b$i; cat > $T/b$i/config.json <<-E
 	{"ociVersion":"1.2.0","root":{"path":"$T/rootfs","readonly":true},"hostname":"c$i",
@@ -37,6 +42,6 @@ block() { # NAME HOOK
 	s=0; up=0; for i in $(seq $N); do p=$(min $P/c$i); [ -n "$p" ] && up=$((up + 1)) && s=$((s + p)); done; p=$(min $P); S[$1]=$((S[$1] + N)); F[$1]=$((F[$1] + $(wc -l < $T/fail))); D[$1]=$((D[$1] + 1)); [ "$s" = "$p" ] || W[$1]=$((W[$1] + 1))
 	q=(); for i in $(seq $N); do r delete -f nvreal$i 2> /dev/null & q+=($!); done; wait ${q[@]}; done; }
 echo "$N containers start together, $ROUNDS times, each with a promise of $MB MB"; echo
-for b in $(seq $((ROUNDS / BLOCK))); do block original $OLD; block repaired $NEW; printf '   after %4d starts each:  did not start: original %d, repaired %d.  wrong sum in the parent: original %d of %d, repaired %d of %d\n' ${S[original]} ${F[original]} ${F[repaired]} ${W[original]:-0} ${D[original]} ${W[repaired]:-0} ${D[repaired]}; done
+for b in $(seq $((ROUNDS / BLOCK))); do l=; for n in ${NAMES[@]}; do block $n "${HOOK[$n]}"; l="$l  $n: ${F[$n]} did not start, ${W[$n]:-0} of ${D[$n]} sums wrong."; done; printf '   after %4d starts each:%s\n' ${S[original]} "$l"; done
 [ -s $T/err ] && { echo; echo "messages of runc:"; sed 's/c[1-8]\b/cN/g; s/time=[^ ]* //g' $T/err | sort | uniq -c | sort -rn | head -6; }
-echo; echo "RESULT: original: ${F[original]} of ${S[original]} containers did not start, ${W[original]:-0} of ${D[original]} sums wrong. repaired: ${F[repaired]} of ${S[repaired]}, ${W[repaired]:-0} of ${D[repaired]}"
+echo; for n in ${NAMES[@]}; do echo "RESULT: $n: ${F[$n]} of ${S[$n]} containers did not start, ${W[$n]:-0} of ${D[$n]} sums in the parent wrong"; done

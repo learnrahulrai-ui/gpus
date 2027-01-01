@@ -1,6 +1,6 @@
-# Bug 60: promises of GPU memory get lost when containers start together
+# Bug 60: containers which start together lose their promise of GPU memory, and a few do not start
 
-State of 2 January 2027: **shown on a real chip with NVIDIA's own tool and with NVIDIA's own container program. Not reported yet.** Found and written with AI assistants.
+State of 2 January 2027: **shown on a real chip with real containers. Report for NVIDIA is ready.** Found and written with AI assistants.
 
 ## Words
 
@@ -11,7 +11,7 @@ State of 2 January 2027: **shown on a real chip with NVIDIA's own tool and with 
 
 ## What goes wrong
 
-8 containers get a promise of 64 MB each, at same time. Their parent should have 512 MB then. Often it has only 448 or 384. Each container still shows its 64 MB, and nobody sees an error.
+8 containers get a promise of 64 MB each, at same time. Their parent should have 512 MB then. Often it has only 448 or 384. Each container still shows its 64 MB, and nobody sees an error. Sometimes NVIDIA's program fails instead, and then a container does not start.
 
 ## 2 views, each of them right
 
@@ -23,20 +23,29 @@ State of 2 January 2027: **shown on a real chip with NVIDIA's own tool and with 
 
 ## Proof
 
+Real containers, started with runc 1.5.3, 8 together, 300 times, on a Turing chip with driver 620.85.02 and Linux 7.4:
+
+| NVIDIA's container program `nvidia-cdi-hook` 1.20.3 | containers which did not start | parent is wrong |
+|---|---|---|
+| as it is | **4 of 2400** | **83 of 300** |
+| same source, same compiler, with [repair](repair.patch) | **0 of 2400** | **0 of 300** |
+
+All 4 failed with `failed to set memory limits for gpu ...: Invalid Argument`. In at least 79 of these 83 wrong rounds all containers started, without an error.
+
+Earlier tests without containers, same chip:
+
 | test | parent is wrong |
 |---|---|
-| `nvidia-smi memory-limits` for 8 groups together, real Turing chip, driver 620.85.02, Linux 7.4 | **9 of 15** |
+| `nvidia-smi memory-limits` for 8 groups together | **9 of 15** |
 | same, one after another | 0 of 15 |
-| NVIDIA's container program `nvidia-cdi-hook` 1.20.3, as NVIDIA ships it, 8 calls together, same chip | **4 of 20** |
+| `nvidia-cdi-hook` 1.20.3, as NVIDIA ships it, 8 calls together | **4 of 20** |
 | same, one after another | 0 of 20 |
 | same program, built from source, 8 calls together | **21 of 60** |
-| same source and same compiler, with [repair](repair.patch) | **0 of 60** |
+| same source and same compiler, with repair | **0 of 60** |
 
-Without repair, this program also failed in 2 of 480 calls: `failed to set memory limits for gpu ...: Invalid Argument`. With repair, 0 of 480. If it fails, a container does not start.
+[lost-promises.sh](lost-promises.sh) is the test with `nvidia-smi`, [start-together.sh](start-together.sh) calls NVIDIA's container program directly, [real-containers.sh](real-containers.sh) starts real containers with runc. Docker and Kubernetes use runc, too.
 
-[lost-promises.sh](lost-promises.sh) is the test with `nvidia-smi`, [start-together.sh](start-together.sh) the one with NVIDIA's container program. [real-containers.sh](real-containers.sh) starts real containers with runc, as Docker and Kubernetes do. It ran only in a virtual computer until now.
-
-**What this does not show yet:** a real container which did not start, a test with Docker or Kubernetes, or a program which really lost memory. It shows a wrong number in the parent. Linux then shares this too small number among all children, so each of them is protected less than promised.
+**What this does not show yet:** a test with Docker or Kubernetes, or a program which really lost memory. It shows a wrong number in the parent. Linux then shares this too small number among all children, so each of them is protected less than promised.
 
 ## Who is hit, from reading code of 1 January 2027
 
