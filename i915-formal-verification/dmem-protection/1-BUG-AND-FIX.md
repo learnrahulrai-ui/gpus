@@ -124,7 +124,7 @@ Without any protection settings nothing moves at all: what does not fit stays in
 
 Author asked for exactly this property in cover letter of same series: "without being prone to ping-ponging". And explained in March why judging asker from root should be safe: it is "the most conservative estimate". That is true for promises which ancestors limit. It is not true for inherited ones: seen from root, they are added on top.
 
-**Fix 3**: judge asker from same place as victim. Remember answer, because most victims share it. A program is never protected against itself, so it no longer throws out its own buffers either while others have unprotected ones.
+**Fix 3**: judge asker from same place as victim. Remember answer, because most victims share it. Own buffers stay as they are today: with a hard promise, a program may still throw out its own buffers first (known upstream since August).
 
 ## 7. What was run
 
@@ -141,7 +141,7 @@ Settings "helper" are exactly those which `dmemcg-booster` and KDE's foreground 
 | several processors, two groups, all of their memory hard protected | groups lose **about 26000** buffers to each other. With fix 1 alone still **1 to 56** | 0 | 1, 2 |
 | helper settings, two programs in background keep working, 10 rounds of jobs | **400 evictions** | 0 | 3 |
 | hard promise only for parent, one child with soft promise, 10 rounds of jobs | **380 evictions** | 0 | 3 |
-| hard protected group asks for more while a stranger holds unprotected memory | throws out **its own** | throws out stranger's | 3 |
+| hard protected group asks for more while a stranger holds unprotected memory | throws out its own | same, left as it is | |
 | child without setting against a stranger outside (wanted, must keep working) | gets its memory | gets its memory | |
 | same desktop tests without helper settings | 0 evictions | 0 evictions | |
 

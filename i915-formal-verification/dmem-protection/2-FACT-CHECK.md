@@ -66,7 +66,7 @@ Words: **VRAM** is memory on a graphics card. **Eviction**: VRAM is full, kernel
 
 **Was it reported before?** I found no report. Searched: dri-devel from September 2025 to 23 December 2026 (series in all its versions, and every subject with dmem, cgroup or eviction), and web. Not searched: linux-mm and cgroups list in full, because their archive blocks programs. `AGENT-INSTRUCTIONS.txt` has links for a human to look.
 
-**Known already, and not claimed as mine:** a group with `dmem.min` throws out own buffers first (found by Cascardo, see [586816](https://lists.freedesktop.org/archives/dri-devel/2026-August/586816.html)). Patch 3 repairs it on its way, because a group is never protected against itself.
+**Known already, and not claimed as mine:** a group with `dmem.min` throws out own buffers first (found by Cascardo, see [586816](https://lists.freedesktop.org/archives/dri-devel/2026-August/586816.html)). Patch 3 leaves that as it is. An earlier version of patch 3 repaired it, but then each new buffer of a hard protected program looked at all other buffers first. On a real chip (AMD APU, 512 MB, buffers of 64 KB) that was 8 times slower: 3,178 instead of 24,640 buffers per second.
 
 ## C. Claims about programs
 

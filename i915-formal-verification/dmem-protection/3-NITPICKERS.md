@@ -98,11 +98,13 @@ There is a case where root is stricter: a protected child below a parent with le
 **26. Patch 3 costs time for each victim.**
 Answer is kept as long as nearest common group stays same, which is common. Together with patch 2, looking at 60 buffers got cheaper on a system with many groups, not more expensive (section D of fact check).
 
+Measured with released Linux 7.4 and patches as livepatch, pretend card of 512 MB, new buffers of 64 KB while memory is full: no promise, soft promise and hard promise take same time with and without all patches. Soft promise is about 17 times slower than no promise there, because TTM looks at all buffers, but that is so without patches too.
+
 **27. Patch 3: can group behind remembered answer go away?**
 No. It is a parent of asker's own group, and that one is held during whole walk. Children hold their parents.
 
-**28. Patch 3: with `dmem.min`, a group no longer throws out its own buffers.**
-Right, and it should not: its promise says "this memory is yours", so somebody else's unprotected memory has to go first. If there is none, request goes to next place, normal RAM. If a driver insists on VRAM, own buffers may still go.
+**28. With `dmem.min`, a group still throws out its own buffers first.**
+Right, and patch 3 leaves that as it is. It is known since August. An earlier version of patch 3 repaired it, but then each new buffer had to look at all other buffers first, which was 8 times slower on a real chip. That needs its own patch and its own discussion.
 
 ## "Your process is wrong"
 

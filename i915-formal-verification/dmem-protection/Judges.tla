@@ -22,6 +22,7 @@ CONSTANTS
     LowLeaf, LowInner, MinLeaf, MinInner,   \* possible settings, in buffers
     Shortcut,       \* TRUE: "root as common ancestor means no protection"
     SameJudge,      \* TRUE: evictor is judged below the common ancestor, too
+    OwnToo,         \* TRUE: a program protected by dmem.min may push out its own buffers, as in Linux 7.4
     Force           \* TRUE: programs may also insist on video memory
 
 Inner  == {"a", "b"}
@@ -91,7 +92,8 @@ Victims(charge, p, insists, mayTryLow, tryLow) ==
         LET ca == CommonAncestor(v, p) IN
         /\ have[v] > 0
         /\ IF insists THEN TRUE
-           ELSE IF SameJudge THEN v # p /\ EvictorProtected(charge, ca, p, tryLow)
+           ELSE IF SameJudge THEN IF v = p THEN OwnToo /\ mayTryLow
+                                  ELSE EvictorProtected(charge, ca, p, tryLow)
            ELSE mayTryLow \/ v # p
         /\ EvictValuable(charge, ca, v, tryLow)}
 
@@ -99,7 +101,7 @@ Used == Sum(have, Programs)
 
 (* A buffer of victim leaves, a buffer of p takes its place. *)
 Swap(p, victim, charge, insists) ==
-    /\ have' = [have EXCEPT ![victim] = @ - 1, ![p] = IF p = victim THEN @ ELSE @ + 1]
+    /\ have' = [have EXCEPT ![victim] = @ - 1, ![p] = @ + 1]
     /\ LET ca == CommonAncestor(victim, p) IN
        lost' = IF p = victim THEN "own"
                ELSE IF Below(charge, min, ca, victim) THEN "hard protected"

@@ -20,11 +20,11 @@ with an AI assistant (Claude Code).
 Fixes: 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and evictee as limit pool")
 Cc: <stable@vger.kernel.org> # v7.3+
 ---
- drivers/gpu/drm/ttm/ttm_bo.c | 67 +++++++++++++++++++++++++++++-------
- 1 file changed, 55 insertions(+), 12 deletions(-)
+ drivers/gpu/drm/ttm/ttm_bo.c | 59 ++++++++++++++++++++++++++++++++++--
+ 1 file changed, 56 insertions(+), 3 deletions(-)
 
 diff --git a/drivers/gpu/drm/ttm/ttm_bo.c b/drivers/gpu/drm/ttm/ttm_bo.c
-index 53c68e29e..c7b26af37 100644
+index 53c68e29e..06294ffae 100644
 --- a/drivers/gpu/drm/ttm/ttm_bo.c
 +++ b/drivers/gpu/drm/ttm/ttm_bo.c
 @@ -499,6 +499,11 @@ struct ttm_bo_alloc_state {
@@ -52,7 +52,7 @@ index 53c68e29e..c7b26af37 100644
  		may_evict |= dmem_cgroup_below_min(NULL, alloc_state->charge_pool);
  		alloc_state->may_try_low = may_evict;
  
-@@ -621,8 +632,37 @@ struct ttm_bo_evict_walk {
+@@ -621,8 +632,41 @@ struct ttm_bo_evict_walk {
  
  	/** @alloc_state: State associated with the allocation attempt. */
  	struct ttm_bo_alloc_state *alloc_state;
@@ -76,6 +76,10 @@ index 53c68e29e..c7b26af37 100644
 +{
 +	struct dmem_cgroup_pool_state *pool = evict_walk->alloc_state->charge_pool;
 +
++	/* A cgroup doesn't need protection to evict its own buffers. */
++	if (subtree == pool)
++		return true;
++
 +	if (evict_walk->subtree != subtree) {
 +		evict_walk->subtree = subtree;
 +		evict_walk->below_min = dmem_cgroup_below_min(subtree, pool);
@@ -90,26 +94,7 @@ index 53c68e29e..c7b26af37 100644
  static s64 ttm_bo_evict_cb(struct ttm_lru_walk *walk, struct ttm_buffer_object *bo)
  {
  	struct ttm_bo_evict_walk *evict_walk =
-@@ -632,15 +672,9 @@ static s64 ttm_bo_evict_cb(struct ttm_lru_walk *walk, struct ttm_buffer_object *
- 	bool evict_valuable;
- 	s64 lret;
- 
--	/*
--	 * If may_try_low is not set, then we're trying to evict unprotected
--	 * buffers in favor of a protected allocation for charge_pool. Explicitly skip
--	 * buffers belonging to the same cgroup here - that cgroup is definitely protected,
--	 * even though dmem_cgroup_state_evict_valuable would allow the eviction because a
--	 * cgroup is always allowed to evict from itself even if it is protected.
--	 */
--	if (!evict_walk->alloc_state->may_try_low &&
--			bo->resource->css == evict_walk->alloc_state->charge_pool)
-+	/* A cgroup's protection never justifies evicting the cgroup's own buffers. */
-+	if (evict_walk->alloc_state->need_protection &&
-+	    bo->resource->css == evict_walk->alloc_state->charge_pool)
- 		return 0;
- 
- 	limit_pool = evict_walk->alloc_state->limit_pool;
-@@ -663,9 +697,18 @@ static s64 ttm_bo_evict_cb(struct ttm_lru_walk *walk, struct ttm_buffer_object *
+@@ -663,9 +707,18 @@ static s64 ttm_bo_evict_cb(struct ttm_lru_walk *walk, struct ttm_buffer_object *
  		limit_pool = ancestor;
  	}
  
@@ -131,3 +116,6 @@ index 53c68e29e..c7b26af37 100644
  	if (ancestor)
  		dmem_cgroup_pool_state_put(ancestor);
  
+-- 
+2.43.0
+
