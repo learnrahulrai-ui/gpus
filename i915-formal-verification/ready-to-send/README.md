@@ -29,6 +29,7 @@ Bug 1 and bug 6: answered on 1 January. Make no version 3 of bug 1 before Matthe
 | **now, most important** | bug 61, Linux throws away what a GPU wrote: `bash send.sh hmm --dry`, then `bash send.sh hmm`. [Read this before](../linux-loses-gpu-writes/README.md) |
 | after `hmm` | twin of bug 61: `bash send.sh udmabuf --dry`, then `bash send.sh udmabuf` |
 | some days after bug 61 | bug 62, fork and GPU: `bash send.sh fork --dry`, then `bash send.sh fork`. [Read this before](../linux-fork-and-gpu/README.md) |
+| **any day, in a browser, 5 minutes** | bug 63, Kubernetes: [New issue](https://github.com/kubernetes/kubernetes/issues/new?template=bug-report.yaml), text is in [ISSUE.md](../kubernetes-one-odd-machine/ISSUE.md). Pull request afterwards: you write its commit message and all answers yourself, Kubernetes forbids AI for both |
 | any day, 5 minutes | bug 59 to NVIDIA: [report](../nvidia-opencl-mad-sat/REPORT.md) |
 | when NVIDIA gives [issue 2317](https://github.com/NVIDIA/nvidia-container-toolkit/issues/2317) the label `accepted` and assigns it to you | pull request with [this patch](../nvidia-lost-promises/repair.patch). Before that they close it. Their rules: write answers there yourself, without AI |
 | 8 January, if nobody has reviewed it | write `Ping` under LLVM's [pull request 258118](https://github.com/llvm/llvm-project/pull/258118) (bug 57) |

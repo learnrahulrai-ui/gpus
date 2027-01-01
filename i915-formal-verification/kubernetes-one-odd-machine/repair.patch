@@ -1,0 +1,334 @@
+diff --git a/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/allocatortesting/allocator_testing.go b/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/allocatortesting/allocator_testing.go
+index 20e5c73e..f6a18fde 100644
+--- a/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/allocatortesting/allocator_testing.go
++++ b/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/allocatortesting/allocator_testing.go
+@@ -2929,17 +2929,68 @@ func TestAllocator(t *testing.T, supportedFeatures Features, newAllocator newAll
+ 			)),
+ 			node: node(node1, region1),
+ 
+-			expectError: g.MatchError(g.ContainSubstring("claim claim-0, request req-0: cannot add device driver-a/pool-1/device-2 because a claim constraint would not be satisfied")),
++			expectError:   g.MatchError(g.ContainSubstring("claim claim-0, request req-0: cannot add device driver-a/pool-1/device-2 because a claim constraint would not be satisfied")),
++			expectErrorIs: internal.ErrFailedAllocationOnNode,
++		},
++		"with-constraint-all-devices-after-other-request": {
++			// Each device in pool2 satisfies req0, but only the second one
++			// has the same attribute value as all devices in pool1.
++			claimsToAllocate: objects(claim(claim0).
++				withConstraints(resourceapi.DeviceConstraint{MatchAttribute: &intAttribute}).
++				withRequests(
++					deviceRequest(req0, classB, 1),
++					allDeviceRequest(req1, classA),
++				)),
++			classes: objects(class(classA, driverA), class(classB, driverB)),
++			slices: unwrapResourceSlices(
++				sliceWithDevices(slice1, node1, pool1, driverA,
++					device(device1).withAttribute("numa", 1),
++				),
++				sliceWithDevices(slice2, node1, pool2, driverB,
++					device(device2).withAttribute("driver-a/numa", 0),
++					device(device3).withAttribute("driver-a/numa", 1),
++				),
++			),
++			node: node(node1, region1),
++
++			expectResults: []any{matchAllocationResult(
++				localNodeSelector(node1),
++				deviceAllocationResult(req0, driverB, pool2, device3, false),
++				deviceAllocationResult(req1, driverA, pool1, device1, false),
++			)},
++		},
++		"with-constraint-all-devices-in-prioritized-list": {
++			features: Features{
++				PrioritizedList: true,
++			},
++			claimsToAllocate: objects(claim(claim0).
++				withConstraints(resourceapi.DeviceConstraint{MatchAttribute: &intAttribute}).
++				withRequests(requestWithPrioritizedList(req0,
++					subRequest(subReq0, classA, 0).withAllocationMode(resourceapi.DeviceAllocationModeAll),
++					subRequest(subReq1, classA, 1),
++				))),
++			classes: objects(class(classA, driverA)),
++			slices: unwrapResourceSlices(sliceWithDevices(slice1, node1, pool1, driverA,
++				device(device1).withAttribute("numa", 1),
++				device(device2).withAttribute("numa", 2),
++			)),
++			node: node(node1, region1),
++
++			expectResults: []any{matchAllocationResult(
++				localNodeSelector(node1),
++				deviceAllocationResult(req0SubReq1, driverA, pool1, device1, false),
++			)},
++			expectErrorWithoutFeatures: g.MatchError(g.ContainSubstring("has subrequests, but the DRAPrioritizedList feature is disabled")),
+ 		},
+ 		"partitionable-all-mode-constraint-must-error-with-reserved-counter": {
+ 			// Covers allocateDevice's must=true error path when the rejected device
+ 			// has already reserved a shared counter. An all-mode request over two
+ 			// devices with mismatched constraint attributes fails on the second
+ 			// device, which consumes the counter, so rollbackDevice runs with a
+-			// reserved counter before the must-error is returned. The error aborts the
+-			// whole allocation, so this asserts the error contract and exercises the
+-			// counter-release branch; the released counter is not separately
+-			// observable through the allocation result.
++			// reserved counter. There is no other solution on this node, so this
++			// asserts the error contract and exercises the counter-release branch;
++			// the released counter is not separately observable through the
++			// allocation result.
+ 			features: Features{
+ 				PartitionableDevices: true,
+ 			},
+@@ -2972,8 +3023,9 @@ func TestAllocator(t *testing.T, supportedFeatures Features, newAllocator newAll
+ 					counterSet(counterSet1, map[string]resource.Quantity{"c": resource.MustParse("1")}),
+ 				),
+ 			),
+-			node:        node(node1, region1),
+-			expectError: g.MatchError(g.ContainSubstring("claim claim-0, request req-0: cannot add device driver-a/pool-1/device-2 because a claim constraint would not be satisfied")),
++			node:          node(node1, region1),
++			expectError:   g.MatchError(g.ContainSubstring("claim claim-0, request req-0: cannot add device driver-a/pool-1/device-2 because a claim constraint would not be satisfied")),
++			expectErrorIs: internal.ErrFailedAllocationOnNode,
+ 		},
+ 		"with-constraint-not-matching-string-attribute": {
+ 			claimsToAllocate: objects(claimWithRequests(
+@@ -3378,6 +3430,15 @@ func TestAllocator(t *testing.T, supportedFeatures Features, newAllocator newAll
+ 
+ 			expectError: g.MatchError(g.ContainSubstring("exceeds the claim limit")),
+ 		},
++		"too-many-devices-all-devices": {
++			claimsToAllocate: objects(claim(claim0).withRequests(allDeviceRequest(req0, classA))),
++			classes:          objects(class(classA, driverA)),
++			slices:           unwrapResourceSlices(sliceWithMultipleDevices(slice1, node1, pool1, driverA, resourceapi.AllocationResultsMaxSize+1)),
++			node:             node(node1, region1),
++
++			expectError:   g.MatchError(g.ContainSubstring("exceeds the claim limit")),
++			expectErrorIs: internal.ErrFailedAllocationOnNode,
++		},
+ 		"many-devices-okay": {
+ 			claimsToAllocate: objects(claimWithRequests(claim0, nil, request(req0, classA, resourceapi.AllocationResultsMaxSize))),
+ 			classes:          objects(class(classA, driverA)),
+diff --git a/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/experimental/allocator_experimental.go b/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/experimental/allocator_experimental.go
+index 2b9f4393..55970ab0 100644
+--- a/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/experimental/allocator_experimental.go
++++ b/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/experimental/allocator_experimental.go
+@@ -283,7 +283,12 @@ func (a *Allocator) Allocate(ctx context.Context, node *v1.Node, claims []*resou
+ 			}
+ 			// Compare against the remaining capacity before adding, so a large count cannot overflow the total.
+ 			if minDevicesPerRequest > resourceapi.AllocationResultsMaxSize-minDevicesPerClaim {
+-				return nil, fmt.Errorf("claim %s, request %s: adding %d devices exceeds the claim limit of %d, with %d already accounted for", klog.KObj(claim), request.Name, minDevicesPerRequest, resourceapi.AllocationResultsMaxSize, minDevicesPerClaim)
++				err := fmt.Errorf("claim %s, request %s: adding %d devices exceeds the claim limit of %d, with %d already accounted for", klog.KObj(claim), request.Name, minDevicesPerRequest, resourceapi.AllocationResultsMaxSize, minDevicesPerClaim)
++				if asksForAllDevices(claim) {
++					// How many devices "all" are depends on the node. Other nodes may have fewer.
++					err = fmt.Errorf("%w%w", err, internal.ErrFailedAllocationOnNode)
++				}
++				return nil, err
+ 			}
+ 			minDevicesPerClaim += minDevicesPerRequest
+ 		}
+@@ -397,7 +402,7 @@ func (a *Allocator) Allocate(ctx context.Context, node *v1.Node, claims []*resou
+ 				return nil, fmt.Errorf("invalid resource pools were encountered%w", internal.ErrFailedAllocationOnNode)
+ 			}
+ 		}
+-		return nil, nil
++		return nil, alloc.unsatisfiedConstraint
+ 	}
+ 
+ 	result := make([]resourceapi.AllocationResult, len(alloc.result))
+@@ -689,6 +694,22 @@ func (alloc *allocator) validateDeviceRequest(request requestAccessor, parentReq
+ 	return requestData, nil
+ }
+ 
++// asksForAllDevices returns true if the number of devices for the claim can
++// depend on the node.
++func asksForAllDevices(claim *resourceapi.ResourceClaim) bool {
++	for _, request := range claim.Spec.Devices.Requests {
++		if request.Exactly != nil && request.Exactly.AllocationMode == resourceapi.DeviceAllocationModeAll {
++			return true
++		}
++		for _, subRequest := range request.FirstAvailable {
++			if subRequest.AllocationMode == resourceapi.DeviceAllocationModeAll {
++				return true
++			}
++		}
++	}
++	return false
++}
++
+ // errStop is a special error that gets returned by allocateOne if it detects
+ // that allocation cannot succeed.
+ var errStop = errors.New("stop allocation")
+@@ -747,6 +768,9 @@ type allocator struct {
+ 	// requested by all allocations targeting that device.
+ 	allocatingCapacity ConsumedCapacityCollection
+ 	result             []internalAllocationResult
++	// unsatisfiedConstraint explains why a request for all devices could not be
++	// satisfied for the first combination of devices where that happened.
++	unsatisfiedConstraint error
+ }
+ 
+ // counterSets is a map with the name of counter sets to the counters in
+@@ -1733,10 +1757,11 @@ func (alloc *allocator) allocateDevice(r deviceIndices, device deviceWithID, mus
+ 		}
+ 		if !added {
+ 			alloc.rollbackDevice(r, device, &requestData, state)
+-			if must {
+-				// It does not make sense to declare a claim where a constraint prevents getting
+-				// all devices. Treat this as an error.
+-				return false, nil, fmt.Errorf("claim %s, request %s: cannot add device %s because a claim constraint would not be satisfied", klog.KObj(claim), request.name(), device.id)
++			if must && alloc.unsatisfiedConstraint == nil {
++				// Whether all devices satisfy the constraint depends on the devices of
++				// this node and on what was picked for other requests. Keep searching
++				// and only report this if there is no solution.
++				alloc.unsatisfiedConstraint = fmt.Errorf("claim %s, request %s: cannot add device %s because a claim constraint would not be satisfied%w", klog.KObj(claim), request.name(), device.id, internal.ErrFailedAllocationOnNode)
+ 			}
+ 			return false, nil, nil
+ 		}
+diff --git a/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/incubating/allocator_incubating.go b/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/incubating/allocator_incubating.go
+index 2273466d..93d09190 100644
+--- a/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/incubating/allocator_incubating.go
++++ b/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/incubating/allocator_incubating.go
+@@ -282,7 +282,12 @@ func (a *Allocator) Allocate(ctx context.Context, node *v1.Node, claims []*resou
+ 			}
+ 			// Compare against the remaining capacity before adding, so a large count cannot overflow the total.
+ 			if minDevicesPerRequest > resourceapi.AllocationResultsMaxSize-minDevicesPerClaim {
+-				return nil, fmt.Errorf("claim %s, request %s: adding %d devices exceeds the claim limit of %d, with %d already accounted for", klog.KObj(claim), request.Name, minDevicesPerRequest, resourceapi.AllocationResultsMaxSize, minDevicesPerClaim)
++				err := fmt.Errorf("claim %s, request %s: adding %d devices exceeds the claim limit of %d, with %d already accounted for", klog.KObj(claim), request.Name, minDevicesPerRequest, resourceapi.AllocationResultsMaxSize, minDevicesPerClaim)
++				if asksForAllDevices(claim) {
++					// How many devices "all" are depends on the node. Other nodes may have fewer.
++					err = fmt.Errorf("%w%w", err, internal.ErrFailedAllocationOnNode)
++				}
++				return nil, err
+ 			}
+ 			minDevicesPerClaim += minDevicesPerRequest
+ 		}
+@@ -396,7 +401,7 @@ func (a *Allocator) Allocate(ctx context.Context, node *v1.Node, claims []*resou
+ 				return nil, fmt.Errorf("invalid resource pools were encountered%w", internal.ErrFailedAllocationOnNode)
+ 			}
+ 		}
+-		return nil, nil
++		return nil, alloc.unsatisfiedConstraint
+ 	}
+ 
+ 	result := make([]resourceapi.AllocationResult, len(alloc.result))
+@@ -676,6 +681,22 @@ func (alloc *allocator) validateDeviceRequest(request requestAccessor, parentReq
+ 	return requestData, nil
+ }
+ 
++// asksForAllDevices returns true if the number of devices for the claim can
++// depend on the node.
++func asksForAllDevices(claim *resourceapi.ResourceClaim) bool {
++	for _, request := range claim.Spec.Devices.Requests {
++		if request.Exactly != nil && request.Exactly.AllocationMode == resourceapi.DeviceAllocationModeAll {
++			return true
++		}
++		for _, subRequest := range request.FirstAvailable {
++			if subRequest.AllocationMode == resourceapi.DeviceAllocationModeAll {
++				return true
++			}
++		}
++	}
++	return false
++}
++
+ // errStop is a special error that gets returned by allocateOne if it detects
+ // that allocation cannot succeed.
+ var errStop = errors.New("stop allocation")
+@@ -731,6 +752,9 @@ type allocator struct {
+ 	// requested by all allocations targeting that device.
+ 	allocatingCapacity ConsumedCapacityCollection
+ 	result             []internalAllocationResult
++	// unsatisfiedConstraint explains why a request for all devices could not be
++	// satisfied for the first combination of devices where that happened.
++	unsatisfiedConstraint error
+ }
+ 
+ // counterSets is a map with the name of counter sets to the counters in
+@@ -1692,10 +1716,11 @@ func (alloc *allocator) allocateDevice(r deviceIndices, device deviceWithID, mus
+ 		}
+ 		if !added {
+ 			alloc.rollbackDevice(r, device, &requestData, state)
+-			if must {
+-				// It does not make sense to declare a claim where a constraint prevents getting
+-				// all devices. Treat this as an error.
+-				return false, nil, fmt.Errorf("claim %s, request %s: cannot add device %s because a claim constraint would not be satisfied", klog.KObj(claim), request.name(), device.id)
++			if must && alloc.unsatisfiedConstraint == nil {
++				// Whether all devices satisfy the constraint depends on the devices of
++				// this node and on what was picked for other requests. Keep searching
++				// and only report this if there is no solution.
++				alloc.unsatisfiedConstraint = fmt.Errorf("claim %s, request %s: cannot add device %s because a claim constraint would not be satisfied%w", klog.KObj(claim), request.name(), device.id, internal.ErrFailedAllocationOnNode)
+ 			}
+ 			return false, nil, nil
+ 		}
+diff --git a/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/stable/allocator_stable.go b/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/stable/allocator_stable.go
+index afb5dec6..badb092f 100644
+--- a/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/stable/allocator_stable.go
++++ b/staging/src/k8s.io/dynamic-resource-allocation/structured/internal/stable/allocator_stable.go
+@@ -263,7 +263,12 @@ func (a *Allocator) Allocate(ctx context.Context, node *v1.Node, claims []*resou
+ 			}
+ 			// Compare against the remaining capacity before adding, so a large count cannot overflow the total.
+ 			if minDevicesPerRequest > resourceapi.AllocationResultsMaxSize-minDevicesPerClaim {
+-				return nil, fmt.Errorf("claim %s, request %s: adding %d devices exceeds the claim limit of %d, with %d already accounted for", klog.KObj(claim), request.Name, minDevicesPerRequest, resourceapi.AllocationResultsMaxSize, minDevicesPerClaim)
++				err := fmt.Errorf("claim %s, request %s: adding %d devices exceeds the claim limit of %d, with %d already accounted for", klog.KObj(claim), request.Name, minDevicesPerRequest, resourceapi.AllocationResultsMaxSize, minDevicesPerClaim)
++				if asksForAllDevices(claim) {
++					// How many devices "all" are depends on the node. Other nodes may have fewer.
++					err = fmt.Errorf("%w%w", err, internal.ErrFailedAllocationOnNode)
++				}
++				return nil, err
+ 			}
+ 			minDevicesPerClaim += minDevicesPerRequest
+ 		}
+@@ -373,7 +378,7 @@ func (a *Allocator) Allocate(ctx context.Context, node *v1.Node, claims []*resou
+ 				return nil, fmt.Errorf("invalid resource pools were encountered%w", internal.ErrFailedAllocationOnNode)
+ 			}
+ 		}
+-		return nil, nil
++		return nil, alloc.unsatisfiedConstraint
+ 	}
+ 
+ 	result := make([]resourceapi.AllocationResult, len(alloc.result))
+@@ -638,6 +643,22 @@ func (alloc *allocator) validateDeviceRequest(request requestAccessor, parentReq
+ 	return requestData, nil
+ }
+ 
++// asksForAllDevices returns true if the number of devices for the claim can
++// depend on the node.
++func asksForAllDevices(claim *resourceapi.ResourceClaim) bool {
++	for _, request := range claim.Spec.Devices.Requests {
++		if request.Exactly != nil && request.Exactly.AllocationMode == resourceapi.DeviceAllocationModeAll {
++			return true
++		}
++		for _, subRequest := range request.FirstAvailable {
++			if subRequest.AllocationMode == resourceapi.DeviceAllocationModeAll {
++				return true
++			}
++		}
++	}
++	return false
++}
++
+ // errStop is a special error that gets returned by allocateOne if it detects
+ // that allocation cannot succeed.
+ var errStop = errors.New("stop allocation")
+@@ -682,6 +703,9 @@ type allocator struct {
+ 	// requested by all allocations targeting that device.
+ 	allocatingCapacity ConsumedCapacityCollection
+ 	result             []internalAllocationResult
++	// unsatisfiedConstraint explains why a request for all devices could not be
++	// satisfied for the first combination of devices where that happened.
++	unsatisfiedConstraint error
+ }
+ 
+ // counterSets is a map with the name of counter sets to the counters in
+@@ -1514,10 +1538,11 @@ func (alloc *allocator) allocateDevice(r deviceIndices, device deviceWithID, mus
+ 		}
+ 		if !added {
+ 			alloc.rollbackDevice(r, device, baseRequestName, subRequestName, state)
+-			if must {
+-				// It does not make sense to declare a claim where a constraint prevents getting
+-				// all devices. Treat this as an error.
+-				return false, nil, fmt.Errorf("claim %s, request %s: cannot add device %s because a claim constraint would not be satisfied", klog.KObj(claim), request.name(), device.id)
++			if must && alloc.unsatisfiedConstraint == nil {
++				// Whether all devices satisfy the constraint depends on the devices of
++				// this node and on what was picked for other requests. Keep searching
++				// and only report this if there is no solution.
++				alloc.unsatisfiedConstraint = fmt.Errorf("claim %s, request %s: cannot add device %s because a claim constraint would not be satisfied%w", klog.KObj(claim), request.name(), device.id, internal.ErrFailedAllocationOnNode)
+ 			}
+ 			return false, nil, nil
+ 		}
