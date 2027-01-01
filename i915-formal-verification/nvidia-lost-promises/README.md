@@ -47,6 +47,19 @@ Earlier tests without containers, same chip:
 
 **What this does not show yet:** a test with Docker or Kubernetes, or a program which really lost memory. It shows a wrong number in the parent. Linux then shares this too small number among all children, so each of them is protected less than promised.
 
+## What a wrong sum can do
+
+NVIDIA's sharing service is called MPS. [NVIDIA's page](https://docs.nvidia.com/deploy/mps/latest/mpsv3-memory-partitioning.html) says: if GPU memory runs out, MPS may kill a program which is over its promise. NVIDIA's open driver asks Linux whether a program is over it. And Linux uses this parent sum for its answer:
+
+| parent has | container `good` | answer |
+|---|---|---|
+| 1500 MB, right | promise 900 MB, uses 700 MB | inside |
+| 600 MB, because its promise got lost | promise 900 MB, uses 700 MB | `SOFT_LIMIT_EXCEEDED` |
+
+So a container can be reported as over its promise, although it is not. Checked with Linux 7.4 in a virtual computer, with a [small module](who-gets-marked/likenv.c) which asks Linux like NVIDIA's driver does ([steps](who-gets-marked/marked.sh), [result](who-gets-marked/result.txt)).
+
+**Not shown yet:** that MPS really kills this container. A test for a real chip is ready.
+
 ## Who is hit, from reading code of 1 January 2027
 
 | software | |

@@ -1,0 +1,16 @@
+c   parent has 1500 MB (right)
+      good promise 900 MB, takes 700 MB: driver says inside
+      asker promise 500 MB, takes 80 MB: driver says inside
+      greedy promise 100 MB, takes 2200 MB: driver says SOFT_LIMIT_EXCEEDED
+   parent has 600 MB (a promise got lost)
+      good promise 900 MB, takes 700 MB: driver says SOFT_LIMIT_EXCEEDED
+      asker promise 500 MB, takes 80 MB: driver says SOFT_LIMIT_EXCEEDED
+      greedy promise 100 MB, takes 2200 MB: driver says SOFT_LIMIT_EXCEEDED
+   parent has 500 MB (a promise got lost)
+      good promise 900 MB, takes 700 MB: driver says SOFT_LIMIT_EXCEEDED
+      asker promise 500 MB, takes 80 MB: driver says SOFT_LIMIT_EXCEEDED
+      greedy promise 100 MB, takes 2200 MB: driver says SOFT_LIMIT_EXCEEDED
+   parent has 100 MB (a promise got lost)
+      good promise 900 MB, takes 700 MB: driver says SOFT_LIMIT_EXCEEDED
+      asker promise 500 MB, takes 80 MB: driver says SOFT_LIMIT_EXCEEDED
+      greedy promise 100 MB, takes 2200 MB: driver says SOFT_LIMIT_EXCEEDED
