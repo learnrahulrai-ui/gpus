@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 16:08:47 +0000
+Subject: [PATCH 2/6] drm/xe/madvise: Rebind zapped VMAs in VMs without page
+ faults
+
+madvise for atomic access or PAT index zaps the PTEs of the VMA. In fault
+mode the next page fault rebinds it. In other VMs nothing does, so the next
+exec runs without PTEs.
+
+Fix this by marking the VMAs for rebind, same as for an evicted BO or an
+invalidated userptr.
+
+VMs with preempt fences are not tested. Reproduced with the driver code
+on UML and a simple GPU model, not on real HW. Found and written with an AI
+assistant (Claude Code).
+
+Fixes: ada7486c5668 ("drm/xe: Implement madvise ioctl for xe")
+---
+ drivers/gpu/drm/xe/xe_vm_madvise.c | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_vm_madvise.c b/drivers/gpu/drm/xe/xe_vm_madvise.c
+index 82fc30489..8d497dd17 100644
+--- a/drivers/gpu/drm/xe/xe_vm_madvise.c
++++ b/drivers/gpu/drm/xe/xe_vm_madvise.c
+@@ -273,6 +273,17 @@ static const madvise_func madvise_funcs[] = {
+ 	[DRM_XE_VMA_ATTR_PURGEABLE_STATE] = madvise_purgeable,
+ };
+ 
++/* Without page faults, the next exec or the rebind worker writes the PTEs */
++static void madvise_queue_rebind(struct xe_vm *vm, struct xe_vma *vma)
++{
++	lockdep_assert_held_write(&vm->lock);
++
++	if (xe_vma_bo(vma))
++		drm_gpuvm_bo_evict(vma->gpuva.vm_bo, true);
++	else
++		list_move_tail(&vma->combined_links.rebind, &vm->rebind_list);
++}
++
+ /* VMAs with a BO are always zapped as a whole, extend @start and @end to that */
+ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 *start, u64 *end)
+ {
+@@ -299,9 +310,11 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 *start, u64 *end)
+ 								      xe_vma_start(vma),
+ 								      xe_vma_end(vma));
+ 		} else {
++			u8 zapped = 0;
++
+ 			for_each_tile(tile, vm->xe, id) {
+ 				if (xe_pt_zap_ptes(tile, vma)) {
+-					tile_mask |= BIT(id);
++					zapped |= BIT(id);
+ 					zap_start = min(zap_start, xe_vma_start(vma));
+ 					zap_end = max(zap_end, xe_vma_end(vma));
+ 
+@@ -313,6 +326,10 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 *start, u64 *end)
+ 						   vma->tile_invalidated | BIT(id));
+ 				}
+ 			}
++
++			if (zapped && !xe_vm_in_fault_mode(vm))
++				madvise_queue_rebind(vm, vma);
++			tile_mask |= zapped;
+ 		}
+ 	}
+ 

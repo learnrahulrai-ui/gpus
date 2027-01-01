@@ -1,0 +1,52 @@
+From b6ad83ab798dadbe2459c553de40392c0c92e4cc Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:37:51 +0000
+Subject: [TRIAL] wip 2: imm64 sign extension
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_opt_propagate.c | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/src/intel/compiler/jay/jay_opt_propagate.c b/src/intel/compiler/jay/jay_opt_propagate.c
+index 84aebfa..5b9fd91 100644
+--- a/src/intel/compiler/jay/jay_opt_propagate.c
++++ b/src/intel/compiler/jay/jay_opt_propagate.c
+@@ -172,6 +172,19 @@ fuse_demote(jay_inst *demote, jay_inst **defs)
+    demote->type = cmp->type;
+ }
+ 
++/*
++ * 64-bit sources only take 32-bit immediates, which the hardware extends
++ * according to the type of the source. MOV.u64 zero-extends, so its immediate
++ * can only be propagated if the extension gives the same 64-bit value.
++ */
++static bool
++imm_extends_like_u64(enum jay_type type, uint32_t imm)
++{
++   return jay_type_size_bits(type) != 64 ||
++          jay_base_type(type) == JAY_TYPE_U ||
++          imm <= (jay_base_type(type) == JAY_TYPE_S ? INT32_MAX : 0);
++}
++
+ static void
+ propagate_forwards(jay_function *f)
+ {
+@@ -248,7 +261,10 @@ propagate_forwards(jay_function *f)
+                   I->src[s].file != GPR ||
+                   def->src[0].file != UGPR) &&
+                  !(jay_is_imm(def->src[0]) &&
+-                   jay_type_size_bits(jay_src_type(I, s)) == 8))) {
++                   jay_type_size_bits(jay_src_type(I, s)) == 8) &&
++                 !(jay_is_imm(def->src[0]) &&
++                   !imm_extends_like_u64(jay_src_type(I, s),
++                                         jay_as_uint(def->src[0]))))) {
+ 
+                jay_replace_src(&I->src[s], def->src[0]);
+             }
+-- 
+2.43.0
+

@@ -1,0 +1,584 @@
+INSTRUCTIONS FOR AN AI AGENT: PREPARE VERSION 2 OF ONE LINUX KERNEL PATCH
+([PATCH v2] drm/xe/userptr: Wait for the deferred TLB invalidation before unmapping)
+==================================================================================
+
+You are helping a human prepare version 2 (v2) of ONE patch that
+they already sent to the Intel xe GPU driver mailing list
+(intel-xe@lists.freedesktop.org) as v1 on 2026-12-23, using b4 and its
+web relay. You prepare and check everything. The human signs and sends.
+Follow every step in order. Do not skip steps. Do not improvise.
+
+Why v2: Matthew Brost, who maintains this driver at Intel, reviewed v1
+on 2026-12-28 and asked if the call to xe_vm_invalidate_vma() next to
+the new wait is dead code:
+https://lists.freedesktop.org/archives/intel-xe/2026-December/156889.html
+It is, but only when the TLB invalidation was already submitted. In the
+other case it is the only call that zaps the PTEs. v2 skips it in the
+first case (an automated reviewer, Sashiko, had asked for that too),
+keeps it in the other, and says why. Nothing else changes.
+
+Everything you need is in this file: the steps, and at the very end a
+block of base64 text (the "bundle") holding the v2 patch, a TLA+ model
+and the text for b4's cover letter (the v2 change notes).
+
+
+WHAT THE HUMAN WILL DO (so you know where you stop)
+---------------------------------------------------
+At CHECKPOINT A the human runs one command that adds their
+Signed-off-by line. At CHECKPOINT B the human runs every b4 command
+and sends. You never do either.
+
+
+HARD RULES (break none of these, ever)
+--------------------------------------
+R1. Never add a Signed-off-by line. Never run "git commit -s",
+    "git commit --signoff", "git am -s", "git format-patch -s" or
+    "git format-patch --signoff". Linux kernel rules
+    (Documentation/process/coding-assistants.rst) forbid AI agents from
+    adding Signed-off-by; only the human may certify it.
+R2. Never send email by any means. Never run "b4" (any b4 command: "b4
+    prep" writes a Signed-off-by into its cover letter, and "b4 send"
+    sends), "git send-email", "mail", "sendmail", or anything that talks
+    to an SMTP server or to the b4 web relay. Never reply to Sashiko or
+    to any email.
+R3. Never change the code or the commit message of the patch, or the
+    cover letter text, except the one replacement STEP 9 tells you to
+    make. Never resolve a conflict by hand. Never run "git rebase".
+R4. Never publish anything from the bundle: no GitHub push, gist,
+    pastebin, issue, forum or chat post.
+R5. Never write, run or describe a reproducer or an exploit. Never add
+    words such as "security", "CVE", "exploit" or "use-after-free".
+R6. Work only inside the folder ~/xe-userptr. Do not touch any other
+    folder or kernel tree. Do not delete or change the branch used for
+    v1.
+R7. Never use "sudo". If a tool or package is missing, STOP and tell
+    the human what is missing. (Only exception: missing Java, see
+    STEP 7.)
+R8. Never print a password. When you list git settings, filter out
+    every line that contains "pass".
+R9. After every command, show the human the full output.
+R10. When a step says STOP, stop immediately, tell the human exactly
+    what happened (paste the output), and wait for their reply. If
+    anything differs from what a step says to expect, STOP.
+R11. Shell variables may not survive between your commands, so always
+    use the full paths written below, and write values in literally.
+
+
+STEP 0. Look for newer replies
+------------------------------
+The Message-ID of v1 is
+    20261223-userptr-tlb-wait-v1-1-57cd101144d6@gmail.com
+Below it is called V1_ID.
+
+These replies to v1 are known, and v2 answers them: sashiko-bot
+(2026-12-23), Patchwork (2026-12-23), Matthew Brost (2026-12-28).
+
+Ask the human: "Did you answer Matthew Brost's mail of 28 December about
+the userptr patch? And did any person write about this patch after
+28 December?" If a person wrote after 28 December, STOP and tell the
+human: "Bring that reply to Claude first. v2 must answer it." If the
+human has not answered the mail of 28 December yet, remind them once
+that the answer should go out before v2, and go on preparing.
+
+
+STEP 1. Check the machine
+-------------------------
+Run:
+    uname -sm
+Expected: "Linux x86_64". If not, STOP.
+
+Run:
+    for t in git make gcc flex bison bc perl curl sha256sum base64 tar gzip sed; do command -v "$t" >/dev/null || echo "MISSING: $t"; done
+Expected: no output. If anything prints MISSING, STOP.
+
+Run:
+    java -version 2>&1 | head -1
+Note the version for STEP 7. "command not found" is allowed here.
+
+Run:
+    git config user.name
+    git config user.email
+Write down the name and the email. They must be the ones the human used
+for v1. If either is empty, STOP.
+
+Run (this hides any stored password; never print a password):
+    command -v b4 && b4 --version
+    git config --get-regexp '^b4\.' | grep -v -i pass
+If b4 is not installed, STOP and tell the human: "b4 is missing here.
+Set up b4 and its web relay the way you did for v1."
+
+
+STEP 2. Unpack the bundle
+-------------------------
+Run:
+    mkdir -p ~/xe-userptr/v2files
+
+Find this instructions file on disk. If the human uploaded it or
+pasted it, your tool may have saved it as a file (look in your uploads
+folder); if you cannot find it, ask the human for its path. Then run,
+with INSTRUCTIONS_FILE replaced by that full path:
+    sed -n '/^-----BEGIN XE-USERPTR V2 BUNDLE-----$/,/^-----END XE-USERPTR V2 BUNDLE-----$/p' INSTRUCTIONS_FILE | sed '1d;$d' > ~/xe-userptr/bundle-v2.b64
+Only if this file is not on disk anywhere: use your file-writing tool
+to write every line between the two marker lines at the end of this
+file (not the marker lines themselves) into ~/xe-userptr/bundle-v2.b64,
+copying them exactly.
+
+Run:
+    base64 -d -i ~/xe-userptr/bundle-v2.b64 > ~/xe-userptr/bundle-v2.tgz && sha256sum ~/xe-userptr/bundle-v2.tgz
+Expected hash:
+    c09fe7666d08b0747d39c00d887a8f5179ca32527dcfa2c7b0aea673f994be26
+If the hash differs and you copied the lines by hand, copy them once
+more. If it still differs, STOP and ask the human to upload this
+instructions file as a file, so that you can use the sed command.
+
+Run:
+    tar -xzf ~/xe-userptr/bundle-v2.tgz -C ~/xe-userptr/v2files && ls ~/xe-userptr/v2files
+Expected exactly these 10 names:
+    Bug.cfg
+    Fixed.cfg
+    Fixed3.cfg
+    FixedV2.cfg
+    FixedV2x3.cfg
+    OnlyWait.cfg
+    OnlyWaitNoAssert.cfg
+    UserptrDeferredTlb.tla
+    cover-v2.txt
+    v2-0001-drm-xe-userptr-Wait-for-the-deferred-TLB-invalida.patch
+
+Run:
+    sha256sum ~/xe-userptr/v2files/v2-0001-drm-xe-userptr-Wait-for-the-deferred-TLB-invalida.patch ~/xe-userptr/v2files/cover-v2.txt
+Expected hashes, in this order:
+    18986e2149f3071848a54b23dbddc6be531f2ce04f89bc7ffc14662718f1ee17
+    4460a95ec567281ffccaeec4fef5bd922826e2c63325c3146727fa3238913ab0
+If either differs, STOP.
+
+
+STEP 3. Get the xe kernel source
+--------------------------------
+If the folder ~/xe-userptr/kernel exists (left from v1), run:
+    cd ~/xe-userptr/kernel && git status --short
+    cd ~/xe-userptr/kernel && git fetch origin drm-xe-next
+The first command must print nothing. If it prints anything, STOP.
+
+If ~/xe-userptr/kernel does not exist, run (large download, 10 to 60
+minutes):
+    cd ~/xe-userptr && git clone --shallow-since=2026-02-01 --single-branch --branch drm-xe-next https://gitlab.freedesktop.org/drm/xe/kernel.git kernel
+If it fails, STOP.
+
+Then run:
+    cd ~/xe-userptr/kernel && git log -1 --format='%h %cd %s' --date=short origin/drm-xe-next
+    cd ~/xe-userptr/kernel && git log -1 --abbrev=12 --format='%h ("%s")' f7093ebf612f
+The second command must print exactly:
+    f7093ebf612f ("drm/xe/userptr: Defer Waiting for TLB invalidation to the second pass if possible")
+If it says "unknown revision" or "bad object", run once:
+    cd ~/xe-userptr/kernel && git fetch --shallow-since=2026-01-01 origin drm-xe-next
+and repeat it. If it still fails, STOP.
+
+Run:
+    cd ~/xe-userptr/kernel && git switch -c userptr-tlb-wait-v2 origin/drm-xe-next
+If git says this branch already exists, STOP.
+
+
+STEP 4. Make sure v1 or another fix has not been merged
+-------------------------------------------------------
+Run:
+    cd ~/xe-userptr/kernel && git grep -n -F -B2 'err = xe_vm_invalidate_vma(vma);' HEAD -- drivers/gpu/drm/xe/xe_userptr.c
+Expected: three lines (line numbers may differ) that end in:
+    return &userptr->finish;
+    }
+    err = xe_vm_invalidate_vma(vma);
+If any printed line contains "xe_tlb_inval_batch_wait", a fix is
+already in drm-xe-next: STOP and tell the human "a fix is already
+merged". If the output is empty or otherwise different, STOP.
+
+Then run these four commands. Each must print what is written below it:
+    cd ~/xe-userptr/kernel && git grep -F -c 'u8 pt_mask = (vma->tile_present & ~vma->tile_invalidated);' HEAD -- drivers/gpu/drm/xe/xe_pt.c
+        HEAD:drivers/gpu/drm/xe/xe_pt.c:1
+    cd ~/xe-userptr/kernel && git grep -F -c 'WRITE_ONCE(vma->tile_invalidated, vma->tile_mask);' HEAD -- drivers/gpu/drm/xe/xe_vm.c
+        HEAD:drivers/gpu/drm/xe/xe_vm.c:1
+    cd ~/xe-userptr/kernel && git grep -F -n -A1 'batch->num_fences = 0;' HEAD -- drivers/gpu/drm/xe/xe_tlb_inval.c | grep -c 'if (!tile_mask)'
+        1
+    cd ~/xe-userptr/kernel && git grep -n 'dma_resv_add_fence' HEAD -- drivers/gpu/drm/xe/xe_tlb_inval.c drivers/gpu/drm/xe/xe_userptr.c
+        (no output at all; git grep exits with status 1 here, that is normal)
+If any of them differs, STOP and tell the human: "The code this patch
+relies on has changed. Ask Claude to re-check before sending."
+
+
+STEP 5. Apply the v2 patch
+--------------------------
+Run:
+    cd ~/xe-userptr/kernel && git am ~/xe-userptr/v2files/v2-0001-drm-xe-userptr-Wait-for-the-deferred-TLB-invalida.patch
+Expected:
+    Applying: drm/xe/userptr: Wait for the deferred TLB invalidation before unmapping
+and no error. If it fails, run:
+    cd ~/xe-userptr/kernel && git am --abort
+    cd ~/xe-userptr/kernel && git am -3 ~/xe-userptr/v2files/v2-0001-drm-xe-userptr-Wait-for-the-deferred-TLB-invalida.patch
+If that also fails, run "git am --abort" in ~/xe-userptr/kernel and
+STOP.
+
+The patch file has a placeholder author ("REPLACE ME"). Replace it with
+the human's git identity (this is NOT a sign-off). Run:
+    cd ~/xe-userptr/kernel && git commit --amend --reset-author --no-edit
+    cd ~/xe-userptr/kernel && git log -1 --format='author: %an <%ae>'
+The author must match the name and email from STEP 1. If not, STOP.
+
+Run:
+    cd ~/xe-userptr/kernel && git log -1 --format=%B | grep -c '^Signed-off-by:'
+Expected: 0 (grep exits with status 1 here; that is normal).
+
+Run:
+    cd ~/xe-userptr/kernel && git diff --stat HEAD~1 HEAD
+Expected:
+     drivers/gpu/drm/xe/xe_userptr.c | 21 +++++++++++++++++++--
+     1 file changed, 19 insertions(+), 2 deletions(-)
+
+Run:
+    cd ~/xe-userptr/kernel && git diff HEAD~1 HEAD | grep -E '^[+-]' | grep -v -E '^(\+\+\+|---)'
+Expected exactly these 21 lines (first character "-" or "+"; the
+indentation after it is tabs):
+    -		err = xe_vm_invalidate_vma(vma);
+    -		XE_WARN_ON(err);
+    +		if (userptr->tlb_inval_submitted) {
+    +			/*
+    +			 * The owner of userptr->finish has zapped the PTEs
+    +			 * and submitted the TLB invalidation, but has not
+    +			 * waited for it. xe_vm_invalidate_vma() would find
+    +			 * nothing to zap and return at once. Wait for the
+    +			 * owner's TLB invalidation instead, or the pages
+    +			 * would be unmapped while the GPU may still reach
+    +			 * them through stale TLB entries.
+    +			 */
+    +			xe_tlb_inval_batch_wait(&userptr->inval_batch);
+    +		} else {
+    +			/*
+    +			 * The finish was taken in pass1 because a bind fence
+    +			 * was still pending. Nothing has been zapped yet.
+    +			 */
+    +			err = xe_vm_invalidate_vma(vma);
+    +			XE_WARN_ON(err);
+    +		}
+If they differ, STOP.
+
+
+STEP 6. Build the changed file with warnings as errors
+------------------------------------------------------
+If ~/xe-userptr/kbuild/.config exists from v1, skip to the "grep"
+command below. Otherwise run these one at a time:
+    cd ~/xe-userptr/kernel && make -s O=../kbuild defconfig
+    cd ~/xe-userptr/kernel && ./scripts/config --file ../kbuild/.config -e DRM -e DRM_XE -e PCI_IOV -e DRM_XE_DEBUG -e EXPERT -e WERROR -e MEMORY_HOTPLUG -e MEMORY_HOTREMOVE -e ZONE_DEVICE -e DRM_XE_GPUSVM
+    cd ~/xe-userptr/kernel && make -s O=../kbuild olddefconfig
+Then run:
+    cd ~/xe-userptr/kernel && grep -E '^CONFIG_(DRM_XE|DRM_XE_DEBUG|PCI_IOV|WERROR|ZONE_DEVICE|DRM_XE_GPUSVM|DRM_GPUSVM)=' ../kbuild/.config | sort
+It must print exactly these seven lines:
+    CONFIG_DRM_GPUSVM=y
+    CONFIG_DRM_XE=y
+    CONFIG_DRM_XE_DEBUG=y
+    CONFIG_DRM_XE_GPUSVM=y
+    CONFIG_PCI_IOV=y
+    CONFIG_WERROR=y
+    CONFIG_ZONE_DEVICE=y
+If any is missing, STOP.
+
+Run:
+    cd ~/xe-userptr/kernel && make -s O=../kbuild olddefconfig && make -s O=../kbuild -j"$(nproc)" W=1 drivers/gpu/drm/xe/xe_userptr.o; echo "exit status: $?"
+    ls -l ~/xe-userptr/kbuild/drivers/gpu/drm/xe/xe_userptr.o
+Expected: no warnings, no errors, "exit status: 0", and the .o file
+listed. If a program or header is missing, STOP and show the error.
+If it fails for any other reason, STOP.
+
+
+STEP 7. Re-run the TLA+ model check
+-----------------------------------
+This needs Java 11 or newer. If STEP 1 showed no Java, or an older
+version, do not install anything: write "TLC not run: no Java" for
+CHECKPOINT A and go to STEP 8.
+
+If ~/xe-userptr/tla2tools.jar does not exist, run:
+    cd ~/xe-userptr && curl -sSL -o tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+If the download fails, write "TLC not run: download failed" and go to
+STEP 8.
+
+Run (the bug: a violation is EXPECTED here):
+    cd ~/xe-userptr/v2files && java -cp ~/xe-userptr/tla2tools.jar tlc2.TLC -workers 1 -noGenerateSpecTE -metadir ~/xe-userptr/tlc-meta-v2/bug -config Bug.cfg UserptrDeferredTlb 2>&1 | grep -E '^TLC2 Version|^Error: Invariant|^State [0-9]+: <'
+Expected: a "TLC2 Version" line, then these lines, where "..." stands
+for the rest of the line:
+    Error: Invariant ReturnedMeansUnreachable is violated.
+    State 1: <Initial predicate>
+    State 2: <Start(x) ...
+    State 3: <DoInval(x) ...
+    State 4: <Start(y) ...
+    State 5: <DoInval(y) ...
+    State 6: <Sync(y) ...
+    State 7: <Unmap(y) ...
+
+Run (v2, two and three concurrent invalidations):
+    cd ~/xe-userptr/v2files && java -cp ~/xe-userptr/tla2tools.jar tlc2.TLC -workers 1 -noGenerateSpecTE -metadir ~/xe-userptr/tlc-meta-v2/v2 -config FixedV2.cfg UserptrDeferredTlb 2>&1 | grep -E '^Error|No error has been found|^[0-9]+ states generated'
+    cd ~/xe-userptr/v2files && java -cp ~/xe-userptr/tla2tools.jar tlc2.TLC -workers 1 -noGenerateSpecTE -metadir ~/xe-userptr/tlc-meta-v2/v2x3 -config FixedV2x3.cfg UserptrDeferredTlb 2>&1 | grep -E '^Error|No error has been found|^[0-9]+ states generated'
+Expected for FixedV2.cfg, exactly:
+    Model checking completed. No error has been found.
+    103 states generated, 79 distinct states found, 0 states left on queue.
+Expected for FixedV2x3.cfg, exactly:
+    Model checking completed. No error has been found.
+    489 states generated, 360 distinct states found, 0 states left on queue.
+
+Run (what happens without the call in the second branch: a violation is
+EXPECTED, and one invalidation is enough):
+    cd ~/xe-userptr/v2files && java -cp ~/xe-userptr/tla2tools.jar tlc2.TLC -workers 1 -noGenerateSpecTE -metadir ~/xe-userptr/tlc-meta-v2/ow -config OnlyWaitNoAssert.cfg UserptrDeferredTlb 2>&1 | grep -E '^Error: Invariant'
+Expected, exactly:
+    Error: Invariant ReturnedMeansUnreachable is violated.
+If anything in STEP 7 differs, STOP.
+
+
+STEP 8. Run the kernel style checker before signing
+---------------------------------------------------
+Run:
+    cd ~/xe-userptr/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: exactly one problem, "ERROR: Missing Signed-off-by: line(s)",
+and the summary line
+    total: 1 errors, 0 warnings, 0 checks, 27 lines checked
+That one error is expected; the human fixes it by signing. Anything
+else: STOP.
+
+
+STEP 9. Prepare the v2 change notes
+-----------------------------------
+Run, with V1_ID written in (no angle brackets):
+    sed 's|V1_MESSAGE_ID|V1_ID|' ~/xe-userptr/v2files/cover-v2.txt > ~/xe-userptr/cover-v2.txt && cat ~/xe-userptr/cover-v2.txt
+Expected: these lines, with the real V1_ID in the last one:
+    drm/xe/userptr: Wait for the deferred TLB invalidation before unmapping
+
+    Changes in v2:
+    - Wait for the deferred batch instead of also calling
+      xe_vm_invalidate_vma(), which has nothing to zap there and whose
+      CONFIG_PROVE_LOCKING dma-resv check could fire spuriously after the
+      wait (Matthew Brost, Sashiko)
+    - Keep the call for a finish that pass1 took because of a pending bind
+      fence. Nothing has been zapped on that path yet. Say so in the code
+      and in the commit message.
+    - Link to v1: https://lore.kernel.org/r/V1_ID
+If the last line still says "V1_MESSAGE_ID", or contains "<" or ">",
+redo this step. b4 puts these notes below the "---" line of the email,
+where reviewers read them and git drops them.
+
+
+CHECKPOINT A. STOP and report to the human
+------------------------------------------
+Tell the human, in this order:
+  1. The git identity from STEP 1 and STEP 5. Ask: "Is this the name
+     and email you used for v1?"
+  2. What STEP 0 found about replies to v1.
+  3. That STEP 4 (not merged yet), STEP 5 (apply), STEP 6 (build) and
+     STEP 8 (style check) passed, and the STEP 7 results (or why it was
+     not run).
+  4. The change notes from STEP 9.
+  5. Then ask the human to read the patch they are about to certify,
+     by running:
+         cd ~/xe-userptr/kernel && git log -1 -p
+     and, only if they agree with it and can explain it, to sign it by
+     typing themselves:
+         cd ~/xe-userptr/kernel && git commit --amend -s --no-edit
+     and to reply "signed" when done.
+Wait. Do not continue until the human replies "signed".
+
+
+STEP 10. Verify the signature
+-----------------------------
+Run:
+    cd ~/xe-userptr/kernel && git log -1 --format=%B | grep '^Signed-off-by:'
+Expected: exactly one line, "Signed-off-by: NAME <EMAIL>" with the name
+and email from STEP 1. If there is none, or more than one, STOP.
+
+Run:
+    cd ~/xe-userptr/kernel && git log -1 --format=%B | grep -v '^$' | tail -2
+Expected: the "Fixes: f7093ebf612f (...)" line, then the
+"Signed-off-by: NAME <EMAIL>" line. Else STOP.
+
+Run:
+    cd ~/xe-userptr/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected summary:
+    total: 0 errors, 0 warnings, 0 checks, 27 lines checked
+Else STOP.
+
+
+CHECKPOINT B. The human runs every b4 command
+---------------------------------------------
+You run no b4 command (R1, R2). Ask the human: "Is your answer to Matthew
+Brost's mail of 28 December sent? Send v2 now?" If they want to wait, stop
+here; everything stays ready on branch userptr-tlb-wait-v2.
+
+When they want to send, give them these commands to run themselves,
+one at a time, in their terminal (the GIT_EDITOR part copies the change
+notes into b4's cover letter without opening an editor):
+    cd ~/xe-userptr/kernel
+    b4 prep -e origin/drm-xe-next
+    b4 prep --force-revision 2
+    GIT_EDITOR="cp $HOME/xe-userptr/cover-v2.txt" b4 prep --edit-cover
+    b4 prep --auto-to-cc
+    b4 prep --check
+    b4 send --dry-run
+Expected along the way: "Will track 1 commits", "Forced revision to
+v2", "Cover letter updated.", a list of "+ To:" and "+ Cc:" lines, and
+"Success: 1, Warning: 0, Error: 0".
+
+Ask the human to paste you the full output of "b4 send --dry-run".
+Check that it contains (each line of the message starts with "| "):
+  - "Subject: [PATCH v2] drm/xe/userptr: Wait for the deferred TLB
+    invalidation" followed on the next line by "before unmapping";
+  - "To:" with matthew.brost@intel.com, thomas.hellstrom@linux.intel.com
+    (the name may be shown as =?utf-8?q?Thomas_Hellstr=C3=B6m?=, that is
+    correct), rodrigo.vivi@intel.com, airlied@gmail.com, simona@ffwll.ch;
+  - "Cc:" with intel-xe@lists.freedesktop.org,
+    dri-devel@lists.freedesktop.org, linux-kernel@vger.kernel.org and
+    the human's own address;
+  - this order of lines: the "Fixes: f7093ebf612f ..." line, the
+    human's "Signed-off-by:" line, a line that is only "---", then
+    "Changes in v2:", the change notes from STEP 9, "- Link to v1:
+    https://lore.kernel.org/r/V1_ID", another line that is only "---",
+    then " drivers/gpu/drm/xe/xe_userptr.c | 21 +++++++++++++++++++--";
+  - exactly one "Signed-off-by:" line in the whole message;
+  - "DRYRUN: Would have sent 1 messages".
+If anything differs, or b4 printed an error (for example about the web
+relay or a signing key), STOP.
+
+Then tell the human:
+  "It looks right. Send it yourself with:
+       cd ~/xe-userptr/kernel && b4 send
+   Then paste me the v2 Message-ID. If b4 does not print it, open your
+   copy of the email in Gmail, click the three dots, choose 'Show
+   original', and copy the 'Message-ID:' line."
+Wait for the human.
+
+
+STEP 11. After the human has sent it
+------------------------------------
+From the v2 Message-ID, remove the angle brackets < and > and build:
+    https://lore.kernel.org/intel-xe/MESSAGE_ID_WITHOUT_BRACKETS/
+Give the human the link and tell them:
+  - Sashiko and Intel's CI will likely reply again; that is normal.
+  - Answer human reviewers themselves, in plain text. Bring anything
+    they cannot answer from the code to Claude first.
+
+You are done. Do not do anything else.
+
+
+FACTS ABOUT THIS PATCH (for reference only, do not act on them)
+---------------------------------------------------------------
+- v2 differs from v1 only in xe_vma_userptr_do_inval(): when the TLB
+  invalidation was already submitted, it waits for it and does not call
+  xe_vm_invalidate_vma(). In the other case it calls it as before.
+- Checked on 2026-12-30: applies to drm-xe-next 956b03b2ecdd, checkpatch
+  reports only the missing Signed-off-by, the TLC results in STEP 7 are
+  as written. The same code with other comments was built with W=1,
+  CONFIG_WERROR and DRM_XE_DEBUG=y on 2026-12-23. STEP 6 builds this one.
+- The answer to the mail of 28 December is in README.md of this folder on
+  GitHub and in SEND-GIFTS.md.
+- The commit message states that AI coding assistants were used, that
+  the issue was not reproduced, and that the change was built but not
+  run. Do not remove those sentences.
+
+
+BUNDLE (base64 of a .tgz; used only by STEP 2)
+-----BEGIN XE-USERPTR V2 BUNDLE-----
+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
+-----END XE-USERPTR V2 BUNDLE-----

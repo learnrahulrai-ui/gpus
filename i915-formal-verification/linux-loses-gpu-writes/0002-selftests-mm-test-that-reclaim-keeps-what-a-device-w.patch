@@ -1,0 +1,116 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Fri, 1 Jan 2027 21:32:02 +0000
+Subject: [PATCH] selftests/mm: test that reclaim keeps what a device wrote
+
+Let a device write to shared memory that the CPU has only read, and to
+anonymous memory after MADV_FREE. Then page it out and check the data.
+
+Both tests fail without the previous patch.
+
+Found and written with an AI assistant (Claude Code).
+---
+ tools/testing/selftests/mm/hmm-tests.c | 87 ++++++++++++++++++++++++++
+ 1 file changed, 87 insertions(+)
+
+diff --git a/tools/testing/selftests/mm/hmm-tests.c b/tools/testing/selftests/mm/hmm-tests.c
+index fb46a3be8687..384e27c85920 100644
+--- a/tools/testing/selftests/mm/hmm-tests.c
++++ b/tools/testing/selftests/mm/hmm-tests.c
+@@ -490,6 +490,93 @@ TEST_F(hmm, anon_write)
+ 	hmm_buffer_free(buffer);
+ }
+ 
++/*
++ * Write shared memory which the CPU has only read so far. Its page table
++ * entries are writable, but clean. Reclaim must keep what the device wrote.
++ */
++TEST_F(hmm, shared_write_pageout)
++{
++	struct hmm_buffer *buffer;
++	unsigned long npages;
++	unsigned long size;
++	unsigned long i;
++	int *ptr;
++	int ret;
++
++	npages = ALIGN(HMM_BUFFER_SIZE, self->page_size) >> self->page_shift;
++	ASSERT_NE(npages, 0);
++	size = npages << self->page_shift;
++
++	buffer = hmm_buffer_alloc(size, size,
++				  PROT_READ | PROT_WRITE,
++				  MAP_SHARED | MAP_ANONYMOUS, -1);
++	ASSERT_NE(buffer, NULL);
++
++	/* Map the pages with read faults. */
++	force_read_pages(buffer->ptr, npages, self->page_size);
++
++	/* Initialize data that the device will write to buffer->ptr. */
++	for (i = 0, ptr = buffer->mirror; i < size / sizeof(*ptr); ++i)
++		ptr[i] = i;
++
++	/* Simulate a device writing system memory. */
++	ret = hmm_dmirror_cmd(self->fd, HMM_DMIRROR_WRITE, buffer, npages);
++	ASSERT_EQ(ret, 0);
++	ASSERT_EQ(buffer->cpages, npages);
++
++	ret = madvise(buffer->ptr, size, MADV_PAGEOUT);
++	ASSERT_EQ(ret, 0);
++
++	/* Check what the device wrote. */
++	ASSERT_EQ(memcmp(buffer->ptr, buffer->mirror, size), 0);
++
++	hmm_buffer_free(buffer);
++}
++
++/*
++ * Write private anonymous memory after MADV_FREE. If a device writes to it,
++ * reclaim must not free it, just as if the CPU had written.
++ */
++TEST_F(hmm, anon_free_write_pageout)
++{
++	struct hmm_buffer *buffer;
++	unsigned long npages;
++	unsigned long size;
++	unsigned long i;
++	int *ptr;
++	int ret;
++
++	npages = ALIGN(HMM_BUFFER_SIZE, self->page_size) >> self->page_shift;
++	ASSERT_NE(npages, 0);
++	size = npages << self->page_shift;
++
++	buffer = hmm_buffer_alloc(size, size,
++				  PROT_READ | PROT_WRITE,
++				  MAP_PRIVATE | MAP_ANONYMOUS, -1);
++	ASSERT_NE(buffer, NULL);
++
++	memset(buffer->ptr, 0xff, size);
++	ret = madvise(buffer->ptr, size, MADV_FREE);
++	ASSERT_EQ(ret, 0);
++
++	/* Initialize data that the device will write to buffer->ptr. */
++	for (i = 0, ptr = buffer->mirror; i < size / sizeof(*ptr); ++i)
++		ptr[i] = i;
++
++	/* Simulate a device writing system memory. */
++	ret = hmm_dmirror_cmd(self->fd, HMM_DMIRROR_WRITE, buffer, npages);
++	ASSERT_EQ(ret, 0);
++	ASSERT_EQ(buffer->cpages, npages);
++
++	ret = madvise(buffer->ptr, size, MADV_PAGEOUT);
++	ASSERT_EQ(ret, 0);
++
++	/* Check what the device wrote. */
++	ASSERT_EQ(memcmp(buffer->ptr, buffer->mirror, size), 0);
++
++	hmm_buffer_free(buffer);
++}
++
+ /*
+  * Write private anonymous memory which has been protected with
+  * mprotect() PROT_READ.
+-- 
+2.43.0
+

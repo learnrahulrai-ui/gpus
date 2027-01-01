@@ -1,0 +1,9 @@
+// bmg WRONG seed 5013109 batch 5013100: gone?
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(16)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   ushort v0 = (ushort)0x0u;
+   v0 = (ushort)popcount(((global const long *)a)[lid + 32u]);
+   v0 = bitfield_insert(mad_hi((ushort)(uint)0xffffffffu, (ushort)(~v0), v0), v0, 0u, 8u);
+   ((global ushort *)(r + 128))[lid] = v0;
+}

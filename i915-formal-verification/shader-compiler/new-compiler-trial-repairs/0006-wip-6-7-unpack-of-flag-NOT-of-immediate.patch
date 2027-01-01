@@ -1,0 +1,56 @@
+From f8f194bd1173e7789450f72b322c6a0be8a37fb3 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:41:30 +0000
+Subject: [TRIAL] wip 6+7: unpack of flag, NOT of immediate
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_opt_propagate.c | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/src/intel/compiler/jay/jay_opt_propagate.c b/src/intel/compiler/jay/jay_opt_propagate.c
+index 902e1a9..f79d292 100644
+--- a/src/intel/compiler/jay/jay_opt_propagate.c
++++ b/src/intel/compiler/jay/jay_opt_propagate.c
+@@ -131,8 +131,15 @@ propagate_not(jay_inst *I, unsigned s, jay_inst *mod)
+        I->op == JAY_OPCODE_AND ||
+        I->op == JAY_OPCODE_OR ||
+        I->op == JAY_OPCODE_XOR) {
+-      jay_replace_src(&I->src[s], mod->src[0]);
+-      I->src[s].negate ^= true;
++      if (jay_is_imm(mod->src[0])) {
++         /* Immediates can't have modifiers */
++         uint32_t mask = BITFIELD_MASK(jay_type_size_bits(jay_src_type(I, s)));
++         uint32_t imm = jay_as_uint(mod->src[0]);
++         jay_replace_src(&I->src[s], jay_imm((I->src[s].negate ? imm : ~imm) & mask));
++      } else {
++         jay_replace_src(&I->src[s], mod->src[0]);
++         I->src[s].negate ^= true;
++      }
+    } else if (I->op == JAY_OPCODE_BFN) {
+       jay_replace_src(&I->src[s], mod->src[0]);
+       jay_set_bfn_ctrl(I, util_lut3_invert_source(jay_bfn_ctrl(I), s));
+@@ -258,6 +265,9 @@ propagate_forwards(jay_function *f)
+              * Only source 0 can read ARF.
+              *
+              * ISA restrictions forbid 8-bit immediates, don't even try.
++             *
++             * UNPACK is lowered by renaming its source, so the source must stay
++             * in the file of the destination.
+              */
+             if ((I->src[s].file == def->src[0].file) ||
+                 (s <= I->num_srcs - I->predication &&
+@@ -271,6 +281,7 @@ propagate_forwards(jay_function *f)
+                    s == 2 &&
+                    !jay_is_flag(def->src[0])) &&
+                  !(def->src[0].file == J_ARF && s != 0) &&
++                 !(I->op == JAY_OPCODE_UNPACK) &&
+                  !(jay_is_imm(def->src[0]) && I->src[s].negate) &&
+                  (jay_num_values(I->src[s]) == jay_num_values(def->src[0]) ||
+                   I->src[s].file != GPR ||
+-- 
+2.43.0
+

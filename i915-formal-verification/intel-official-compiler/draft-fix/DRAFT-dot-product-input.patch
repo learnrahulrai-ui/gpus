@@ -1,0 +1,28 @@
+DRAFT. Compiled and tested on 2026-12-24: today's master with LLVM 17, together with
+all other drafts in this folder. All D tests of check/igc-check.c about it are right in a chip model for
+Battlemage, Panther Lake and Arc A-series; without it they are wrong.
+Not tested on a real chip.
+Made with help of an AI. Read it, understand it, build it and test it before
+you offer it. Write commit text yourself. Add your own Signed-off-by, project
+asks for it (CONTRIBUTING.md). Made against master branch (f690610e1848,
+2026-12-24).
+
+Title:  Don't propagate a widening mov into src1 or src2 of dp4a
+Text:   (write this yourself)
+
+--- a/visa/G4_IR.cpp
++++ b/visa/G4_IR.cpp
+@@ -2248,6 +2248,13 @@ bool G4_INST::canPropagateTo(G4_INST *useInst, Gen4_Operand_Number opndNum,
+     return false;
+   }
+ 
++  // src1 and src2 of dp4a are 4 packed bytes each, and D or UD tells how to read
++  // the bytes. The original of a widening mov has neither the size nor the sign.
++  if (useInst->opcode() == G4_dp4a && opndNum != Opnd_src0 &&
++      TypeSize(srcType) != TypeSize(useType)) {
++    return false;
++  }
++
+   // special checks for message desc/extended desc, which must be either a0 or
+   // imm
+   // sendg forbids folding into IND0 or IND1

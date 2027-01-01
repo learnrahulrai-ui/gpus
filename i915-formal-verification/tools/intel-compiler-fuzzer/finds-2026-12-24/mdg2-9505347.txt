@@ -1,0 +1,9 @@
+// dg2 WRONG seed 9505347 batch 9505300: simd32 WRONG first at output 0 byte 28: got 00 want 80, 13 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(32)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   ulong v0 = (ulong)0x0ul;
+   short v2 = ((global const short *)a)[lid + 32u];
+   v0 = (ulong)((v2 <= v2) ? (ulong)(((global const ulong *)a)[lid + 160u] % (ulong)0x2ul) : (ulong)0x0ul);
+   ((global ulong *)(r + 0))[lid] = rotate(v0, (ulong)0x27ul);
+}

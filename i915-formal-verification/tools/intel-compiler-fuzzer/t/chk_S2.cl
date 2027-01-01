@@ -1,0 +1,1 @@
+kernel void k(global const ulong *X, global const ulong *Y, global ulong *R) { size_t i = get_global_id(0); ulong x = X[i], y = Y[i]; { uint v = (uint)x; if (y & 1) { v = as_uint(as_uchar4(v).s3210); R[i + 1024] = y; } R[i] = v; } }

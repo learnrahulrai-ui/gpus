@@ -1,0 +1,29 @@
+From a44dcaa450868c46a965f24eb5599576d5d29a9e Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:41:30 +0000
+Subject: [TRIAL] wip 5: vector bcsel with one condition
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_from_nir.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/intel/compiler/jay/jay_from_nir.c b/src/intel/compiler/jay/jay_from_nir.c
+index 8b26200..c936de5 100644
+--- a/src/intel/compiler/jay/jay_from_nir.c
++++ b/src/intel/compiler/jay/jay_from_nir.c
+@@ -437,7 +437,7 @@ jay_emit_alu(struct nir_to_jay_state *nj, nir_alu_instr *alu)
+          all_same &= alu->src[i].swizzle[c] == alu->src[i].swizzle[0];
+       }
+ 
+-      if (all_same && chans[0].file == UGPR) {
++      if (all_same && (chans[0].file == UGPR || jay_is_flag(chans[0]))) {
+          src[i] = chans[0];
+       } else {
+          src[i] = jay_collect_vectors(b, chans, nr_chans);
+-- 
+2.43.0
+

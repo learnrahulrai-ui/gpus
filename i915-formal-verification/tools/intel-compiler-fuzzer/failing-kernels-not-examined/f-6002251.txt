@@ -1,0 +1,14 @@
+// ptl WRONG seed 6002251 batch 6002200: simd32 WRONG first at output 6 byte 0: got 12 want 60, 32 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(32)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   ushort v0 = (ushort)0x0u;
+   short v2 = ((global const short *)a)[lid + 96u];
+   char v5 = ((global const char *)a)[lid + 32u];
+   if ((v5 != (char)0x8u)) {
+      v0 = ((global const ushort *)a)[lid + 0u];
+      v2 = as_short(as_uchar2(v2).s10);
+   }
+   ((global ushort *)(r + 256))[lid] = v0;
+   ((global short *)(r + 384))[lid] = v2;
+}

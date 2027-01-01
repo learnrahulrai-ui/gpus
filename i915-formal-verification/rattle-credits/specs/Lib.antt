@@ -1,0 +1,27 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from native.List use get_elem?
+from Rattle.credits.types use CAPACITY
+
+-- Room set aside for a list of pending replies.
+abbrev pub sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+
+-- What contracts see of a channel: its free room and its pending replies.
+pub record State : Type 0 where
+  pub free : ℕ
+  pub pending : List ℕ
+
+abbrev pub state : ℕ → List ℕ → State
+state free pending = record { free = free; pending = pending }
+
+abbrev pub idle : State
+idle = state CAPACITY []
+
+-- A send of `size` has set aside its room: it is the newest pending reply.
+abbrev pub Sent : ℕ → State → Type 0
+Sent size after = get_elem? after.pending (length after.pending - 1) ≡ Some size

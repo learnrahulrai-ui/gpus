@@ -1,0 +1,13 @@
+// ptl WRONG seed 6007061 batch 6007000: simd16 WRONG first at output 0 byte 8: got 0b want 9d, 1 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(16)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   ushort v0 = ((global const ushort *)a)[lid + 96u];
+   char v2 = ((global const char *)a)[lid + 96u];
+   switch ((uint)v0 & 7u) {
+   case 3u:
+      v0 = (ushort)(((char)0x3u <= v2) ? ((global const ushort *)a)[lid + 0u] : as_ushort(as_uchar2(v0).s10));
+      break;
+   }
+   ((global ushort *)(r + 0))[lid] = v0;
+}

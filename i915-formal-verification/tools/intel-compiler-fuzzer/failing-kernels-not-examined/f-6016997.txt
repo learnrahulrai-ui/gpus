@@ -1,0 +1,12 @@
+// ptl WRONG seed 6016997 batch 6016900: simd16 WRONG first at output 5 byte 0: got 6f want fe, 32 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(16)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   uint v0 = ((global const uint *)a)[lid + 0u];
+   ushort v2 = ((global const ushort *)a)[lid + 64u];
+   if ((v0 < (uint)0xffffff80u)) {
+      ((global long *)(r + 64))[lid] = (long)v2;
+      v2 = as_ushort(as_uchar2(v2).s10);
+   }
+   ((global ushort *)(r + 320))[lid] = v2;
+}

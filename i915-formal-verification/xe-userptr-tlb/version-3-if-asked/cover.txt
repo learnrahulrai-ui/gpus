@@ -1,0 +1,5 @@
+drm/xe/userptr: Wait for the deferred TLB invalidation before unmapping
+
+Changes in v3:
+- Shorten the commit message and the comments
+- Link to v2: https://lore.kernel.org/r/20261231-gift-2-1231-173201-v2-1-e0a8d6f434e0@gmail.com

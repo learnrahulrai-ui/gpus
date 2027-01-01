@@ -1,0 +1,73 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 30 Dec 2026 12:31:18 +0000
+Subject: [PATCH net] vsock/virtio: don't wait for more data than the peer can
+ send
+
+Since commit 8ee784fdf006 ("vsock/virtio: cap TX credit to local buffer
+size"), the sender stops at its own buffer size. If SO_RCVLOWAT of the
+receiver is larger than that, both sides get stuck: the receiver waits for
+data in poll(), the sender waits for credit.
+
+Fix this by treating the socket as readable when the peer can't send more
+without a credit update, as tcp_epollin_ready() does.
+
+Reproduced on v6.18.71 and v7.4, but not on v6.18, over vsock_loopback with
+a 1M buffer and SO_RCVLOWAT 512K on the receiver and the default buffer on
+the sender. With this patch the receiver wakes up. vsock_test passes.
+
+Found and written with an AI assistant (Claude Code).
+
+Fixes: 8ee784fdf006 ("vsock/virtio: cap TX credit to local buffer size")
+Cc: stable@vger.kernel.org
+---
+ net/vmw_vsock/virtio_transport_common.c | 22 ++++++++++++++++++++--
+ 1 file changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/net/vmw_vsock/virtio_transport_common.c b/net/vmw_vsock/virtio_transport_common.c
+index bd2d43ff1..9e0aa6abc 100644
+--- a/net/vmw_vsock/virtio_transport_common.c
++++ b/net/vmw_vsock/virtio_transport_common.c
+@@ -974,6 +974,22 @@ static u32 virtio_transport_tx_buf_size(struct virtio_vsock_sock *vvs)
+ 	return min(vvs->peer_buf_alloc, vvs->buf_alloc);
+ }
+ 
++/* The peer may have a smaller buffer and stop before SO_RCVLOWAT is reached.
++ * Don't wait for more than it can send without a credit update.
++ */
++static bool virtio_transport_is_readable(struct vsock_sock *vsk, size_t target)
++{
++	struct virtio_vsock_sock *vvs = vsk->trans;
++	s64 data = vsock_stream_has_data(vsk);
++	size_t window;
++
++	spin_lock_bh(&vvs->tx_lock);
++	window = virtio_transport_tx_buf_size(vvs);
++	spin_unlock_bh(&vvs->tx_lock);
++
++	return data > 0 && data >= min(target, window);
++}
++
+ int
+ virtio_transport_seqpacket_enqueue(struct vsock_sock *vsk,
+ 				   struct msghdr *msg,
+@@ -1107,7 +1123,7 @@ virtio_transport_notify_poll_in(struct vsock_sock *vsk,
+ 				size_t target,
+ 				bool *data_ready_now)
+ {
+-	*data_ready_now = vsock_stream_has_data(vsk) >= target;
++	*data_ready_now = virtio_transport_is_readable(vsk, target);
+ 
+ 	return 0;
+ }
+@@ -1602,7 +1618,9 @@ virtio_transport_recv_connected(struct sock *sk,
+ 			vsock_remove_sock(vsk);
+ 			break;
+ 		}
+-		vsock_data_ready(sk);
++		if (virtio_transport_is_readable(vsk, sk->sk_rcvlowat) ||
++		    sock_flag(sk, SOCK_DONE))
++			sk->sk_data_ready(sk);
+ 		return err;
+ 	case VIRTIO_VSOCK_OP_CREDIT_REQUEST:
+ 		virtio_transport_send_credit_update(vsk);

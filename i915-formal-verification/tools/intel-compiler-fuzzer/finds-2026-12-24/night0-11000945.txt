@@ -1,0 +1,12 @@
+// bmg WRONG seed 11000945 batch 11000900: simd16 WRONG first at output 9 byte 0: got 8a want 86, 40 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(16)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   ushort v2 = ((global const ushort *)a)[lid + 0u];
+   uint n1 = (uint)0x0u;
+   n1 = (uint)v2;
+   for (uint i0 = 0u; i0 < n1; i0++) {
+      v2 = rotate(v2, v2);
+   }
+   ((global ushort *)(r + 576))[lid] = v2;
+}

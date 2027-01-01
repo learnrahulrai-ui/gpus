@@ -1,0 +1,27 @@
+[require]
+GLSL ES >= 3.00
+
+[vertex shader]
+#version 300 es
+in vec4 p;
+void main() { gl_Position = p; }
+
+[fragment shader]
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp usampler2D;
+uniform usampler2D src;
+layout(location = 0) out uvec4 color;
+void main() {
+   ivec2 c = ivec2(gl_FragCoord.xy);
+   uvec4 t = texelFetch(src, c, 0);
+   uint v = t.x * 3u, n = 0u;
+   uint m = t.y ^ v;                         /* taken before v changes */
+   if ((t.z & 1u) != 0u) {
+      v = 24u;
+   } else {
+      n = texelFetch(src, c ^ 1, 0).w;
+   }
+   color = uvec4(~m, v * 7u + n, n, 1u);
+}

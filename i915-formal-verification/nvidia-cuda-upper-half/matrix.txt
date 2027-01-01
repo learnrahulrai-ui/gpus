@@ -1,0 +1,371 @@
+global|u8|upper half
+global|u8|lower half
+global|u8|upper half, signed
+global|u8|upper half != 0
+global|u8|byte 2 of upper half
+global|u8|byte 3 of upper half
+global|u8|byte 1 of lower half
+global|u8|bfe 16,16
+global|u8|bfe 16,8
+global|u8|bfe 24,8
+global|u8|bfe 8,8
+global|u8|bfe 8,16
+global|u8|bfe 12,8
+global|u8|shr 16
+global|u8|shr 24
+global|u8|shr 16, u8
+global|u8|shr 8, u8
+global|u8|shr 16, cvt u16
+global|u8|sar 16
+global|u8|sum of halves
+global|u8|halves swapped
+global|u8|prmt upper
+global|u8|bytes reversed
+global|s8|upper half
+global|s8|lower half
+global|s8|upper half, signed
+global|s8|upper half != 0
+global|s8|byte 2 of upper half
+global|s8|byte 3 of upper half
+global|s8|byte 1 of lower half
+global|s8|bfe 16,16
+global|s8|bfe 16,8
+global|s8|bfe 24,8
+global|s8|bfe 8,8
+global|s8|bfe 8,16
+global|s8|bfe 12,8
+global|s8|shr 16
+global|s8|shr 24
+global|s8|shr 16, u8
+global|s8|shr 8, u8
+global|s8|shr 16, cvt u16
+global|s8|sar 16
+global|s8|sum of halves
+global|s8|halves swapped
+global|s8|prmt upper
+global|s8|bytes reversed
+global|u16|upper half
+global|u16|lower half
+global|u16|upper half, signed
+global|u16|upper half != 0
+global|u16|byte 2 of upper half
+global|u16|byte 3 of upper half
+global|u16|byte 1 of lower half
+global|u16|bfe 16,16
+global|u16|bfe 16,8
+global|u16|bfe 24,8
+global|u16|bfe 8,8
+global|u16|bfe 8,16
+global|u16|bfe 12,8
+global|u16|shr 16
+global|u16|shr 24
+global|u16|shr 16, u8
+global|u16|shr 8, u8
+global|u16|shr 16, cvt u16
+global|u16|sar 16
+global|u16|sum of halves
+global|u16|halves swapped
+global|u16|prmt upper
+global|u16|bytes reversed
+global|s16|upper half
+global|s16|lower half
+global|s16|upper half, signed
+global|s16|upper half != 0
+global|s16|byte 2 of upper half
+global|s16|byte 3 of upper half
+global|s16|byte 1 of lower half
+global|s16|bfe 16,16
+global|s16|bfe 16,8
+global|s16|bfe 24,8
+global|s16|bfe 8,8
+global|s16|bfe 8,16
+global|s16|bfe 12,8
+global|s16|shr 16
+global|s16|shr 24
+global|s16|shr 16, u8
+global|s16|shr 8, u8
+global|s16|shr 16, cvt u16
+global|s16|sar 16
+global|s16|sum of halves
+global|s16|halves swapped
+global|s16|prmt upper
+global|s16|bytes reversed
+global|u32|upper half
+global|u32|lower half
+global|u32|upper half, signed
+global|u32|upper half != 0
+global|u32|byte 2 of upper half
+global|u32|byte 3 of upper half
+global|u32|byte 1 of lower half
+global|u32|bfe 16,16
+global|u32|bfe 16,8
+global|u32|bfe 24,8
+global|u32|bfe 8,8
+global|u32|bfe 8,16
+global|u32|bfe 12,8
+global|u32|shr 16
+global|u32|shr 24
+global|u32|shr 16, u8
+global|u32|shr 8, u8
+global|u32|shr 16, cvt u16
+global|u32|sar 16
+global|u32|sum of halves
+global|u32|halves swapped
+global|u32|prmt upper
+global|u32|bytes reversed
+global|u8|64: upper 32
+global|u8|64: lower 32
+global|u8|64: shr 32
+global|u8|64: piece 1 of 4
+global|u8|64: piece 2 of 4
+global|u8|64: piece 3 of 4
+global|s8|64: upper 32
+global|s8|64: lower 32
+global|s8|64: shr 32
+global|s8|64: piece 1 of 4
+global|s8|64: piece 2 of 4
+global|s8|64: piece 3 of 4
+global|u16|64: upper 32
+global|u16|64: lower 32
+global|u16|64: shr 32
+global|u16|64: piece 1 of 4
+global|u16|64: piece 2 of 4
+global|u16|64: piece 3 of 4
+global|s16|64: upper 32
+global|s16|64: lower 32
+global|s16|64: shr 32
+global|s16|64: piece 1 of 4
+global|s16|64: piece 2 of 4
+global|s16|64: piece 3 of 4
+global|u32|64: upper 32
+global|u32|64: lower 32
+global|u32|64: shr 32
+global|u32|64: piece 1 of 4
+global|u32|64: piece 2 of 4
+global|u32|64: piece 3 of 4
+global|u64|64: upper 32
+global|u64|64: lower 32
+global|u64|64: shr 32
+global|u64|64: piece 1 of 4
+global|u64|64: piece 2 of 4
+global|u64|64: piece 3 of 4
+shared|u8|upper half
+shared|u8|lower half
+shared|u8|upper half, signed
+shared|u8|upper half != 0
+shared|u8|byte 2 of upper half
+shared|u8|byte 3 of upper half
+shared|u8|byte 1 of lower half
+shared|u8|bfe 16,16
+shared|u8|bfe 16,8
+shared|u8|bfe 24,8
+shared|u8|bfe 8,8
+shared|u8|bfe 8,16
+shared|u8|bfe 12,8
+shared|u8|shr 16
+shared|u8|shr 24
+shared|u8|shr 16, u8
+shared|u8|shr 8, u8
+shared|u8|shr 16, cvt u16
+shared|u8|sar 16
+shared|u8|sum of halves
+shared|u8|halves swapped
+shared|u8|prmt upper
+shared|u8|bytes reversed
+shared|s8|upper half
+shared|s8|lower half
+shared|s8|upper half, signed
+shared|s8|upper half != 0
+shared|s8|byte 2 of upper half
+shared|s8|byte 3 of upper half
+shared|s8|byte 1 of lower half
+shared|s8|bfe 16,16
+shared|s8|bfe 16,8
+shared|s8|bfe 24,8
+shared|s8|bfe 8,8
+shared|s8|bfe 8,16
+shared|s8|bfe 12,8
+shared|s8|shr 16
+shared|s8|shr 24
+shared|s8|shr 16, u8
+shared|s8|shr 8, u8
+shared|s8|shr 16, cvt u16
+shared|s8|sar 16
+shared|s8|sum of halves
+shared|s8|halves swapped
+shared|s8|prmt upper
+shared|s8|bytes reversed
+shared|u16|upper half
+shared|u16|lower half
+shared|u16|upper half, signed
+shared|u16|upper half != 0
+shared|u16|byte 2 of upper half
+shared|u16|byte 3 of upper half
+shared|u16|byte 1 of lower half
+shared|u16|bfe 16,16
+shared|u16|bfe 16,8
+shared|u16|bfe 24,8
+shared|u16|bfe 8,8
+shared|u16|bfe 8,16
+shared|u16|bfe 12,8
+shared|u16|shr 16
+shared|u16|shr 24
+shared|u16|shr 16, u8
+shared|u16|shr 8, u8
+shared|u16|shr 16, cvt u16
+shared|u16|sar 16
+shared|u16|sum of halves
+shared|u16|halves swapped
+shared|u16|prmt upper
+shared|u16|bytes reversed
+shared|s16|upper half
+shared|s16|lower half
+shared|s16|upper half, signed
+shared|s16|upper half != 0
+shared|s16|byte 2 of upper half
+shared|s16|byte 3 of upper half
+shared|s16|byte 1 of lower half
+shared|s16|bfe 16,16
+shared|s16|bfe 16,8
+shared|s16|bfe 24,8
+shared|s16|bfe 8,8
+shared|s16|bfe 8,16
+shared|s16|bfe 12,8
+shared|s16|shr 16
+shared|s16|shr 24
+shared|s16|shr 16, u8
+shared|s16|shr 8, u8
+shared|s16|shr 16, cvt u16
+shared|s16|sar 16
+shared|s16|sum of halves
+shared|s16|halves swapped
+shared|s16|prmt upper
+shared|s16|bytes reversed
+shared|u32|upper half
+shared|u32|lower half
+shared|u32|upper half, signed
+shared|u32|upper half != 0
+shared|u32|byte 2 of upper half
+shared|u32|byte 3 of upper half
+shared|u32|byte 1 of lower half
+shared|u32|bfe 16,16
+shared|u32|bfe 16,8
+shared|u32|bfe 24,8
+shared|u32|bfe 8,8
+shared|u32|bfe 8,16
+shared|u32|bfe 12,8
+shared|u32|shr 16
+shared|u32|shr 24
+shared|u32|shr 16, u8
+shared|u32|shr 8, u8
+shared|u32|shr 16, cvt u16
+shared|u32|sar 16
+shared|u32|sum of halves
+shared|u32|halves swapped
+shared|u32|prmt upper
+shared|u32|bytes reversed
+shared|u8|64: upper 32
+shared|u8|64: lower 32
+shared|u8|64: shr 32
+shared|u8|64: piece 1 of 4
+shared|u8|64: piece 2 of 4
+shared|u8|64: piece 3 of 4
+shared|s8|64: upper 32
+shared|s8|64: lower 32
+shared|s8|64: shr 32
+shared|s8|64: piece 1 of 4
+shared|s8|64: piece 2 of 4
+shared|s8|64: piece 3 of 4
+shared|u16|64: upper 32
+shared|u16|64: lower 32
+shared|u16|64: shr 32
+shared|u16|64: piece 1 of 4
+shared|u16|64: piece 2 of 4
+shared|u16|64: piece 3 of 4
+shared|s16|64: upper 32
+shared|s16|64: lower 32
+shared|s16|64: shr 32
+shared|s16|64: piece 1 of 4
+shared|s16|64: piece 2 of 4
+shared|s16|64: piece 3 of 4
+shared|u32|64: upper 32
+shared|u32|64: lower 32
+shared|u32|64: shr 32
+shared|u32|64: piece 1 of 4
+shared|u32|64: piece 2 of 4
+shared|u32|64: piece 3 of 4
+shared|u64|64: upper 32
+shared|u64|64: lower 32
+shared|u64|64: shr 32
+shared|u64|64: piece 1 of 4
+shared|u64|64: piece 2 of 4
+shared|u64|64: piece 3 of 4
+global|u32 or u16|upper half
+global|u32 or u16|lower half
+global|u32 or u16|upper half, signed
+global|u32 or u16|upper half != 0
+global|u32 or u16|byte 2 of upper half
+global|u32 or u16|byte 3 of upper half
+global|u32 or u16|byte 1 of lower half
+global|u32 or u16|bfe 16,16
+global|u32 or u16|bfe 16,8
+global|u32 or u16|bfe 24,8
+global|u32 or u16|bfe 8,8
+global|u32 or u16|bfe 8,16
+global|u32 or u16|bfe 12,8
+global|u32 or u16|shr 16
+global|u32 or u16|shr 24
+global|u32 or u16|shr 16, u8
+global|u32 or u16|shr 8, u8
+global|u32 or u16|shr 16, cvt u16
+global|u32 or u16|sar 16
+global|u32 or u16|sum of halves
+global|u32 or u16|halves swapped
+global|u32 or u16|prmt upper
+global|u32 or u16|bytes reversed
+global|u32 or u8|upper half
+global|u32 or u8|lower half
+global|u32 or u8|upper half, signed
+global|u32 or u8|upper half != 0
+global|u32 or u8|byte 2 of upper half
+global|u32 or u8|byte 3 of upper half
+global|u32 or u8|byte 1 of lower half
+global|u32 or u8|bfe 16,16
+global|u32 or u8|bfe 16,8
+global|u32 or u8|bfe 24,8
+global|u32 or u8|bfe 8,8
+global|u32 or u8|bfe 8,16
+global|u32 or u8|bfe 12,8
+global|u32 or u8|shr 16
+global|u32 or u8|shr 24
+global|u32 or u8|shr 16, u8
+global|u32 or u8|shr 8, u8
+global|u32 or u8|shr 16, cvt u16
+global|u32 or u8|sar 16
+global|u32 or u8|sum of halves
+global|u32 or u8|halves swapped
+global|u32 or u8|prmt upper
+global|u32 or u8|bytes reversed
+global|u16 or u8|upper half
+global|u16 or u8|lower half
+global|u16 or u8|upper half, signed
+global|u16 or u8|upper half != 0
+global|u16 or u8|byte 2 of upper half
+global|u16 or u8|byte 3 of upper half
+global|u16 or u8|byte 1 of lower half
+global|u16 or u8|bfe 16,16
+global|u16 or u8|bfe 16,8
+global|u16 or u8|bfe 24,8
+global|u16 or u8|bfe 8,8
+global|u16 or u8|bfe 8,16
+global|u16 or u8|bfe 12,8
+global|u16 or u8|shr 16
+global|u16 or u8|shr 24
+global|u16 or u8|shr 16, u8
+global|u16 or u8|shr 8, u8
+global|u16 or u8|shr 16, cvt u16
+global|u16 or u8|sar 16
+global|u16 or u8|sum of halves
+global|u16 or u8|halves swapped
+global|u16 or u8|prmt upper
+global|u16 or u8|bytes reversed

@@ -1,0 +1,129 @@
+From 852239385e55ca504e621ea13a67a5dee4f6849c Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Thu, 24 Dec 2026 04:01:14 +0000
+Subject: [PATCH 5/6] DRAFT brw: shuffle in place needs its own register
+
+(write this text yourself)
+
+Generated-by: LLM
+---
+ src/intel/compiler/brw/brw_lower.cpp        | 56 +++++++++++++++++++++
+ src/intel/compiler/brw/brw_opt.cpp          |  2 +
+ src/intel/compiler/brw/brw_reg_allocate.cpp |  2 +-
+ src/intel/compiler/brw/brw_shader.h         |  3 ++
+ 4 files changed, 62 insertions(+), 1 deletion(-)
+
+diff --git a/src/intel/compiler/brw/brw_lower.cpp b/src/intel/compiler/brw/brw_lower.cpp
+index 2abd5d1..1851a84 100644
+--- a/src/intel/compiler/brw/brw_lower.cpp
++++ b/src/intel/compiler/brw/brw_lower.cpp
+@@ -1166,3 +1166,59 @@ brw_lower_indirect_mov(brw_shader &s)
+ 
+    return progress;
+ }
++
++/**
++ * Some virtual instructions turn into several hardware instructions, and the
++ * first ones already write the destination while the source is still needed.
++ * brw_inst_has_source_and_destination_hazard() makes the register allocator
++ * put source and destination into different registers.
++ *
++ * That only works for different VGRFs. An instruction that updates a NIR
++ * register, like "x = subgroupShuffle(x, i)" in a loop, has the same VGRF on
++ * both sides, and brw_opt_register_coalesce() can lead to that, too. Give the
++ * result its own VGRF.
++ */
++bool
++brw_lower_source_and_destination_hazards(brw_shader &s)
++{
++   bool progress = false;
++
++   foreach_block_and_inst_safe(block, brw_inst, inst, s.cfg) {
++      if (inst->opcode != SHADER_OPCODE_SHUFFLE &&
++          inst->opcode != SHADER_OPCODE_BROADCAST &&
++          inst->opcode != SHADER_OPCODE_QUAD_SWIZZLE &&
++          inst->opcode != SHADER_OPCODE_SEL_EXEC &&
++          inst->opcode != FS_OPCODE_PACK_HALF_2x16_SPLIT)
++         continue;
++
++      if (inst->dst.file != VGRF)
++         continue;
++
++      bool hazard = false;
++      for (unsigned i = 0; i < inst->sources; i++) {
++         hazard |= inst->src[i].file == VGRF &&
++                   inst->src[i].nr == inst->dst.nr &&
++                   brw_inst_has_source_and_destination_hazard(s.devinfo, inst, i);
++      }
++
++      if (!hazard)
++         continue;
++
++      const brw_builder ibld(inst);
++      const brw_reg tmp = ibld.vgrf(inst->dst.type);
++
++      brw_inst *mov = ibld.after(inst).MOV(inst->dst, tmp);
++      mov->predicate = inst->predicate;
++      mov->predicate_inverse = inst->predicate_inverse;
++      mov->flag_subreg = inst->flag_subreg;
++
++      inst->dst = tmp;
++      progress = true;
++   }
++
++   if (progress)
++      s.invalidate_analysis(BRW_DEPENDENCY_INSTRUCTIONS |
++                            BRW_DEPENDENCY_VARIABLES);
++
++   return progress;
++}
+diff --git a/src/intel/compiler/brw/brw_opt.cpp b/src/intel/compiler/brw/brw_opt.cpp
+index 20ba615..974d5f1 100644
+--- a/src/intel/compiler/brw/brw_opt.cpp
++++ b/src/intel/compiler/brw/brw_opt.cpp
+@@ -235,6 +235,8 @@ brw_optimize(brw_shader &s)
+ 
+    OPT(brw_lower_indirect_mov);
+ 
++   OPT(brw_lower_source_and_destination_hazards);
++
+    OPT(brw_lower_alu_restrictions);
+ 
+    OPT(brw_lower_find_live_channel);
+diff --git a/src/intel/compiler/brw/brw_reg_allocate.cpp b/src/intel/compiler/brw/brw_reg_allocate.cpp
+index 510d312..b66b8fd 100644
+--- a/src/intel/compiler/brw/brw_reg_allocate.cpp
++++ b/src/intel/compiler/brw/brw_reg_allocate.cpp
+@@ -547,7 +547,7 @@ brw_reg_alloc::setup_live_interference(unsigned node, brw_range ip_range)
+  * The register allocator uses this information to set up conflicts between
+  * GRF sources and the destination.
+  */
+-static bool
++bool
+ brw_inst_has_source_and_destination_hazard(const struct intel_device_info *devinfo,
+                                            const brw_inst *inst, unsigned src)
+ {
+diff --git a/src/intel/compiler/brw/brw_shader.h b/src/intel/compiler/brw/brw_shader.h
+index 20ffadd..9ef70e8 100644
+--- a/src/intel/compiler/brw/brw_shader.h
++++ b/src/intel/compiler/brw/brw_shader.h
+@@ -329,6 +329,8 @@ void brw_schedule_instructions_post_ra(brw_shader &s);
+ void brw_allocate_registers(brw_shader &s, bool allow_spilling);
+ bool brw_assign_regs(brw_shader &s, bool allow_spilling, bool spill_all);
+ void brw_assign_regs_trivial(brw_shader &s);
++bool brw_inst_has_source_and_destination_hazard(const struct intel_device_info *devinfo,
++                                                const brw_inst *inst, unsigned src);
+ 
+ bool brw_lower_3src_null_dest(brw_shader &s);
+ bool brw_lower_alu_restrictions(brw_shader &s);
+@@ -355,6 +357,7 @@ bool brw_lower_sendg_ind_desc_to_arf(brw_shader &s);
+ bool brw_lower_sends_overlapping_payload(brw_shader &s);
+ bool brw_lower_simd_width(brw_shader &s);
+ bool brw_lower_src_modifiers(brw_shader &s, brw_inst *inst, unsigned i);
++bool brw_lower_source_and_destination_hazards(brw_shader &s);
+ bool brw_lower_sub_sat(brw_shader &s);
+ bool brw_lower_subgroup_ops(brw_shader &s);
+ bool brw_lower_uniform_pull_constant_loads(brw_shader &s);
+-- 
+2.43.0
+

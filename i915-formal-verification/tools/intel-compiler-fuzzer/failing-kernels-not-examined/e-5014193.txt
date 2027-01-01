@@ -1,0 +1,13 @@
+// bmg WRONG seed 5014193 batch 5014100: simd32 WRONG first at output 0 byte 8: got ef want e9, 26 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(32)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   ulong v0 = (ulong)0x0ul;
+   ulong v1 = ((global const ulong *)a)[lid + 96u];
+   switch (((global const uint *)a)[lid + 128u] & 7u) {
+   case 1u:
+      v0 = sub_group_clustered_reduce_or(v1, 16u);
+      break;
+   }
+   ((global ulong *)(r + 0))[lid] = v0;
+}

@@ -1,0 +1,6 @@
+drm/xe: Re-arm TLB invalidation timeout on timeout_wq
+
+Changes in v2:
+- Fix the Fixes tag (Sashiko)
+- Drop patch 2/2 for now
+- Link to v1: https://lore.kernel.org/r/20261221-fix-tlb-inval-reset-order-v1-0-345ba3e9df51@gmail.com

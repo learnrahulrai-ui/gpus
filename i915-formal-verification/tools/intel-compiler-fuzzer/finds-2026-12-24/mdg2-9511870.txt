@@ -1,0 +1,10 @@
+// dg2 WRONG seed 9511870 batch 9511800: simd32 WRONG first at output 3 byte 5: got 00 want 80, 2 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(32)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   char v2 = (char)0x0u;
+   char v3 = ((global const char *)a)[lid + 64u];
+   short v4 = (short)0x0u;
+   v2 = min((char)v4, (char)((uint)v3 * (uint)(char)0xf0u));
+   ((global char *)(r + 192))[lid] = v2;
+}

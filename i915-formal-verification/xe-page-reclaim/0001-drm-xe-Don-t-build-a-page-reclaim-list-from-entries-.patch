@@ -1,0 +1,69 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 11:52:07 +0000
+Subject: [PATCH] drm/xe: Don't build a page reclaim list from entries not
+ written yet
+
+The page reclaim list is built from the PTEs when an unbind is prepared. If
+an earlier bind of the same range is still queued, e.g. waiting for a
+fence, these PTEs are stale. The pages which get unmapped are then not
+flushed from PPC, and can be corrupted by a late writeback after they were
+freed.
+
+Fix this by doing a full flush if an update of the range is still pending.
+
+Reproduced with the bind code on UML and a simple PPC model, not on real
+HW. Found and written with an AI assistant (Claude Code).
+
+Fixes: b912138df299 ("drm/xe: Create page reclaim list on unbind")
+---
+ drivers/gpu/drm/xe/xe_pt.c | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+
+diff --git a/drivers/gpu/drm/xe/xe_pt.c b/drivers/gpu/drm/xe/xe_pt.c
+index f18512a9a..6b537eeed 100644
+--- a/drivers/gpu/drm/xe/xe_pt.c
++++ b/drivers/gpu/drm/xe/xe_pt.c
+@@ -2255,6 +2255,30 @@ static int bind_range_prepare(struct xe_vm *vm, struct xe_tile *tile,
+ 	return err;
+ }
+ 
++/*
++ * Until the bind job of a VMA has run, page table memory shows what was mapped
++ * there before.
++ */
++static bool xe_pt_vma_update_pending(struct xe_tile *tile, struct xe_vma *vma)
++{
++	struct xe_vm *vm = xe_vma_vm(vma);
++	u64 start = xe_vma_start(vma), last = xe_vma_end(vma) - 1;
++	struct xe_range_fence *rtfence;
++
++	xe_vm_assert_held(vm);
++
++	/* Bound by a previous op of the same VMA ops, which did not run yet */
++	if (vma->tile_staged & BIT(tile->id))
++		return true;
++
++	for (rtfence = xe_range_fence_tree_first(&vm->rftree, start, last); rtfence;
++	     rtfence = xe_range_fence_tree_next(rtfence, start, last))
++		if (!dma_fence_is_signaled(rtfence->fence))
++			return true;
++
++	return false;
++}
++
+ static int unbind_op_prepare(struct xe_tile *tile,
+ 			     struct xe_vm_pgtable_update_ops *pt_update_ops,
+ 			     struct xe_vma *vma)
+@@ -2289,6 +2313,11 @@ static int unbind_op_prepare(struct xe_tile *tile,
+ 	pt_op->prl = (xe_page_reclaim_list_valid(&pt_update_ops->prl) &&
+ 		     !xe_page_reclaim_skip(tile, vma)) ? &pt_update_ops->prl : NULL;
+ 
++	/* Can't tell which pages to flush from entries which aren't there yet, flush all */
++	if (pt_op->prl && xe_pt_vma_update_pending(tile, vma))
++		xe_page_reclaim_list_abort(tile->primary_gt, pt_op->prl,
++					   "update pending at addr=%#llx", xe_vma_start(vma));
++
+ 	err = vma_reserve_fences(tile_to_xe(tile), vma);
+ 	if (err)
+ 		return err;

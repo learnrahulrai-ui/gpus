@@ -1,0 +1,9 @@
+// ptl WRONG seed 6011116 batch 6011100: simd16 WRONG first at output 7 byte 7: got 7f want ff, 19 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(16)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   ulong v0 = ((global const ulong *)a)[lid + 0u];
+   v0 = add_sat(v0, v0);
+   v0 = rhadd(v0, v0);
+   ((global ulong *)(r + 448))[lid] = v0;
+}

@@ -1,0 +1,23 @@
+drm/xe: Fix PTE state tracking around madvise, remap and scratch pages
+
+tile_present and tile_invalidated tell if the PTEs of a VMA are valid. This
+series fixes six cases where they get out of sync, all reachable with valid
+ioctls:
+
+1. madvise for a part of a BO doesn't flush the TLB for the rest.
+2. madvise in a VM without page faults leaves the VMA without PTEs.
+3. Partial unmap of a zapped VMA results in endless page faults.
+4. madvise for a part of a sparse mapping leaves stale PTEs behind.
+5. A CPU address mirror doesn't work with scratch pages.
+6. Map and partial unmap in the same bind array can leave a VMA unbound.
+
+Patch 1 is the important one, the GPU can write to freed pages there. Patch
+2 depends on it. I'm not aware of any UMD hitting these today.
+
+Tested with the driver code on UML and a simple GPU model, not on real HW.
+I can share the tests. Found and written with an AI assistant (Claude
+Code).
+
+Patches 1 and 3 overlap with "Decouple TLB invalidations from GT topology"
+(Brian Nguyen) and "drm/xe: Leave a remap remnant without pages invalidated
+on a fault-mode VM" (Baoli Zhang).

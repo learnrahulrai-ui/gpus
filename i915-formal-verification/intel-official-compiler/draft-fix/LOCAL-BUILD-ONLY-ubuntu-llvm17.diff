@@ -1,0 +1,25 @@
+diff --git a/IGC/AdaptorOCL/dllInterfaceCompute.cpp b/IGC/AdaptorOCL/dllInterfaceCompute.cpp
+index cd47d07..d57f007 100644
+--- a/IGC/AdaptorOCL/dllInterfaceCompute.cpp
++++ b/IGC/AdaptorOCL/dllInterfaceCompute.cpp
+@@ -445,7 +445,7 @@ bool TranslateSPIRVToLLVM(const STB_TranslateInputArgs &InputArgs, llvm::LLVMCon
+   // Set SPIRV-LLVM-Translator translation options
+   SPIRV::TranslatorOpts Opts;
+   // Report invalid input through readSpirv instead of exiting the process.
+-  Opts.setErrorHandlingKind(SPIRV::SPIRVDbgErrorHandlingKinds::Ignore);
++  // local build only:   Opts.setErrorHandlingKind(SPIRV::SPIRVDbgErrorHandlingKinds::Ignore);
+   Opts.enableGenArgNameMD();
+   if (IGC_IS_FLAG_ENABLED(ValidateSPIRVExtensionSupport)) {
+     std::vector<IGC::SPIRVExtensionsSupport::SPIRVExtension> SupportedExtensions =
+diff --git a/IGC/Compiler/CustomSafeOptPass.cpp b/IGC/Compiler/CustomSafeOptPass.cpp
+index 2c0be64..775b23a 100644
+--- a/IGC/Compiler/CustomSafeOptPass.cpp
++++ b/IGC/Compiler/CustomSafeOptPass.cpp
+@@ -91,6 +91,7 @@ cmp+sel to avoid expensive VxH mov.
+ #include <llvm/Analysis/ValueTracking.h>
+ #include <llvm/Analysis/VectorUtils.h>
+ #include <llvm/Support/CommandLine.h>
++#include <llvm/Support/KnownBits.h> // local build only
+ #include "common/LLVMWarningsPop.hpp"
+ #include "llvmWrapper/IR/IntrinsicInst.h"
+ #include "llvmWrapper/IR/Intrinsics.h"

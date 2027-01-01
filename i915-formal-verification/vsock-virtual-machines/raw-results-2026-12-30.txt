@@ -1,0 +1,151 @@
+Raw results of 30 December 2026. Unmodified kernels, built by Ubuntu (kernel.ubuntu.com/mainline), run in QEMU 8.2.2 without hardware help.
+Test programs are not published here, they are available on request.
+
+Test 1: is a receiver which waits in poll() ever woken? Test 2: do small messages (SOCK_SEQPACKET) arrive, if receiver reads 1 second later?
+
+=== file py-6.18.0-061800
+kernel 6.18.0-061800-generic
+                                   receiver  sender    wake at  result
+A  case in question                1024 KB   256 KB    512 KB   woken after 0.031 s
+B  same, only 1 KB above 256       1024 KB   256 KB    257 KB   woken after 0.005 s
+C  control: exactly 256 KB         1024 KB   256 KB    256 KB   woken after 0.005 s
+D  control: sender has 1 MB too    1024 KB   1024 KB   512 KB   woken after 0.006 s
+E  comparison: A over TCP          1024 KB   -         512 KB   woken after 0.018 s
+exit code 0
+kernel 6.18.0-061800-generic
+                                         arrived    promised room used       errors
+A  400 messages of 100 bytes             400/400    15 % of 262144 bytes     none
+B  500 messages of 100 bytes             500/500    19 % of 262144 bytes     none
+C  2000 messages of 100 bytes            2000/2000  76 % of 262144 bytes     none
+D  control: C as a stream                2000/2000  76 % of 262144 bytes     none
+E  control: 100 messages of 2000 bytes   100/100    76 % of 262144 bytes     none
+F  comparison: B over a Unix socket      500/500    -                        none
+exit code 0
+
+=== file py-7.0.0-070000rc4
+kernel 7.0.0-070000rc4-generic
+                                   receiver  sender    wake at  result
+A  case in question                1024 KB   256 KB    512 KB   NEVER WOKEN. Sender stuck after 256 KB, both wait
+B  same, only 1 KB above 256       1024 KB   256 KB    257 KB   NEVER WOKEN. Sender stuck after 256 KB, both wait
+C  control: exactly 256 KB         1024 KB   256 KB    256 KB   woken after 0.009 s
+D  control: sender has 1 MB too    1024 KB   1024 KB   512 KB   woken after 0.012 s
+E  comparison: A over TCP          1024 KB   -         512 KB   woken after 0.031 s
+exit code 1
+kernel 7.0.0-070000rc4-generic
+                                         arrived    promised room used       errors
+A  400 messages of 100 bytes             400/400    15 % of 262144 bytes     none
+B  500 messages of 100 bytes             500/500    19 % of 262144 bytes     none
+C  2000 messages of 100 bytes            2000/2000  76 % of 262144 bytes     none
+D  control: C as a stream                2000/2000  76 % of 262144 bytes     none
+E  control: 100 messages of 2000 bytes   100/100    76 % of 262144 bytes     none
+F  comparison: B over a Unix socket      500/500    -                        none
+exit code 0
+
+=== file py-7.4.0-070400
+kernel 7.4.0-070400-generic
+                                   receiver  sender    wake at  result
+A  case in question                1024 KB   256 KB    512 KB   NEVER WOKEN. Sender stuck after 256 KB, both wait
+B  same, only 1 KB above 256       1024 KB   256 KB    257 KB   NEVER WOKEN. Sender stuck after 256 KB, both wait
+C  control: exactly 256 KB         1024 KB   256 KB    256 KB   woken after 0.008 s
+D  control: sender has 1 MB too    1024 KB   1024 KB   512 KB   woken after 0.013 s
+E  comparison: A over TCP          1024 KB   -         512 KB   woken after 0.027 s
+exit code 1
+kernel 7.4.0-070400-generic
+                                         arrived    promised room used       errors
+A  400 messages of 100 bytes             400/400    15 % of 262144 bytes     none
+B  500 messages of 100 bytes             0/500      19 % of 262144 bytes     CONNECTION LOST. receiver: No buffer space available, sender: Broken pipe
+C  2000 messages of 100 bytes            0/2000     76 % of 262144 bytes     CONNECTION LOST. receiver: No buffer space available, sender: Broken pipe
+D  control: C as a stream                2000/2000  76 % of 262144 bytes     none
+E  control: 100 messages of 2000 bytes   100/100    76 % of 262144 bytes     none
+F  comparison: B over a Unix socket      500/500    -                        none
+exit code 1
+
+=== file py-6.18.71-061871
+kernel 6.18.71-061871-generic
+                                   receiver  sender    wake at  result
+A  case in question                1024 KB   256 KB    512 KB   NEVER WOKEN. Sender stuck after 256 KB, both wait
+B  same, only 1 KB above 256       1024 KB   256 KB    257 KB   NEVER WOKEN. Sender stuck after 256 KB, both wait
+C  control: exactly 256 KB         1024 KB   256 KB    256 KB   woken after 0.010 s
+D  control: sender has 1 MB too    1024 KB   1024 KB   512 KB   woken after 0.016 s
+E  comparison: A over TCP          1024 KB   -         512 KB   woken after 0.024 s
+exit code 1
+kernel 6.18.71-061871-generic
+                                         accepted   arrived   room used      errors
+A  455 messages of 100 bytes             455/455    455/455   17 %           none
+B  456 messages of 100 bytes             456/456    0/456     17 %           CONNECTION LOST. receiver: No buffer space available, sender: None
+C  2000 messages of 100 bytes            457/2000   0/2000    76 %           CONNECTION LOST. receiver: No buffer space available, sender: Broken pipe
+D  control: C as a stream                2000/2000  2000/2000 76 %           none
+E  control: 100 messages of 2000 bytes   100/100    100/100   76 %           none
+F  comparison: B over a Unix socket      456/456    456/456   -              none
+exit code 1
+
+=== file msg-7.0.0-070000rc4-1
+kernel 7.0.0-070000rc4-generic
+                                         accepted   arrived   room used      errors
+A  455 messages of 100 bytes             455/455    455/455   17 %           none
+B  456 messages of 100 bytes             456/456    456/456   17 %           none
+C  2000 messages of 100 bytes            2000/2000  2000/2000 76 %           none
+D  control: C as a stream                2000/2000  2000/2000 76 %           none
+E  control: 100 messages of 2000 bytes   100/100    100/100   76 %           none
+F  comparison: B over a Unix socket      456/456    456/456   -              none
+exit code 0
+
+=== file msg-7.4.0-070400-1
+kernel 7.4.0-070400-generic
+                                         accepted   arrived   room used      errors
+A  455 messages of 100 bytes             455/455    455/455   17 %           none
+B  456 messages of 100 bytes             456/456    0/456     17 %           CONNECTION LOST. receiver: No buffer space available, sender: None
+C  2000 messages of 100 bytes            456/2000   0/2000    76 %           CONNECTION LOST. receiver: No buffer space available, sender: Broken pipe
+D  control: C as a stream                2000/2000  2000/2000 76 %           none
+E  control: 100 messages of 2000 bytes   100/100    100/100   76 %           none
+F  comparison: B over a Unix socket      456/456    456/456   -              none
+exit code 1
+
+=== file msg-7.4.0-070400-2
+kernel 7.4.0-070400-generic
+                                         accepted   arrived   room used      errors
+A  455 messages of 100 bytes             455/455    455/455   17 %           none
+B  456 messages of 100 bytes             456/456    0/456     17 %           CONNECTION LOST. receiver: No buffer space available, sender: None
+C  2000 messages of 100 bytes            456/2000   0/2000    76 %           CONNECTION LOST. receiver: No buffer space available, sender: Broken pipe
+D  control: C as a stream                2000/2000  2000/2000 76 %           none
+E  control: 100 messages of 2000 bytes   100/100    100/100   76 %           none
+F  comparison: B over a Unix socket      456/456    456/456   -              none
+exit code 1
+
+=== 30 December, 13:30 UTC: module vmw_vsock_virtio_transport_common built from 7.4 source, without and with our patch, loaded into kernel 7.4
+
+--- without patch
+kernel 7.4.0-070400-generic
+
+1. Is the receiver ever woken? (receiver buffer / sender buffer / wake at)
+poll()  1024 KB / default / 512 KB           NEVER WOKEN in 4 s; 256 KB sent, sender waits too
+recv()  1024 KB / default / 512 KB           woken after 0.323 s
+poll()  1024 KB / 1024 KB / 512 KB  control  woken after 0.008 s
+recv()  1024 KB / 1024 KB / 512 KB  control  woken after 0.320 s
+poll()  1024 KB / default / 256 KB  control  woken after 0.006 s
+poll()  1024 KB / default / 512 KB  over TCP woken after 0.017 s
+Linux's own tests (tools/testing/vsock/vsock_test): 45 ok, client exit 0, server exit 0
+
+--- WITH PATCH
+kernel 7.4.0-070400-generic
+
+1. Is the receiver ever woken? (receiver buffer / sender buffer / wake at)
+poll()  1024 KB / default / 512 KB           woken after 0.012 s
+recv()  1024 KB / default / 512 KB           woken after 0.325 s
+poll()  1024 KB / 1024 KB / 512 KB  control  woken after 0.008 s
+recv()  1024 KB / 1024 KB / 512 KB  control  woken after 0.320 s
+poll()  1024 KB / default / 256 KB  control  woken after 0.006 s
+poll()  1024 KB / default / 512 KB  over TCP woken after 0.018 s
+Linux's own tests (tools/testing/vsock/vsock_test): 45 ok, client exit 0, server exit 0
+
+=== 31 December, 12:00 UTC: same test with final patch, which reads the sender's room under its lock
+kernel 7.4.0-070400-generic
+
+1. Is the receiver ever woken? (receiver buffer / sender buffer / wake at)
+poll()  1024 KB / default / 512 KB           woken after 0.011 s
+recv()  1024 KB / default / 512 KB           woken after 0.330 s
+poll()  1024 KB / 1024 KB / 512 KB  control  woken after 0.011 s
+recv()  1024 KB / 1024 KB / 512 KB  control  woken after 0.323 s
+poll()  1024 KB / default / 256 KB  control  woken after 0.005 s
+poll()  1024 KB / default / 512 KB  over TCP woken after 0.017 s
+Linux's own tests (tools/testing/vsock/vsock_test): 45 ok, client exit 0, server exit 0

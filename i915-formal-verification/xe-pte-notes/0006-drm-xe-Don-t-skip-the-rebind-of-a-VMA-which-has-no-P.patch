@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 16:08:50 +0000
+Subject: [PATCH 6/6] drm/xe: Don't skip the rebind of a VMA which has no PTEs
+ yet
+
+A remap skips the rebind of the remaining VMA if the split is aligned to
+the page size of the old one. If the old VMA is from the same bind array,
+it has no PTEs yet, and the remaining VMA never gets any. Commit
+5ad6af5c91e9 ("drm/xe: Assume large page size if VMA not yet bound")
+assumes 1G pages in this case, but the split can be aligned to 1G too.
+
+Only skip the rebind if the old VMA is bound, or if a page fault can bind
+the remaining one later.
+
+Reproduced with the driver code on UML and a simple GPU model, not on real
+HW. Found and written with an AI assistant (Claude Code).
+
+Fixes: 5ad6af5c91e9 ("drm/xe: Assume large page size if VMA not yet bound")
+---
+ drivers/gpu/drm/xe/xe_vm.c | 30 ++++++++++++++++--------------
+ 1 file changed, 16 insertions(+), 14 deletions(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_vm.c b/drivers/gpu/drm/xe/xe_vm.c
+index f405383d6..6b59d6cda 100644
+--- a/drivers/gpu/drm/xe/xe_vm.c
++++ b/drivers/gpu/drm/xe/xe_vm.c
+@@ -3003,6 +3003,16 @@ static int vm_bind_ioctl_ops_parse(struct xe_vm *vm, struct drm_gpuva_ops *ops,
+ 			struct xe_vma *old =
+ 				gpuva_to_vma(op->base.remap.unmap->va);
+ 			bool skip = xe_vma_is_cpu_addr_mirror(old);
++			/*
++			 * @old may have no PTEs yet. A page fault can write
++			 * them later, but not with scratch pages.
++			 *
++			 * Userptr creates a new SG mapping so we must always
++			 * rebind.
++			 */
++			bool may_skip = !xe_vma_is_userptr(old) &&
++				(old->tile_present ||
++				 (xe_vm_in_fault_mode(vm) && !xe_vm_has_scratch(vm)));
+ 			u64 start = xe_vma_start(old), end = xe_vma_end(old);
+ 			int num_remap_ops = 0;
+ 
+@@ -3034,14 +3044,10 @@ static int vm_bind_ioctl_ops_parse(struct xe_vm *vm, struct drm_gpuva_ops *ops,
+ 
+ 				op->remap.prev = vma;
+ 
+-				/*
+-				 * Userptr creates a new SG mapping so
+-				 * we must also rebind.
+-				 */
+ 				op->remap.skip_prev = skip ||
+-					(!xe_vma_is_userptr(old) &&
+-					IS_ALIGNED(xe_vma_end(vma),
+-						   xe_vma_max_pte_size(old)));
++					(may_skip &&
++					 IS_ALIGNED(xe_vma_end(vma),
++						    xe_vma_max_pte_size(old)));
+ 				if (op->remap.skip_prev) {
+ 					xe_vma_set_pte_size(vma, xe_vma_max_pte_size(old));
+ 					op->remap.range -=
+@@ -3064,14 +3070,10 @@ static int vm_bind_ioctl_ops_parse(struct xe_vm *vm, struct drm_gpuva_ops *ops,
+ 
+ 				op->remap.next = vma;
+ 
+-				/*
+-				 * Userptr creates a new SG mapping so
+-				 * we must also rebind.
+-				 */
+ 				op->remap.skip_next = skip ||
+-					(!xe_vma_is_userptr(old) &&
+-					IS_ALIGNED(xe_vma_start(vma),
+-						   xe_vma_max_pte_size(old)));
++					(may_skip &&
++					 IS_ALIGNED(xe_vma_start(vma),
++						    xe_vma_max_pte_size(old)));
+ 				if (op->remap.skip_next) {
+ 					xe_vma_set_pte_size(vma, xe_vma_max_pte_size(old));
+ 					op->remap.range -=

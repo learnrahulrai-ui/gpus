@@ -1,0 +1,42 @@
+From 470ca6a9ee8813933723ad75b667a0c67819c79b Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Thu, 24 Dec 2026 04:01:14 +0000
+Subject: [PATCH 6/6] DRAFT brw: SUB_SAT of any size can write accumulator
+
+(write this text yourself)
+
+Generated-by: LLM
+---
+ src/intel/compiler/brw/brw_opt_mac.cpp | 13 ++++++-------
+ 1 file changed, 6 insertions(+), 7 deletions(-)
+
+diff --git a/src/intel/compiler/brw/brw_opt_mac.cpp b/src/intel/compiler/brw/brw_opt_mac.cpp
+index fecac9b..341aa6c 100644
+--- a/src/intel/compiler/brw/brw_opt_mac.cpp
++++ b/src/intel/compiler/brw/brw_opt_mac.cpp
+@@ -179,16 +179,15 @@ accumulators_written(brw_shader &s, const brw_inst *inst)
+                                                   BRW_TYPE_D));
+       break;
+ 
+-   /* USUB_SAT and ISUB_SAT that are small enough SIMD get lowered
+-    * to a version that uses the accumulator.
++   /* USUB_SAT and ISUB_SAT that are small enough SIMD get lowered to a
++    * version that uses the accumulator. SIMD lowering can still split larger
++    * ones after this pass, so don't look at the size here.
+     */
+    case SHADER_OPCODE_USUB_SAT:
+    case SHADER_OPCODE_ISUB_SAT:
+-      if (inst->exec_size == 8 * reg_unit(s.devinfo)) {
+-         acc |= brw_explicit_accumulator_bits(inst->exec_size,
+-                                              retype(brw_acc_reg(8 * reg_unit(s.devinfo)),
+-                                                     BRW_TYPE_D));
+-      }
++      acc |= brw_explicit_accumulator_bits(inst->exec_size,
++                                           retype(brw_acc_reg(8 * reg_unit(s.devinfo)),
++                                                  BRW_TYPE_D));
+       break;
+ 
+    default:
+-- 
+2.43.0
+

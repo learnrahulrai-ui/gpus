@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 30 Dec 2026 12:49:58 +0000
+Subject: [PATCH] drm/xe/pf: Invalidate the MERT TLB before freeing LMTT pages
+ of a VF
+
+lmtt_drop_pages() only invalidates the GuC TLBs. If vram_quota of an
+enabled VF is changed, MERT can keep stale translations to LMEM which is
+already freed.
+
+Fix this by using xe_lmtt_invalidate_hw(), which also covers MERT.
+
+Compile tested only. Found and written with an AI assistant (Claude Code).
+
+Fixes: 1fc309601506 ("drm/xe/pf: Add TLB invalidation support for MERT")
+Cc: stable@vger.kernel.org # v7.0+
+---
+ drivers/gpu/drm/xe/xe_lmtt.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_lmtt.c b/drivers/gpu/drm/xe/xe_lmtt.c
+index ea2a3eeef..455185c44 100644
+--- a/drivers/gpu/drm/xe/xe_lmtt.c
++++ b/drivers/gpu/drm/xe/xe_lmtt.c
+@@ -395,7 +395,7 @@ static void lmtt_drop_pages(struct xe_lmtt *lmtt, unsigned int vfid)
+ 		return;
+ 
+ 	lmtt_write_pte(lmtt, pd, LMTT_PTE_INVALID, vfid);
+-	lmtt_invalidate_hw(lmtt);
++	xe_lmtt_invalidate_hw(lmtt);
+ 
+ 	lmtt_assert(lmtt, pd->level > 0);
+ 	lmtt_assert(lmtt, pt->level == pd->level - 1);

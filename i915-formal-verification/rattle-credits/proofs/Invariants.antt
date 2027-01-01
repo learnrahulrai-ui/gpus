@@ -1,0 +1,15 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from RattleGenerated.Prelude use length, ◌<◌
+from Rattle.credits.crate.given use impl-Channel-send-given
+from Rattle.credits.types use CAPACITY
+
+-- xe's retry loop. Each pass that does not return reads a reply, so the
+-- number of pending replies falls; when none is pending, all room is free,
+-- so the next reserve succeeds. That is why it ends, and why xe's did not.
+abbrev pub impl-Channel-send {𝓁} : impl-Channel-send-given {𝓁, _}
+impl-Channel-send = record {
+  retry = λ now. now.size < CAPACITY;
+  retry-measure = λ now. length now.self.old.pending;
+}

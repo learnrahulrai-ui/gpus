@@ -1,0 +1,143 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: (author)
+Date: Fri, 1 Jan 2027 19:42:03 +0000
+Subject: [PATCH] fix: serialize the apply-cuda-memory-limits hook
+
+nvmlDeviceSetMemoryLimits_v1() adds the soft limit of a container to dmem.min
+of each parent cgroup. If the hooks of several containers do this at the same
+time, updates get lost, and the parent reserves less memory than its
+containers requested.
+
+Take a lock on /sys/fs/cgroup around the call.
+
+Assisted-by: Claude Code
+---
+ .../apply-cuda-memory-limits.go               | 33 +++++++++++++++++
+ .../apply-cuda-memory-limits_test.go          | 35 +++++++++++++++++++
+ 2 files changed, 68 insertions(+)
+
+diff --git a/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits.go b/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits.go
+index 2341034..8f52d77 100644
+--- a/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits.go
++++ b/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits.go
+@@ -19,12 +19,15 @@ package cudamemorylimits
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
++	"os"
+ 	"strconv"
+ 	"strings"
+ 
+ 	"github.com/NVIDIA/go-nvml/pkg/nvml"
+ 	"github.com/urfave/cli/v3"
++	"golang.org/x/sys/unix"
+ 
+ 	"github.com/NVIDIA/nvidia-container-toolkit/internal/info/cgroup"
+ 	"github.com/NVIDIA/nvidia-container-toolkit/internal/logger"
+@@ -42,6 +45,8 @@ const (
+ 
+ 	mebiByteMultiplier = 1024 * 1024
+ 	maxMebiBytes       = nvml.DEVICE_MEMORY_LIMIT_MAX / mebiByteMultiplier
++
++	cgroupRoot = "/sys/fs/cgroup"
+ )
+ 
+ type config struct {
+@@ -191,6 +196,12 @@ func (m command) runApplyCudaMemoryLimits(cgroupPath string, requestBytes uint64
+ 		_ = nvmllib.Shutdown()
+ 	}()
+ 
++	unlock, err := lock(cgroupRoot)
++	if err != nil {
++		return fmt.Errorf("failed to lock %s: %w", cgroupRoot, err)
++	}
++	defer unlock()
++
+ 	for _, gpuID := range gpuIDs {
+ 		device, ret := nvmllib.DeviceGetHandleByUUID(gpuID)
+ 		if ret != nvml.SUCCESS {
+@@ -207,6 +218,28 @@ func (m command) runApplyCudaMemoryLimits(cgroupPath string, requestBytes uint64
+ 	return nil
+ }
+ 
++// lock takes an exclusive lock on path and returns a function that releases it.
++// SetMemoryLimits_v1 adds the soft limit of a container to dmem.min of each
++// parent cgroup. It reads the old value and writes the sum, so an update gets
++// lost if the hooks of two containers do this at the same time.
++func lock(path string) (func(), error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	for {
++		err = unix.Flock(int(f.Fd()), unix.LOCK_EX)
++		if !errors.Is(err, unix.EINTR) {
++			break
++		}
++	}
++	if err != nil {
++		_ = f.Close()
++		return nil, err
++	}
++	return func() { _ = f.Close() }, nil
++}
++
+ func parseMebiBytes(value string) (uint64, error) {
+ 	mebiBytes, err := strconv.ParseUint(value, 10, 64)
+ 	if err != nil {
+diff --git a/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits_test.go b/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits_test.go
+index 4737aac..2edd0a4 100644
+--- a/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits_test.go
++++ b/cmd/nvidia-cdi-hook/apply-cuda-memory-limits/apply-cuda-memory-limits_test.go
+@@ -18,7 +18,9 @@
+ package cudamemorylimits
+ 
+ import (
++	"path/filepath"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/stretchr/testify/require"
+ )
+@@ -96,3 +98,36 @@ func TestParseMebiBytes(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestLock(t *testing.T) {
++	dir := t.TempDir()
++
++	unlock, err := lock(dir)
++	require.NoError(t, err)
++
++	granted := make(chan error)
++	go func() {
++		unlockSecond, err := lock(dir)
++		if err == nil {
++			defer unlockSecond()
++		}
++		granted <- err
++	}()
++
++	select {
++	case <-granted:
++		t.Fatal("the second lock was granted while the first one was held")
++	case <-time.After(100 * time.Millisecond):
++	}
++
++	unlock()
++	select {
++	case err := <-granted:
++		require.NoError(t, err)
++	case <-time.After(10 * time.Second):
++		t.Fatal("the second lock was not granted after the first one was released")
++	}
++
++	_, err = lock(filepath.Join(dir, "missing"))
++	require.Error(t, err)
++}
+-- 
+2.43.0
+

@@ -1,0 +1,15 @@
+// ptl WRONG seed 6011875 batch 6011800: simd32 WRONG first at output 1 byte 30: got 80 want 82, 38 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(32)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   ulong v0 = ((global const ulong *)a)[lid + 64u];
+   ulong v2 = (ulong)0x0ul;
+   switch (((global const uint *)a)[lid + 160u] & 7u) {
+   case 0u:
+      break;
+   default:
+      v0 = (ulong)(bitselect(v2, v0, ((global const ulong *)a)[lid + 224u]) & as_ulong(as_uint2(v0).s00));
+      break;
+   }
+   ((global ulong *)(r + 64))[lid] = v0;
+}

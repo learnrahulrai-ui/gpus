@@ -1,0 +1,8 @@
+vsock/virtio: don't wait for more data than the peer can send
+
+This is separate from the SEQPACKET regression I reported on 31 December.
+
+I can share the reproducer, or turn it into a vsock_test case.
+
+"vsock: wait for EOM before reporting SEQPACKET readable" touches the same
+lines. I can rebase on top of it.

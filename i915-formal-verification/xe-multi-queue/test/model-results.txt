@@ -1,0 +1,9 @@
+DriverLive   Error: Temporal property FastFaultsNeedNoHelp was violated.|394 states generated, 182 distinct states found, 0 states left on queue.|
+DriverSane   Model checking completed. No error has been found.|2366 states generated, 970 distinct states found, 0 states left on queue.|
+DriverState  Error: Invariant NoFaultWaitsWhileAWorkerSleeps is violated.|223 states generated, 127 distinct states found, 30 states left on queue.|
+Fixed2       Model checking completed. No error has been found.|1097 states generated, 446 distinct states found, 0 states left on queue.|
+Fixed3       Model checking completed. No error has been found.|17023 states generated, 5080 distinct states found, 0 states left on queue.|
+LoneWorker   Model checking completed. No error has been found.|118 states generated, 71 distinct states found, 0 states left on queue.|
+PokeAll2     Model checking completed. No error has been found.|2886 states generated, 1136 distinct states found, 0 states left on queue.|
+PokeAll3     Model checking completed. No error has been found.|65300 states generated, 18930 distinct states found, 0 states left on queue.|
+TemptingFix  Error: Invariant NoFaultWaitsWhileAWorkerSleeps is violated.|186 states generated, 104 distinct states found, 25 states left on queue.|

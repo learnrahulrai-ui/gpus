@@ -1,0 +1,131 @@
+seed 22975 result 1
+simd16 lanes ffffffff
+   v14 = input32[lane].112
+   v16(16) = f2f16 v14  [32]
+   v2(1) = fge v16 v16  [16]
+   if v2 {
+   } else {
+      out[lane].19 = v6
+   }
+   v17(16) = fsub v16 v16  [16]
+   out[lane].37 = v17
+shader: MESA_SHADER_COMPUTE
+name: fuzz
+workgroup_size: 16, 1, 1
+float_controls_execution_mode: 0x000001c7
+api_subgroup_size: 16
+max_subgroup_size: 16
+min_subgroup_size: 16
+decl_function main () (entrypoint)
+
+impl main {
+    decl_var  INTERP_MODE_NONE none uint v
+    decl_var  INTERP_MODE_NONE none uint v#0
+    decl_var  INTERP_MODE_NONE none bool v#1
+    decl_var  INTERP_MODE_NONE none uint v#2
+    decl_var  INTERP_MODE_NONE none uint16_t v#3
+    decl_var  INTERP_MODE_NONE none uint64_t v#4
+    decl_var  INTERP_MODE_NONE none bool v#5
+    decl_var  INTERP_MODE_NONE none uint8_t v#6
+    decl_var  INTERP_MODE_NONE none uint v#7
+    decl_var  INTERP_MODE_NONE none uint16_t v#8
+    decl_var  INTERP_MODE_NONE none uint64_t v#9
+    decl_var  INTERP_MODE_NONE none uint v#10
+    decl_var  INTERP_MODE_NONE none float v#11
+    decl_var  INTERP_MODE_NONE none float v#12
+    decl_var  INTERP_MODE_NONE none float v#13
+    decl_var  INTERP_MODE_NONE none float v#14
+    decl_var  INTERP_MODE_NONE none float16_t v#15
+    decl_var  INTERP_MODE_NONE none float16_t v#16
+    block b0:   // preds:
+    1      %0 = undefined
+    32     %1 = @load_subgroup_invocation
+    32     %2 = load_const (0x00000008)
+    32     %3 = ishl %1, %2 (0x8)
+    64     %4 = u2u64 %3
+    64     %5 = load_const (0x0000000100000070 = 4294967408)
+    64     %6 = iadd %5 (0x100000070), %4
+    32     %7 = @load_global (%6) (access=none, align_mul=4, align_offset=0)
+    32     %8 = deref_var &v#13 (function_temp float)
+    32     %9 = deref_var &v#13 (function_temp float)
+    32    %10 = mov %7
+    16    %11 = f2f16 %10 // exact, preserve:sz,inf,nan
+    32    %12 = deref_var &v#15 (function_temp float16_t)
+    32    %13 = deref_var &v#15 (function_temp float16_t)
+    16    %14 = mov %11
+    32    %15 = deref_var &v#15 (function_temp float16_t)
+    16    %16 = mov %11
+    1     %17 = fge %14, %16 // preserve:inf,nan
+    32    %18 = deref_var &v#1 (function_temp bool)
+    32    %19 = deref_var &v#1 (function_temp bool)
+    1     %20 = mov %17
+                // succs: b1 b2
+    if %20 {
+        block b1:  // preds: b0, succs: b3
+    } else {
+        block b2:   // preds: b0
+        32    %21 = deref_var &v#5 (function_temp bool)
+        1     %22 = mov %0
+        32    %23 = load_const (0x0000000a = 10)
+        32    %24 = ishl %1, %23 (0xa)
+        64    %25 = u2u64 %24
+        64    %26 = load_const (0x0000000300000098 = 12884902040)
+        64    %27 = iadd %26 (0x300000098), %25
+        32    %28 = b2i32 %22
+                    @store_global (%28, %27) (wrmask=x, access=none, align_mul=4, align_offset=0)
+                    // succs: b3
+    }
+    block b3:   // preds: b1 b2
+    32    %29 = deref_var &v#15 (function_temp float16_t)
+    16    %30 = mov %11
+    32    %31 = deref_var &v#15 (function_temp float16_t)
+    16    %32 = mov %11
+    16    %33 = fsub %30, %32 // exact, preserve:sz,inf,nan
+    32    %34 = deref_var &v#16 (function_temp float16_t)
+    32    %35 = deref_var &v#16 (function_temp float16_t)
+    16    %36 = mov %33
+    32    %37 = load_const (0x0000000a = 10)
+    32    %38 = ishl %1, %37 (0xa)
+    64    %39 = u2u64 %38
+    64    %40 = load_const (0x0000000300000128 = 12884902184)
+    64    %41 = iadd %40 (0x300000128), %39
+                @store_global (%36, %41) (wrmask=x, access=none, align_mul=2, align_offset=0)
+                // succs: b4
+    block b4:
+}
+
+(W)     xor (1)                   cr0           cr0<0>            0x00000480
+(W)     mov (8)                   r1:uw         0x76543210:uv
+(W)     mov (8)                   r1.8:uw       0xfedcba98:uv
+        mov (16)                  r6            r1:uw                             {I@1}
+(W)     mov (1)                   r1.4:uq       0x0000000100000070:uq
+        shl (16)                  r8:d          r6:d              8:uw            {I@2}
+        mov (16)                  r35<2>        r8                                {Compacted,I@1}
+        mov (16)                  r33:uq        r35<2>                            {I@1}
+        add (16)                  r33:q         r1.4<0>:q         r33:q           {Compacted,I@1}
+        send.ugm (16)             r9      r33    null:0  0x00000000  0x04100580   {ExBSO,I@1,$0}  // wr:2+0, rd:1; load.ugm.d32.a64
+        mov (16)                  r10<2>:hf     r9:f                              {$0.dst}
+        mov (16)                  r85:uw        r10<2>:uw                         {F@1}
+        add (16)                  r85:hf        r85:hf            -r85:hf         {I@1}
+        cmp (16)       (ge)f0.0   null:hf       r85:hf            0x0000:hf       {F@1}
+(~f0.0) if (16)                               jip:L0              uip:L0          {F@1}
+        shl (16)                  r33<2>:d      r6:d              10:uw
+(W)     mov (1)                   r1.5:uq       0x0000000300000098:uq
+        mov (16)                  r11:f         0x00000000:f                      {Compacted}
+        mov (16)                  r35:uq        r33<2>                            {I@2}
+        add (16)                  r33:q         r1.5<0>:q         r35:q           {Compacted,I@1}
+        send.ugm (16)             null    r33    r11:1   0x00000040  0x04000584   {ExBSO,A@1,$23}  // wr:2+1, rd:0; store.ugm.d32.a64
+
+L0:
+        endif (16)                            L1
+
+L1:
+        shl (16)                  r12:d         r6:d              10:uw
+(W)     mov (1)                   r1.6:uq       0x0000000300000128:uq
+        mov (16)                  r13<2>:uw     r85:uw
+        mov (16)                  r35<2>        r12                               {Compacted,I@3}
+        mov (16)                  r33:uq        r35<2>                            {@1,$23.src}
+        add (16)                  r33:q         r1.6<0>:q         r33:q           {Compacted,I@1}
+        send.ugm (16)             null    r33    r13:1   0x00000040  0x04000B84   {ExBSO,I@1,$27}  // wr:2+1, rd:0; store.ugm.d16u32.a64
+(W)     send.gtwy (1)             null    r0     null:0  0x00000000  0x02000000   {EOT}  // wr:1+0, rd:0; open (1)
+result 1: lane 3 slot 19 (var 6, 1 bit): got 0x0 expected 0xeeeeeeee (must not be written); lane 9 slot 19 (var 6, 1 bit): got 0x0 expected 0xeeeeeeee (must not be written);  [simd16 lanes 0000ffff, 30 instructions]

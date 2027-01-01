@@ -1,0 +1,224 @@
+INSTRUCTIONS FOR AN AI AGENT: PREPARE ONE LINUX KERNEL PATCH FOR SENDING
+([PATCH v2] drm/xe: Re-arm TLB invalidation timeout on timeout_wq)
+========================================================================
+
+You are helping a human send ONE patch to the Intel xe GPU driver mailing list
+(intel-xe@lists.freedesktop.org). You prepare and check everything. The human
+signs and sends. Follow every step in order. Do not skip steps. Do not improvise.
+
+Why v2: v1 was patch 1/2 of the series "drm/xe: Fix TLB invalidation signalling
+during GT reset", sent on 2026-12-21. An automatic reviewer (Sashiko) said that the
+Fixes tag names the wrong commit. On 2026-12-22 the human answered on the list: "I'll
+update the Fixes tag to reference that conversion and send this fix standalone in v2
+while holding patch 2/2." This file does exactly that. The code is the same as in v1.
+
+Everything you need is in this file: the steps, and at the very end a block of
+base64 text (the "bundle") with the patch and the notes for reviewers.
+
+
+HARD RULES (break none of these, ever)
+--------------------------------------
+R1. Never add a Signed-off-by line. Never run "git commit -s",
+    "git commit --signoff", "git am -s" or "git format-patch -s". Linux kernel
+    rules (Documentation/process/coding-assistants.rst) forbid AI agents from
+    adding Signed-off-by; only the human may certify it.
+R2. Never send email by any means. Never run "b4" (only "b4 --version" is
+    allowed), "git send-email", "mail" or "sendmail". Never answer an email.
+R3. Never change the code, the commit message or the notes. Never resolve a
+    conflict by hand. Never run "git rebase".
+R4. Never push, post or upload anything anywhere.
+R5. Work only inside the folder ~/xe-tlb-timeout. The only exception is STEP 3, which
+    may add a git work tree to a kernel folder that is already there.
+R6. Never use "sudo". If a tool or package is missing, STOP and tell the human.
+R7. Never print a password. When you list git settings, filter out every line
+    that contains "pass".
+R8. After every command, show the human the full output.
+R9. When a step says STOP, stop immediately, tell the human exactly what happened
+    (paste the output), and wait. If anything differs from what a step says to
+    expect, STOP.
+R10. Shell variables may not survive between your commands, so always use the
+    full paths written below.
+
+
+STEP 0. Ask the human, and wait for the answer
+----------------------------------------------
+  "Did you, or another agent of yours, already send v2 of 'drm/xe: Re-arm TLB
+  invalidation timeout on timeout_wq'? Did a person (not a machine) answer v1?"
+If one answer is yes, STOP and tell the human to show you that mail first.
+
+
+STEP 1. Check the machine
+-------------------------
+Run:
+    uname -sm
+    for t in git make gcc flex bison bc perl sha256sum base64 tar gzip sed; do command -v "$t" >/dev/null || echo "MISSING: $t"; done
+    git config user.name
+    git config user.email
+    command -v b4 && b4 --version
+Expected: "Linux x86_64", no line with MISSING, the name and email which the human
+uses for kernel patches, and a b4 version. Else STOP.
+
+
+STEP 2. Unpack the bundle
+-------------------------
+Find this instructions file on disk. If the human uploaded it or pasted it, your
+tool may have saved it as a file (look in your uploads folder); if you cannot find
+it, ask the human for its path. Then run, with INSTRUCTIONS_FILE replaced by that
+full path:
+    mkdir -p ~/xe-tlb-timeout/files
+    sed -n '/^-----BEGIN XE-TLB-TIMEOUT BUNDLE-----$/,/^-----END XE-TLB-TIMEOUT BUNDLE-----$/p' INSTRUCTIONS_FILE | sed '1d;$d' | base64 -d -i > ~/xe-tlb-timeout/bundle.tgz && sha256sum ~/xe-tlb-timeout/bundle.tgz
+Expected hash:
+    1ce2d6ed2142b928b35805d9c6c9766820e0c798fa7860abb42c98925eaff272
+If it differs, STOP and ask the human for this file as a file.
+
+Run:
+    tar -xzf ~/xe-tlb-timeout/bundle.tgz -C ~/xe-tlb-timeout/files && cd ~/xe-tlb-timeout/files && sha256sum *
+Expected exactly these lines:
+    b3ca6292e5d6a3435269c57d9c8c66000bd321c650fb197cea490246666d6ba6  cover.txt
+    6ab5becac5f09438c1fb3a02d4d1456aa34b6719d65433f1302f0df2249e8823  v2-0001-drm-xe-Re-arm-TLB-invalidation-timeout-on-timeout.patch
+If they differ, STOP.
+
+
+STEP 3. Get the xe kernel source
+--------------------------------
+Run:
+    ls -d ~/xe-pagefault/kernel ~/xe-userptr/kernel 2>/dev/null
+If it prints a path, a kernel tree from an earlier patch is there. Take the first
+path, call it OLDTREE, and run:
+    cd OLDTREE && git fetch origin drm-xe-next && git worktree add -b tlb-timeout-v2 ~/xe-tlb-timeout/kernel origin/drm-xe-next
+If it prints nothing, download the tree (large, 10 to 60 minutes):
+    cd ~/xe-tlb-timeout && git clone --shallow-since=2026-01-01 --single-branch --branch drm-xe-next https://gitlab.freedesktop.org/drm/xe/kernel.git kernel
+    cd ~/xe-tlb-timeout/kernel && git switch -c tlb-timeout-v2 origin/drm-xe-next
+If any command fails, STOP.
+
+
+STEP 4. Make sure nobody fixed this since
+-----------------------------------------
+Run:
+    cd ~/xe-tlb-timeout/kernel && git grep -n -c 'mod_delayed_work(system_wq, &tlb_inval->fence_tdr' HEAD -- drivers/gpu/drm/xe/xe_tlb_inval.c
+Expected:
+    HEAD:drivers/gpu/drm/xe/xe_tlb_inval.c:1
+If it differs, STOP and tell the human: "This code has changed. Somebody may have
+fixed it already."
+
+
+STEP 5. Apply the patch
+-----------------------
+Run:
+    cd ~/xe-tlb-timeout/kernel && git am ~/xe-tlb-timeout/files/v2-0001-drm-xe-Re-arm-TLB-invalidation-timeout-on-timeout.patch
+If it fails, run "git am --abort" in ~/xe-tlb-timeout/kernel and STOP.
+The patch file has a placeholder author ("REPLACE ME"). Replace it with the human's
+git identity (this is NOT a sign-off). Run:
+    cd ~/xe-tlb-timeout/kernel && git commit --amend --reset-author --no-edit
+    cd ~/xe-tlb-timeout/kernel && git log -1 --format='author: %an <%ae>'
+    cd ~/xe-tlb-timeout/kernel && git log -1 --format=%B | grep -c '^Signed-off-by:'
+    cd ~/xe-tlb-timeout/kernel && git diff --stat HEAD~1 HEAD | tail -1
+Expected: the name and email from STEP 1; then 0 (grep ends with status 1 here,
+that is normal); then
+    1 file changed, 1 insertion(+), 1 deletion(-)
+Else STOP.
+
+
+STEP 6. Build the changed file with warnings as errors
+------------------------------------------------------
+Run these one at a time (first build 1 to 30 minutes):
+    cd ~/xe-tlb-timeout/kernel && make -s O=../kbuild defconfig
+    cd ~/xe-tlb-timeout/kernel && ./scripts/config --file ../kbuild/.config -e DRM -e DRM_XE -e PCI_IOV -e DRM_XE_DEBUG -e EXPERT -e WERROR
+    cd ~/xe-tlb-timeout/kernel && make -s O=../kbuild olddefconfig
+    cd ~/xe-tlb-timeout/kernel && make -s O=../kbuild -j"$(nproc)" W=1 drivers/gpu/drm/xe/xe_tlb_inval.o; echo "exit status: $?"
+Expected: no warnings, no errors, "exit status: 0". If a program or header is
+missing, or it fails for another reason, STOP and show the error.
+
+
+STEP 7. Run the kernel style checker before signing
+---------------------------------------------------
+Run:
+    cd ~/xe-tlb-timeout/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: exactly one problem, "ERROR: Missing Signed-off-by: line(s)", and a line
+that starts with
+    total: 1 errors, 0 warnings, 0 checks
+That one error is expected; the human fixes it by signing. Anything else: STOP.
+
+
+CHECKPOINT A. STOP and report to the human
+------------------------------------------
+Tell the human:
+  1. The git identity from STEP 1. Ask: "Is this right?"
+  2. That STEP 4 (not fixed yet), 5 (apply), 6 (build) and 7 (style) passed.
+  3. The notes for reviewers: cat ~/xe-tlb-timeout/files/cover.txt
+  4. Ask the human to read the patch they are about to certify:
+         cd ~/xe-tlb-timeout/kernel && git log -1 -p
+     and, only if they agree with it and can explain it, to sign it by typing
+     themselves:
+         cd ~/xe-tlb-timeout/kernel && git commit --amend -s --no-edit
+     and to reply "signed".
+Wait. Do not continue until the human replies "signed". Then run:
+    cd ~/xe-tlb-timeout/kernel && git log -1 --format=%B | grep -v '^$' | tail -1
+    cd ~/xe-tlb-timeout/kernel && ./scripts/checkpatch.pl --strict -g HEAD
+Expected: one "Signed-off-by: NAME <EMAIL>" line with the human's name, and
+"total: 0 errors, 0 warnings, 0 checks". Else STOP.
+
+
+CHECKPOINT B. The human runs every b4 command
+---------------------------------------------
+You run no b4 command (R2). Give the human these commands to run themselves, one at
+a time (the GIT_EDITOR part copies the notes into b4 without opening an editor):
+    cd ~/xe-tlb-timeout/kernel
+    b4 prep -e origin/drm-xe-next
+    b4 prep --force-revision 2
+    GIT_EDITOR="cp $HOME/xe-tlb-timeout/files/cover.txt" b4 prep --edit-cover
+    b4 prep --auto-to-cc
+    b4 prep --check
+    b4 send --dry-run
+The last command sends nothing. Ask the human to paste its full output. Check:
+  - the subject starts with "[PATCH v2]" and names this patch;
+  - "To:" contains matthew.brost@intel.com and rodrigo.vivi@intel.com;
+  - "Cc:" contains intel-xe@lists.freedesktop.org;
+  - exactly one "Signed-off-by:" line in the whole message;
+  - the notes from cover.txt stand below a line that is only "---";
+  - "DRYRUN: Would have sent 1 messages".
+If anything differs, or b4 printed an error, STOP. Else tell the human: "It looks
+right. Send it yourself with:  cd ~/xe-tlb-timeout/kernel && b4 send"
+Afterwards build the link https://lore.kernel.org/intel-xe/MESSAGE_ID/ from the
+Message-ID (without < and >) and give it to the human. You are done.
+
+
+FACTS (for reference only, do not act on them)
+----------------------------------------------
+- Checked on 2026-12-24: applies to drm-xe-next 98209c0af1b6, xe_tlb_inval.o builds
+  with W=1 and CONFIG_WERROR, checkpatch reports only the missing Signed-off-by, and
+  a b4 dry run with a test identity gave the right mail.
+- Commit a3753a331989 moved the other callers to timeout_wq and missed this one
+  (checked: that commit still has system_wq in xe_tlb_inval_reset_timeout()).
+- Patch 2/2 of v1 is NOT part of this. The human asked a question about it on the list
+  (2026-12-22) and nobody has answered yet.
+
+
+BUNDLE (base64 of a .tgz; used only by STEP 2)
+-----BEGIN XE-TLB-TIMEOUT BUNDLE-----
+H4sIAAAAAAAC/+1WW2/bNhTOa/grDvowxLMpWxfbtbsWSRM3DZCmXeNdgGEQaJGyuUiiS1G+7PLf
+d0gnsd3LWgxbXqoPQSxRh4eH53znIxO1ENozK3Pw/6GD6EWR+0W8/9uJws6B3w39sNPrBG6834t6
+B9A5eABUpWEalzz4OsF13l6JIbwVlOkcxpfPQRYLlknOjFQFGJkLVRnYPsbLd4SczlgxFSXawiIY
+Egov5ApfDZsOIZFGgJkJSFSB5CqdG7UzHY6uWTmTN6qBE69F4bxLU4JaFh68YSaZQdAOQKWw8AHr
+sy6txUxl3MMZl7K4sQ4X/hBmxszLYbudKS28G6ELkXlKT9u6HXSCnh8EPk3lippsQt22qBalMFRp
+LjRd+LRDw6g7YaEY8LTrH09zJjMvUTn5Wuq/CCh2oE+RB3Ql6IYGFGlAd2lAb4tHt4/e3Nbpv+j/
+yA+7+/0f+L5f9/+D4IVWOSSRP0jSIArS7mMe8dBPJ1EYDlgU+MkgEBMRDvpB0unCK2zDazEHvw+d
+ztD9AVbMJ9YNisjozeXJ6QhejeA7LeYZS8RxLrxbJj0jZ8yg1IxnVQuCCM5EArZLodMfRv1htwtN
+SwdyXU1+E4kZwi9vTsanL1FgfoV/KVMrEU9NjN0fO2v8L00smM7WRw1AIUDFuvtGn+0IFKrL1NBn
+TiYEt65KFLAZM5CKIhGx4RpkiR60xBh+FxyW0sxwTuz0JV4qjWKEa7CCExxdCj4V96MtOwwCtXEN
+CoVSQ8KyDH9QTTHi+5C8BN5VokJdVZrkistU4vM2gr3NentTb+O4/WyXdEtwspyJAhicBy+BJTfA
+tJYLdOrCx6zGF1c/nlxenJ2ML15fxdej769e3w21YM7KUpSkXJdG5DZNssAnhqJMTlKD8ZcVKjcr
+rOfWTpy6KpyAbyfa/SdoaC8fGZuTDxLnIUsw25kt0dZRKacFy4COxhdIMTdewkSkKP6Eq/jOC+Yd
+JXyOk/HzZqm5qbTAfXOxSNCaV/kccsk3x0ELFlJlSKRiSuy5tVPWO5cgVnPk5IZsXCVVjscWfse3
+OMbE7/jF4MktTW2BPsWv3B1zezXjqhAxHqw8u+fOjcBu20nAe4Q7H4MLr8QSXCl37GLWPiSCZbuR
+WQYVFtBmPhG4nMjY2rIbc44GmlkqYgKwLh+xiMt1kRw1ngBWXHM8qbEnGfZTMbW03a6X4thRg2B3
+ZCI1UBWJuypwQOcCwxzP8NOkmsKSYWlVheWZrHEXjFtXm2sDF65sM7QolMEKI2dRT7TiVeKSTmYY
+w5Khw/2GUc7rpJKZ2STop6d+C05fX724OI/P3r6Kfx49zV37kb3B+Gz0/Ifzp2tbsdXjXtyLNtML
+61DbTZabpnXxuQ3dRUc20VWFpSxuzR2LzjYXZcnQcIkbt8lKzV3ZZiLDqlrlxVyfXBDcsd08tpfE
+06gwmCZ3nxoCC/vdkIWhP3g8gKNHWxl04mrLaW9J28Zy7j/KuUd42aKUYCDSXsra03nV3rhrv6c5
+f0IATbT0IZXZ3XZ5C9+x34W2LXDUbNh35Idwr7RBCMpTCpROpQHW/vwqk8/bEFlwsQI/5eEgCiOe
+dITn9YM06U3wZRCk4LuLhd3Yl6xJms3mF617fAw06PVbfWhufnCgtM2fwEJJ/k9KWxpdJfstCN/e
+PzYI/EHgMFPJDRfz2OqpNjHSgR99s1O1uSgsIWJr13hCgNBDlP/9hr2veQt2p95rRYs0P5z0UWZ8
+0gEcHh7ukknNy+0853frsGHj/MuGSoEEXhR6HUIOatSoUaNGjRo1atSoUaNGjRo1atSoUaNGjRo1
+ajw0/gaXFgPTACgAAA==
+-----END XE-TLB-TIMEOUT BUNDLE-----

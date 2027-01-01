@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 16:08:46 +0000
+Subject: [PATCH 1/6] drm/xe/madvise: Flush the TLB for everything that gets
+ zapped
+
+madvise for a part of a BO zaps the PTEs of the whole VMA, but only flushes
+the TLB for the requested range. Since tile_invalidated is set, eviction
+skips the flush as well, and the GPU can write to freed pages.
+
+Fix this by flushing the TLB for all zapped VMAs.
+
+Reproduced with the driver code on UML and a simple GPU model, not on real
+HW. Found and written with an AI assistant (Claude Code).
+
+Fixes: ada7486c5668 ("drm/xe: Implement madvise ioctl for xe")
+---
+ drivers/gpu/drm/xe/xe_vm_madvise.c | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_vm_madvise.c b/drivers/gpu/drm/xe/xe_vm_madvise.c
+index 1b4ff2103..82fc30489 100644
+--- a/drivers/gpu/drm/xe/xe_vm_madvise.c
++++ b/drivers/gpu/drm/xe/xe_vm_madvise.c
+@@ -273,8 +273,10 @@ static const madvise_func madvise_funcs[] = {
+ 	[DRM_XE_VMA_ATTR_PURGEABLE_STATE] = madvise_purgeable,
+ };
+ 
+-static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 start, u64 end)
++/* VMAs with a BO are always zapped as a whole, extend @start and @end to that */
++static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 *start, u64 *end)
+ {
++	u64 zap_start = *start, zap_end = *end;
+ 	struct drm_gpuva *gpuva;
+ 	struct xe_tile *tile;
+ 	u8 id, tile_mask = 0;
+@@ -286,7 +288,7 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 start, u64 end)
+ 				  false, MAX_SCHEDULE_TIMEOUT) <= 0)
+ 		XE_WARN_ON(1);
+ 
+-	drm_gpuvm_for_each_va_range(gpuva, &vm->gpuvm, start, end) {
++	drm_gpuvm_for_each_va_range(gpuva, &vm->gpuvm, *start, *end) {
+ 		struct xe_vma *vma = gpuva_to_vma(gpuva);
+ 
+ 		if (vma->skip_invalidation || xe_vma_is_null(vma))
+@@ -300,6 +302,8 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 start, u64 end)
+ 			for_each_tile(tile, vm->xe, id) {
+ 				if (xe_pt_zap_ptes(tile, vma)) {
+ 					tile_mask |= BIT(id);
++					zap_start = min(zap_start, xe_vma_start(vma));
++					zap_end = max(zap_end, xe_vma_end(vma));
+ 
+ 					/*
+ 					 * WRITE_ONCE pairs with READ_ONCE
+@@ -312,12 +316,15 @@ static u8 xe_zap_ptes_in_madvise_range(struct xe_vm *vm, u64 start, u64 end)
+ 		}
+ 	}
+ 
++	*start = zap_start;
++	*end = zap_end;
++
+ 	return tile_mask;
+ }
+ 
+ static int xe_vm_invalidate_madvise_range(struct xe_vm *vm, u64 start, u64 end)
+ {
+-	u8 tile_mask = xe_zap_ptes_in_madvise_range(vm, start, end);
++	u8 tile_mask = xe_zap_ptes_in_madvise_range(vm, &start, &end);
+ 	struct xe_tlb_inval_batch batch;
+ 	int err;
+ 

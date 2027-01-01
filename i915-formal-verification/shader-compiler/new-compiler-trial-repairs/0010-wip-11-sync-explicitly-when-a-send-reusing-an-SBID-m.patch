@@ -1,0 +1,75 @@
+From b8c94c29b850f2e3f30ceb013487165008de730b Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 22:53:52 +0000
+Subject: [TRIAL] wip 11: sync explicitly when a send reusing an SBID may
+ be shot down
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_lower_scoreboard.c | 26 ++++++++++++++++---
+ 1 file changed, 23 insertions(+), 3 deletions(-)
+
+diff --git a/src/intel/compiler/jay/jay_lower_scoreboard.c b/src/intel/compiler/jay/jay_lower_scoreboard.c
+index e0c3d25..dcb5f0d 100644
+--- a/src/intel/compiler/jay/jay_lower_scoreboard.c
++++ b/src/intel/compiler/jay/jay_lower_scoreboard.c
+@@ -268,6 +268,16 @@ sync_sbids(jay_builder *b, uint32_t mask, gen_sbid_mode mode)
+    }
+ }
+ 
++/*
++ * The hardware drops a SEND if none of its lanes are enabled ("shot down"). It
++ * then neither waits for its SBID nor takes it.
++ */
++static inline bool
++jay_inst_may_be_shot_down(const jay_inst *I)
++{
++   return I->predication || I->simd_split;
++}
++
+ static inline bool
+ jay_inst_has_sbid(const struct intel_device_info *devinfo, const jay_inst *I)
+ {
+@@ -322,6 +332,7 @@ lower_sbid_local(jay_function *func,
+    jay_foreach_inst_in_block_safe(block, I) {
+       jay_builder b = jay_init_builder(func, jay_before_inst(I));
+       uint32_t sync_src = 0, sync_dst = 0;
++      uint32_t explicit_src = 0, explicit_dst = 0;
+ 
+       /* Read-after-write */
+       jay_foreach_src(I, s) {
+@@ -395,7 +406,16 @@ lower_sbid_local(jay_function *func,
+             }
+          }
+ 
+-         /* SBID.set implies SBID.dst (which implies SBID.src), so elide */
++         /* SBID.set implies SBID.dst (which implies SBID.src), so elide. That is
++          * not true if we get shot down. We forget about the previous owner of
++          * the SBID here, so in that case we need to wait for it explicitly.
++          */
++         if (jay_inst_may_be_shot_down(I)) {
++            explicit_dst = (busy_dst | sync_dst) & BITFIELD_BIT(sbid);
++            explicit_src =
++               (busy_src | sync_src) & ~explicit_dst & BITFIELD_BIT(sbid);
++         }
++
+          sync_dst &= ~BITFIELD_BIT(sbid);
+          sync_src &= ~BITFIELD_BIT(sbid);
+          busy_dst |= BITFIELD_BIT(sbid);
+@@ -442,8 +462,8 @@ lower_sbid_local(jay_function *func,
+       b.cursor = jay_before_inst(I);
+       assert(((sync_dst & sync_src) == 0) && "by construction");
+ 
+-      sync_sbids(&b, sync_dst, GEN_SBID_DST);
+-      sync_sbids(&b, sync_src, GEN_SBID_SRC);
++      sync_sbids(&b, sync_dst | explicit_dst, GEN_SBID_DST);
++      sync_sbids(&b, sync_src | explicit_src, GEN_SBID_SRC);
+ 
+       /* Convert all memory volatile SENDs to SENDCs if we have a pending thread
+        * dependency check. This can lead to some unnecessary SENDCs, but it
+-- 
+2.43.0
+

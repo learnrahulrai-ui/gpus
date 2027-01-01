@@ -1,0 +1,229 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 17:17:58 +0000
+Subject: [PATCH 1/2] cgroup/dmem: Don't store the calculated protection in the
+ pools
+
+dmem_cgroup_calculate_protection() stores the effective protection in the
+pool. Since commit 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor
+and evictee as limit pool") it depends on the evictor, so parallel
+evictions race and buffers protected by dmem.min can get evicted.
+
+Fix this by adding page_counter_effective_protection(), which returns the
+values instead of storing them. It walks only the ancestors, not all
+cgroups: with 1000 cgroups, a check takes 0.2 us instead of 25 us on QEMU.
+
+On Renoir, with 12 processes allocating in parallel for 25 seconds, buffers
+below dmem.min passed dmem_cgroup_state_evict_valuable() 17 and 38 times in
+two runs, and never with this series (about 600000 allocations per run).
+
+Found and written with an AI assistant (Claude Code).
+
+Fixes: 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and evictee as limit pool")
+Cc: <stable@vger.kernel.org> # v7.3+
+---
+ include/linux/page_counter.h |  5 +++
+ kernel/cgroup/dmem.c         | 60 +++++++-----------------------------
+ mm/page_counter.c            | 58 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 74 insertions(+), 49 deletions(-)
+
+diff --git a/include/linux/page_counter.h b/include/linux/page_counter.h
+index 2baf7a2b2..c89b17e64 100644
+--- a/include/linux/page_counter.h
++++ b/include/linux/page_counter.h
+@@ -104,6 +104,11 @@ static inline void page_counter_reset_watermark(struct page_counter *counter)
+ void page_counter_calculate_protection(struct page_counter *root,
+ 				       struct page_counter *counter,
+ 				       bool recursive_protection);
++void page_counter_effective_protection(struct page_counter *root,
++				       struct page_counter *counter,
++				       bool recursive_protection,
++				       unsigned long *min, unsigned long *low,
++				       unsigned long *usage);
+ #else
+ static inline void page_counter_calculate_protection(struct page_counter *root,
+ 						     struct page_counter *counter,
+diff --git a/kernel/cgroup/dmem.c b/kernel/cgroup/dmem.c
+index ad143f45d..fc3ddd879 100644
+--- a/kernel/cgroup/dmem.c
++++ b/kernel/cgroup/dmem.c
+@@ -303,41 +303,6 @@ static struct dmem_cgroup_pool_state *pool_parent(struct dmem_cgroup_pool_state
+ 	return container_of(pool->cnt.parent, typeof(*pool), cnt);
+ }
+ 
+-static void
+-dmem_cgroup_calculate_protection(struct dmem_cgroup_pool_state *limit_pool,
+-				 struct dmem_cgroup_pool_state *test_pool)
+-{
+-	struct page_counter *climit;
+-	struct cgroup_subsys_state *css;
+-	struct dmemcg_state *dmemcg_iter;
+-	struct dmem_cgroup_pool_state *pool, *found_pool;
+-
+-	climit = &limit_pool->cnt;
+-
+-	rcu_read_lock();
+-
+-	css_for_each_descendant_pre(css, &limit_pool->cs->css) {
+-		dmemcg_iter = container_of(css, struct dmemcg_state, css);
+-		found_pool = NULL;
+-
+-		list_for_each_entry_rcu(pool, &dmemcg_iter->pools, css_node) {
+-			if (pool->region == limit_pool->region) {
+-				found_pool = pool;
+-				break;
+-			}
+-		}
+-		if (!found_pool)
+-			continue;
+-
+-		page_counter_calculate_protection(
+-			climit, &found_pool->cnt, true);
+-
+-		if (found_pool == test_pool)
+-			break;
+-	}
+-	rcu_read_unlock();
+-}
+-
+ /**
+  * dmem_cgroup_state_evict_valuable() - Check if we should evict from test_pool
+  * @limit_pool: The pool for which we hit limits
+@@ -357,8 +322,7 @@ bool dmem_cgroup_state_evict_valuable(struct dmem_cgroup_pool_state *limit_pool,
+ 				      bool ignore_low, bool *ret_hit_low)
+ {
+ 	struct dmem_cgroup_pool_state *pool = test_pool;
+-	struct page_counter *ctest;
+-	u64 used, min, low;
++	unsigned long used, min, low;
+ 
+ 	/* Can always evict from current pool, despite limits */
+ 	if (limit_pool == test_pool)
+@@ -379,18 +343,12 @@ bool dmem_cgroup_state_evict_valuable(struct dmem_cgroup_pool_state *limit_pool,
+ 			{}
+ 	}
+ 
+-	ctest = &test_pool->cnt;
+-
+-	dmem_cgroup_calculate_protection(limit_pool, test_pool);
+-
+-	used = page_counter_read(ctest);
+-	min = READ_ONCE(ctest->emin);
+-
++	page_counter_effective_protection(&limit_pool->cnt, &test_pool->cnt, true,
++					  &min, &low, &used);
+ 	if (used <= min)
+ 		return false;
+ 
+ 	if (!ignore_low) {
+-		low = READ_ONCE(ctest->elow);
+ 		if (used > low)
+ 			return true;
+ 
+@@ -765,6 +723,8 @@ EXPORT_SYMBOL_GPL(dmem_cgroup_try_charge);
+ bool dmem_cgroup_below_min(struct dmem_cgroup_pool_state *root,
+ 			   struct dmem_cgroup_pool_state *test)
+ {
++	unsigned long used, min, low;
++
+ 	if (root == test || !pool_parent(test))
+ 		return false;
+ 
+@@ -780,8 +740,8 @@ bool dmem_cgroup_below_min(struct dmem_cgroup_pool_state *root,
+ 	 * does not traverse the cgroup tree, so we need to recalculate effective protection
+ 	 * here.
+ 	 */
+-	dmem_cgroup_calculate_protection(root, test);
+-	return page_counter_read(&test->cnt) <= READ_ONCE(test->cnt.emin);
++	page_counter_effective_protection(&root->cnt, &test->cnt, true, &min, &low, &used);
++	return used <= min;
+ }
+ EXPORT_SYMBOL_GPL(dmem_cgroup_below_min);
+ 
+@@ -796,6 +756,8 @@ EXPORT_SYMBOL_GPL(dmem_cgroup_below_min);
+ bool dmem_cgroup_below_low(struct dmem_cgroup_pool_state *root,
+ 			   struct dmem_cgroup_pool_state *test)
+ {
++	unsigned long used, min, low;
++
+ 	if (root == test || !pool_parent(test))
+ 		return false;
+ 
+@@ -811,8 +773,8 @@ bool dmem_cgroup_below_low(struct dmem_cgroup_pool_state *root,
+ 	 * does not traverse the cgroup tree, so we need to recalculate effective protection
+ 	 * here.
+ 	 */
+-	dmem_cgroup_calculate_protection(root, test);
+-	return page_counter_read(&test->cnt) <= READ_ONCE(test->cnt.elow);
++	page_counter_effective_protection(&root->cnt, &test->cnt, true, &min, &low, &used);
++	return used <= low;
+ }
+ EXPORT_SYMBOL_GPL(dmem_cgroup_below_low);
+ 
+diff --git a/mm/page_counter.c b/mm/page_counter.c
+index 529346083..15866a2f7 100644
+--- a/mm/page_counter.c
++++ b/mm/page_counter.c
+@@ -491,4 +491,62 @@ void page_counter_calculate_protection(struct page_counter *root,
+ 			atomic_long_read(&parent->children_low_usage),
+ 			recursive_protection));
+ }
++
++/**
++ * page_counter_effective_protection - calculate the protection of one counter
++ * @root: the top ancestor of the sub-tree being checked
++ * @counter: the page_counter to check, @root or a descendant of it
++ * @recursive_protection: Whether to use memory_recursiveprot behavior.
++ * @min: returns the effective min protection of @counter below @root
++ * @low: returns the effective low protection of @counter below @root
++ * @usage: returns the usage of @counter which @min and @low are valid for
++ *
++ * Unlike page_counter_calculate_protection(), this function looks only at the
++ * path from @root to @counter, and doesn't store the result in the counters.
++ * It is meant for isolated queries, which can run in parallel with different
++ * roots.
++ */
++void page_counter_effective_protection(struct page_counter *root,
++				       struct page_counter *counter,
++				       bool recursive_protection,
++				       unsigned long *min, unsigned long *low,
++				       unsigned long *usage)
++{
++	struct page_counter *parent, *child;
++	unsigned long parent_usage, siblings;
++
++	*min = 0;
++	*low = 0;
++	*usage = page_counter_read(root);
++
++	for (parent = root; parent != counter; parent = child) {
++		/* Go down one level on the path from @root to @counter. */
++		child = counter;
++		while (child->parent != parent)
++			child = child->parent;
++
++		/*
++		 * Read each usage only once. Shares of the parent's protection
++		 * depend on it, and it can change at any time.
++		 */
++		parent_usage = *usage;
++		*usage = page_counter_read(child);
++
++		if (parent == root) {
++			*min = READ_ONCE(child->min);
++			*low = READ_ONCE(child->low);
++			continue;
++		}
++
++		siblings = atomic_long_read(&parent->children_min_usage);
++		*min = effective_protection(*usage, parent_usage,
++					    READ_ONCE(child->min), *min,
++					    siblings, recursive_protection);
++
++		siblings = atomic_long_read(&parent->children_low_usage);
++		*low = effective_protection(*usage, parent_usage,
++					    READ_ONCE(child->low), *low,
++					    siblings, recursive_protection);
++	}
++}
+ #endif /* CONFIG_MEMCG || CONFIG_CGROUP_DMEM */

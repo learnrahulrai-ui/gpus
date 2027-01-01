@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 16:08:49 +0000
+Subject: [PATCH 4/6] drm/gpuvm: Don't split DRM_GPUVA_SPARSE mappings for
+ madvise
+
+madvise splits a sparse mapping without updating the page tables.
+tile_present is not set for the new VMA, so its PTEs are not removed on
+unmap. If a BO is mapped there later in fault mode, the GPU still uses the
+old PTEs: reads return zero and writes are dropped.
+
+Don't split sparse mappings, the attributes have no effect on them. xe is
+the only user of this function.
+
+Reproduced with the driver code on UML and a simple GPU model, not on real
+HW. Found and written with an AI assistant (Claude Code).
+
+Fixes: baf1638c0956 ("drm/gpuvm: Introduce drm_gpuvm_madvise_ops_create")
+---
+ drivers/gpu/drm/drm_gpuvm.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/drm_gpuvm.c b/drivers/gpu/drm/drm_gpuvm.c
+index 027773266..dc2d375a4 100644
+--- a/drivers/gpu/drm/drm_gpuvm.c
++++ b/drivers/gpu/drm/drm_gpuvm.c
+@@ -2854,7 +2854,8 @@ __drm_gpuvm_sm_map(struct drm_gpuvm *gpuvm,
+ 		u64 end = addr + range;
+ 		bool merge = !!va->gem.obj;
+ 
+-		if (madvise && obj)
++		/* A sparse mapping has PTEs, but no memory behind it */
++		if (madvise && (obj || va->flags & DRM_GPUVA_SPARSE))
+ 			continue;
+ 
+ 		if (addr == req_addr) {
+@@ -3438,6 +3439,7 @@ EXPORT_SYMBOL_GPL(drm_gpuvm_sm_map_ops_create);
+  *
+  * This function creates a list of operations to perform splitting
+  * of existent mapping(s) at start or end, based on the request map.
++ * Mappings with a GEM object, or with %DRM_GPUVA_SPARSE set, are not split.
+  *
+  * The list can be iterated with &drm_gpuva_for_each_op and must be processed
+  * in the given order. It can contain map and remap operations, but it

@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Sat, 19 Dec 2026 14:44:32 +0000
+Subject: [PATCH] drm/xe/guc: Return G2H credits when the CT is stopped
+
+Stopping the CT clears g2h_outstanding, but leaks the G2H credits reserved
+for it. xe_guc_ct_enable() resets them, xe_guc_ct_restart() doesn't. After
+some VF migrations with G2H in flight there are not enough credits left,
+guc_ct_send_locked() retries forever with ct->lock held, and a GT reset
+gets stuck on that lock.
+
+Fix this by returning all credits when g2h_outstanding is cleared.
+
+Compile tested only. Found and written with an AI assistant (Claude Code).
+
+Fixes: 16b6dd1a906f ("drm/xe/vf: Start CTs before resfix VF post migration recovery")
+---
+ drivers/gpu/drm/xe/xe_guc_ct.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/drivers/gpu/drm/xe/xe_guc_ct.c b/drivers/gpu/drm/xe/xe_guc_ct.c
+index 121955ac4..7b185aaa9 100644
+--- a/drivers/gpu/drm/xe/xe_guc_ct.c
++++ b/drivers/gpu/drm/xe/xe_guc_ct.c
+@@ -641,6 +641,10 @@ static void guc_ct_change_state(struct xe_guc_ct *ct,
+ 		xe_pm_runtime_put(ct_to_xe(ct));
+ 	ct->g2h_outstanding = 0;
+ 
++	/* xe_guc_ct_restart() keeps the CTB state, so return the credits here */
++	ct->ctbs.g2h.info.space = CIRC_SPACE(0, 0, CTB_G2H_BUFFER_DWORDS) -
++				  G2H_ROOM_BUFFER_DWORDS;
++
+ 	/*
+ 	 * WRITE_ONCE pairs with READ_ONCEs in xe_guc_ct_initialized and
+ 	 * xe_guc_ct_enabled.

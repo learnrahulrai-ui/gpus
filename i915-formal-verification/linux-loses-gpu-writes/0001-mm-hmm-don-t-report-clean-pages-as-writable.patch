@@ -1,0 +1,124 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Fri, 1 Jan 2027 21:32:02 +0000
+Subject: [PATCH] mm/hmm: don't report clean pages as writable
+
+hmm_range_fault() reports a page as writable if its page table entry is
+writable, and the driver lets the device write. But nobody marks the
+page dirty then. Reclaim takes it for clean and drops it, together with
+what the device wrote.
+
+Writable but clean entries are common: shared memory that the CPU has
+only read, or anonymous memory after a read from swap or after
+MADV_FREE. The loss is silent. Shared memory becomes zero, and anonymous
+memory gets its old content back from swap.
+
+Tested with test_hmm on v7.4, in a cgroup with memory.max=64M: a device
+writes 32M of shared memory that the CPU has read before. After the
+process has used another 56M, 79% of these pages are zero.
+
+Only RDMA marks the pages itself, in ib_umem_odp_unmap_dma_pages().
+amdgpu did until commit 899fbde14646 ("drm/amdgpu: replace
+get_user_pages with HMM mirror helpers"). amdkfd, nouveau, drm_gpusvm
+and mshv don't. With mshv, it is the RAM of a virtual machine that gets
+lost.
+
+Report a page as writable only if its entry is dirty, too. If a driver
+asks for write access, HMM then triggers a write fault, which sets the
+dirty bit. Nobody clears it without invalidating the device mapping
+first.
+
+Commit eab5586b105f ("mm/migrate_device: mark folios leaving device
+memory dirty") fixed the same problem for device memory.
+
+Found and written with an AI assistant (Claude Code).
+
+Fixes: 74eee180b935 ("mm/hmm/mirror: device page fault handler")
+Cc: <stable@vger.kernel.org>
+Cc: David Hildenbrand <david@kernel.org>
+Cc: Alistair Popple <apopple@nvidia.com>
+Cc: Matthew Brost <matthew.brost@intel.com>
+Cc: Felix Kuehling <Felix.Kuehling@amd.com>
+Cc: dri-devel@lists.freedesktop.org
+Cc: linux-hyperv@vger.kernel.org
+---
+ Documentation/mm/hmm.rst |  9 ++++++++-
+ mm/hmm.c                 | 22 +++++++++++++++++-----
+ 2 files changed, 25 insertions(+), 6 deletions(-)
+
+diff --git a/Documentation/mm/hmm.rst b/Documentation/mm/hmm.rst
+index fc1b8dc19825..dd102e63fbbe 100644
+--- a/Documentation/mm/hmm.rst
++++ b/Documentation/mm/hmm.rst
+@@ -271,7 +271,14 @@ will call handle_mm_fault().
+ 
+ After the HMM range fault helper completes the flag bits are set to the
+ current state of the page tables, ie HMM_PFN_VALID | HMM_PFN_WRITE will be
+-set if the page is writable.
++set if the page is writable and dirty.
++
++A device that writes to a page doesn't set the dirty bit in the CPU page table,
++and reclaim drops a clean page without saving it. So HMM doesn't report a clean
++page as writable. If the driver asks for write permission, HMM calls
++handle_mm_fault() for such a page, which sets the dirty bit. The bit stays set
++until the driver gets an invalidation for the page. The driver must not write to
++a page that was returned without HMM_PFN_WRITE.
+ 
+ 
+ Represent and manage device memory from core kernel point of view
+diff --git a/mm/hmm.c b/mm/hmm.c
+index 4d4d176253d7..2a8e8f133628 100644
+--- a/mm/hmm.c
++++ b/mm/hmm.c
+@@ -191,14 +191,27 @@ static inline unsigned long hmm_pfn_flags_order(unsigned long order)
+ 	return order << HMM_PFN_ORDER_SHIFT;
+ }
+ 
++/*
++ * A CPU that writes through a writable page table entry sets its dirty bit. A
++ * device that mirrors the entry writes without touching it, so reclaim would
++ * take the page for clean and drop what the device wrote.
++ *
++ * So a device may only write if the entry is dirty already. If it isn't, a
++ * caller that wants to write triggers a write fault, which sets the dirty bit.
++ * Nobody clears it again without invalidating the device mapping first.
++ */
++static inline unsigned long hmm_pfn_access_flags(bool write, bool dirty)
++{
++	return write && dirty ? HMM_PFN_VALID | HMM_PFN_WRITE : HMM_PFN_VALID;
++}
++
+ #ifdef CONFIG_TRANSPARENT_HUGEPAGE
+ static inline unsigned long pmd_to_hmm_pfn_flags(struct hmm_range *range,
+ 						 pmd_t pmd)
+ {
+ 	if (pmd_protnone(pmd))
+ 		return 0;
+-	return (pmd_write(pmd) ? (HMM_PFN_VALID | HMM_PFN_WRITE) :
+-				 HMM_PFN_VALID) |
++	return hmm_pfn_access_flags(pmd_write(pmd), pmd_dirty(pmd)) |
+ 	       hmm_pfn_flags_order(PMD_SHIFT - PAGE_SHIFT);
+ }
+ 
+@@ -237,7 +250,7 @@ static inline unsigned long pte_to_hmm_pfn_flags(struct hmm_range *range,
+ {
+ 	if (pte_none(pte) || !pte_present(pte) || pte_protnone(pte))
+ 		return 0;
+-	return pte_write(pte) ? (HMM_PFN_VALID | HMM_PFN_WRITE) : HMM_PFN_VALID;
++	return hmm_pfn_access_flags(pte_write(pte), pte_dirty(pte));
+ }
+ 
+ static int hmm_vma_handle_pte(struct mm_walk *walk, unsigned long addr,
+@@ -485,8 +498,7 @@ static inline unsigned long pud_to_hmm_pfn_flags(struct hmm_range *range,
+ {
+ 	if (!pud_present(pud))
+ 		return 0;
+-	return (pud_write(pud) ? (HMM_PFN_VALID | HMM_PFN_WRITE) :
+-				 HMM_PFN_VALID) |
++	return hmm_pfn_access_flags(pud_write(pud), pud_dirty(pud)) |
+ 	       hmm_pfn_flags_order(PUD_SHIFT - PAGE_SHIFT);
+ }
+ 
+-- 
+2.43.0
+

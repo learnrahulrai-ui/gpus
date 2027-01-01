@@ -1,0 +1,12 @@
+// ptl WRONG seed 6011753 batch 6011700: simd16 WRONG first at output 4 byte 44: got 9c want 53, 12 bytes differ
+__attribute__((reqd_work_group_size(32,1,1))) __attribute__((intel_reqd_sub_group_size(16)))
+kernel void k(global const uint *a, global uint *r) {
+   uint lid = (uint)get_local_id(0);
+   ulong v2 = ((global const ulong *)a)[lid + 96u];
+   switch ((uint)v2 & 7u) {
+   case 3u:
+      v2 = upsample((uint)v2, ((global const uint *)a)[lid + 32u]);
+      break;
+   }
+   ((global ulong *)(r + 256))[lid] = v2;
+}

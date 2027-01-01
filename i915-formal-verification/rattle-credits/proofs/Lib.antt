@@ -1,0 +1,29 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from std.List use append-nil, append_assoc
+from native.List use get_elem?
+from std.Option use some
+from Rattle.credits.specs use sum
+
+-- Room set aside for two runs of replies adds up.
+pub sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+sum-append [] ys = grind
+sum-append (x ∷ xs) ys = grind (sum-append xs ys)
+
+-- Vec::pop's contract: the last element, and the list cut short by one.
+-- Popping the last pending reply takes exactly its room.
+pub sum-last : (xs : List ℕ) (i x : ℕ) → get_elem? xs i ≡ some x → suc i ≡ length xs
+    → sum xs ≡ sum (take i xs) + x
+sum-last [] _ _ found _ = absurd (grind only found)
+sum-last (y ∷ []) zero x found _ = grind only found
+sum-last (_ ∷ _ ∷ _) zero _ _ last = absurd (omega only last)
+sum-last (y ∷ rest) (suc i) x found last = grind (sum-last rest i x found (omega only last))
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc, sum-append, sum-last)

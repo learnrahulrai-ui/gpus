@@ -1,0 +1,212 @@
+From 45f579676dee93b1cded546d717098a3bdb474ab Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 07:51:16 +0000
+Subject: [PATCH] drm/xe/pagefault: Wake a worker which is asleep for a new
+ page fault
+
+All page fault workers pull from a single queue, so that a fault does
+not have to wait for an unrelated one. The wakeup, however, is addressed
+to a single worker: xe_pagefault_handler() queues the work item of worker
+current_pf_work++ % num_pf_work, whatever that worker is doing.
+
+A work item never runs on two threads at once. If the chosen worker is
+servicing a fault, queue_work() only marks its work item as pending, and
+it runs again once that fault is done. If the other workers have found
+the queue empty and returned, nobody else looks at the queue, and the new
+fault waits for the unrelated one although there is a worker which could
+service it:
+
+  IRQ                    worker 0           worker 1
+  fault A, wake 0
+                         service A
+  fault B, wake 1
+                         .                  service B
+                         .                  queue empty, return
+  fault C, wake 0
+                         .                  (asleep)
+                         A done
+                         service C
+
+With the default of two workers this happens to every other fault which
+arrives while one worker is busy and the other one is asleep. Servicing a
+fault can take long, when a large BO is migrated or a userptr is repinned
+for example, and the queue is shared by all VMs of the device, so C may
+well belong to another process than A.
+
+Faults which were chained but do not match the range which has been
+serviced are affected as well. They are put back into the queue without
+waking anybody, so the worker which puts them back services all of them,
+one after the other.
+
+Keep track of which workers are going to look at the queue again. Wake
+one which is not for a new fault, and let a worker which takes a fault
+and leaves others behind wake another one. If every worker is awake, no
+wakeup is needed, since each of them looks at the queue before it
+returns.
+
+The state can be seen in debugfs: for as long as A takes, pagefault_info
+shows a queued fault and a worker whose cache is invalid. In the second
+case parallel_pagefault_count does not go up, no matter how many workers
+there are.
+
+The problem was found by checking a TLA+ model of the wakeup logic with
+the TLC model checker. It was reproduced without a GPU by running
+xe_pagefault.c on the workqueues of a User Mode Linux kernel, with the
+functions which service a fault replaced by a sleep. With fault A held
+for three seconds, C is not serviced during that time while worker 1 is
+asleep. With this change C is serviced right away. It has not been tested
+on hardware.
+
+The model, the test, this change and this message were written with the
+help of an AI coding assistant (Claude Code, Anthropic).
+
+Fixes: 6c1004142270 ("drm/xe: Use a single page-fault queue with multiple workers")
+---
+ drivers/gpu/drm/xe/xe_device_types.h    |  2 -
+ drivers/gpu/drm/xe/xe_pagefault.c       | 53 ++++++++++++++++---------
+ drivers/gpu/drm/xe/xe_pagefault_types.h |  7 ++++
+ 3 files changed, 41 insertions(+), 21 deletions(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_device_types.h b/drivers/gpu/drm/xe/xe_device_types.h
+index 8c82dfc893a3..79a03f968a1f 100644
+--- a/drivers/gpu/drm/xe/xe_device_types.h
++++ b/drivers/gpu/drm/xe/xe_device_types.h
+@@ -336,8 +336,6 @@ struct xe_device {
+ 		struct xarray asid_to_vm;
+ 		/** @usm.next_asid: next ASID, used to cyclical alloc asids */
+ 		u32 next_asid;
+-		/** @usm.current_pf_work: current page fault work item */
+-		u32 current_pf_work;
+ 		/** @usm.lock: protects UM state */
+ 		struct rw_semaphore lock;
+ 		/** @usm.pagefault_wq: page fault work queue, unbound, high priority */
+diff --git a/drivers/gpu/drm/xe/xe_pagefault.c b/drivers/gpu/drm/xe/xe_pagefault.c
+index 162903db99cd..cb82fbc1633d 100644
+--- a/drivers/gpu/drm/xe/xe_pagefault.c
++++ b/drivers/gpu/drm/xe/xe_pagefault.c
+@@ -505,6 +505,29 @@ static bool xe_pagefault_queue_empty(struct xe_pagefault_queue *pf_queue)
+ 	return pf_queue->head == pf_queue->tail;
+ }
+ 
++/*
++ * Workers share the queue, but a wakeup is addressed to a single worker, and
++ * queueing the work of a worker which is servicing a fault does not run it
++ * until that fault is done. So wake a worker which is asleep. If there is none,
++ * every worker is going to look at the queue again and no wakeup is needed.
++ */
++static void xe_pagefault_wake_worker(struct xe_device *xe)
++{
++	struct xe_pagefault_work *pf_work = xe->usm.pf_workers;
++	int i;
++
++	lockdep_assert_held(&xe->usm.pf_queue.lock);
++
++	for (i = 0; i < xe->info.num_pf_work; ++i, ++pf_work) {
++		if (pf_work->awake)
++			continue;
++
++		pf_work->awake = true;
++		queue_work(xe->usm.pagefault_wq, &pf_work->work);
++		break;
++	}
++}
++
+ static bool xe_pagefault_queue_pop(struct xe_pagefault_queue *pf_queue,
+ 				   struct xe_pagefault **pf, int id)
+ {
+@@ -517,9 +540,13 @@ static bool xe_pagefault_queue_pop(struct xe_pagefault_queue *pf_queue,
+ 
+ 	guard(spinlock_irq)(&pf_queue->lock);
+ 
++	pf_work = xe->usm.pf_workers + id;
++
+ 	for (*pf = NULL; !*pf;) {
+-		if (xe_pagefault_queue_empty(pf_queue))
++		if (xe_pagefault_queue_empty(pf_queue)) {
++			pf_work->awake = false;
+ 			return false;
++		}
+ 
+ 		lpf = xe_pagefault_queue_tail_fault(pf_queue);
+ 		xe_pagefault_queue_advance(pf_queue);
+@@ -540,7 +567,6 @@ static bool xe_pagefault_queue_pop(struct xe_pagefault_queue *pf_queue,
+ 	 * false, the mismatched fault is requeued after the initial fault is
+ 	 * acknowledged.
+ 	 */
+-	pf_work = xe->usm.pf_workers + id;
+ 	if (FIELD_GET(XE_PAGEFAULT_REQUEUE_MASK,
+ 		      lpf->consumer.fault_type_level))
+ 		align = SZ_4K;
+@@ -578,8 +604,11 @@ static bool xe_pagefault_queue_pop(struct xe_pagefault_queue *pf_queue,
+ 			continue;
+ 		}
+ 
+-		if (!xe_pagefault_try_chain(pf_queue, lpf))
++		if (!xe_pagefault_try_chain(pf_queue, lpf)) {
++			/* More to do than this worker can service at once */
++			xe_pagefault_wake_worker(xe);
+ 			break;
++		}
+ 
+ 		xe_pagefault_queue_advance(pf_queue);
+ 	}
+@@ -926,23 +955,12 @@ void xe_pagefault_reset(struct xe_device *xe, struct xe_gt *gt)
+ 	xe_pagefault_queue_reset(xe, gt, &xe->usm.pf_queue);
+ }
+ 
+-/*
+- * This function can race with multiple page fault producers, but worst case we
+- * stick a page fault on the same queue for consumption.
+- */
+-static int xe_pagefault_work_index(struct xe_device *xe)
+-{
+-	lockdep_assert_held(&xe->usm.pf_queue.lock);
+-
+-	return xe->usm.current_pf_work++ % xe->info.num_pf_work;
+-}
+-
+ /**
+  * xe_pagefault_handler() - Page fault handler
+  * @xe: xe device instance
+  * @pf: Page fault
+  *
+- * Sink the page fault to a queue (i.e., a memory buffer) and queue a worker to
++ * Sink the page fault to a queue (i.e., a memory buffer) and wake a worker to
+  * service it. Safe to be called from IRQ or process context. Reclaim safe.
+  *
+  * Return: 0 on success, errno on failure
+@@ -969,10 +987,7 @@ int xe_pagefault_handler(struct xe_device *xe, struct xe_pagefault *pf)
+ 			xe_pagefault_queue_advance(pf_queue);
+ 		}
+ 	} else {
+-		int work_index = xe_pagefault_work_index(xe);
+-
+-		queue_work(xe->usm.pagefault_wq,
+-			   &xe->usm.pf_workers[work_index].work);
++		xe_pagefault_wake_worker(xe);
+ 	}
+ 
+ 	return 0;
+diff --git a/drivers/gpu/drm/xe/xe_pagefault_types.h b/drivers/gpu/drm/xe/xe_pagefault_types.h
+index cebc9d8f6c13..c34df7f09c7e 100644
+--- a/drivers/gpu/drm/xe/xe_pagefault_types.h
++++ b/drivers/gpu/drm/xe/xe_pagefault_types.h
+@@ -289,6 +289,13 @@ struct xe_pagefault_work {
+ 	struct xe_device *xe;
+ 	/** @id: Identifier for this work item */
+ 	int id;
++	/**
++	 * @awake: Worker has been woken and has not found the queue empty since,
++	 * so it is going to look at the queue again.
++	 *
++	 * Protected by the page fault queue lock.
++	 */
++	bool awake;
+ 	/**
+ 	 * @cache: Page fault cache for the currently processed fault
+ 	 *
+
+base-commit: 98209c0af1b6728dbf0f9092b0c970016ad9faaf
+-- 
+2.43.0
+

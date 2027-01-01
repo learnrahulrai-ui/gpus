@@ -1,0 +1,159 @@
+From 20de628efc5a67c43957fdd5be3ea873c87bbc66 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Fri, 25 Dec 2026 08:35:45 +0000
+Subject: [PATCH] drm/xe: Hold range->lock of prefetched ranges until the PTEs
+ are written
+
+A prefetch-only VM_BIND maps the pages of its SVM ranges under
+range->lock, but builds and writes the PTEs without it. Such a bind runs
+with vm->lock downgraded to read mode, so a GPU page fault can work on
+the same range at the same time:
+
+  prefetch                    CPU side             GPU page fault
+  --------                    --------             --------------
+  maps page A
+  drops range->lock
+  builds PTEs for page A
+                              takes page A back,
+                              notifier unmaps it
+                                                   takes range->lock
+                                                   maps page B
+                                                   waits for the VM's
+                                                   dma-resv lock
+  are the pages mapped? yes
+  writes PTEs for page A
+
+xe_svm_range_pages_valid(), which is asked before the PTEs are written,
+only knows if the range has pages mapped, not if they are the ones the
+PTEs were built from. So the PTEs point to page A, which is no longer
+mapped for the device and can already belong to somebody else. The page
+fault handler replaces them right after, but without a TLB invalidation,
+as PTEs of a range are expected to be zapped before they change. The GPU
+can go on using page A.
+
+Also, xe_pt_stage_bind() reads the addresses of the pages without a lock,
+while the page fault handler frees that array before it maps page B.
+
+Take the locks of all ranges again before the PTEs are built and hold
+them until the PTEs are written, like the page fault handler does.
+
+Found with a TLA+ model of the two paths. Reproduced with the driver's
+own code for a fake device in User Mode Linux: with prefetches, page
+faults and madvise(MADV_DONTNEED) running side by side on 4 CPUs, a
+prefetch writes PTEs for pages its range no longer has, within seconds. A
+second test, which starts the page fault at the right moment, ends with a
+GPU model that still reads the old pages after everything is done. Both
+pass with this change, without lockdep reports about xe. The tests are
+available on request. Not tested on hardware.
+
+Written with the help of an AI coding assistant (Claude Code, Anthropic).
+
+Fixes: 53e76bde11df ("drm/xe: Allow prefetch-only VM bind IOCTLs to use VM read lock")
+---
+ drivers/gpu/drm/xe/xe_svm.h |  6 ++++
+ drivers/gpu/drm/xe/xe_vm.c  | 62 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 68 insertions(+)
+
+diff --git a/drivers/gpu/drm/xe/xe_svm.h b/drivers/gpu/drm/xe/xe_svm.h
+index ffc1cc808102..7e9360843e24 100644
+--- a/drivers/gpu/drm/xe/xe_svm.h
++++ b/drivers/gpu/drm/xe/xe_svm.h
+@@ -61,6 +61,12 @@ struct xe_svm_range {
+ 	 * @lock.
+ 	 */
+ 	bool removed;
++	/**
++	 * @prefetch_locked: A prefetch holds @lock while it builds and writes
++	 * the PTEs of this range. Only for the prefetch itself, of which there
++	 * is at most one per VM, to not take @lock twice.
++	 */
++	bool prefetch_locked;
+ };
+ 
+ /**
+diff --git a/drivers/gpu/drm/xe/xe_vm.c b/drivers/gpu/drm/xe/xe_vm.c
+index d823537e427a..df8c299bf617 100644
+--- a/drivers/gpu/drm/xe/xe_vm.c
++++ b/drivers/gpu/drm/xe/xe_vm.c
+@@ -3590,6 +3590,66 @@ static void vm_bind_ioctl_ops_unwind_prefetch(struct xe_vma_ops *vops)
+ 	}
+ }
+ 
++/*
++ * As soon as range->lock is dropped, a page fault can map the pages of the range
++ * anew. The check at commit time only knows if the pages are mapped, not if they
++ * still are the ones the PTEs were built from. So hold the lock from building the
++ * PTEs until they are written, like the page fault handler does.
++ *
++ * Holding the locks of several ranges at once can't deadlock: everybody else
++ * holds one at a time, and there is at most one prefetch per VM, because each
++ * bind IOCTL starts with vm->lock held in write mode.
++ */
++static void vm_bind_ioctl_ops_lock_ranges(struct xe_vm *vm,
++					  struct xe_vma_ops *vops)
++{
++	struct xe_svm_range *svm_range;
++	struct xe_vma_op *op;
++	unsigned long i;
++
++	if (!(vops->flags & XE_VMA_OPS_FLAG_HAS_SVM_PREFETCH))
++		return;
++
++	list_for_each_entry(op, &vops->list, link) {
++		if (op->base.op != DRM_GPUVA_OP_PREFETCH ||
++		    !xe_vma_is_cpu_addr_mirror(gpuva_to_vma(op->base.prefetch.va)))
++			continue;
++
++		xa_for_each(&op->prefetch_range.range, i, svm_range) {
++			/* Several binds of an array can prefetch the same range */
++			if (svm_range->prefetch_locked)
++				continue;
++
++			mutex_lock_nest_lock(&svm_range->lock, &vm->lock);
++			svm_range->prefetch_locked = true;
++		}
++	}
++}
++
++static void vm_bind_ioctl_ops_unlock_ranges(struct xe_vma_ops *vops)
++{
++	struct xe_svm_range *svm_range;
++	struct xe_vma_op *op;
++	unsigned long i;
++
++	if (!(vops->flags & XE_VMA_OPS_FLAG_HAS_SVM_PREFETCH))
++		return;
++
++	list_for_each_entry(op, &vops->list, link) {
++		if (op->base.op != DRM_GPUVA_OP_PREFETCH ||
++		    !xe_vma_is_cpu_addr_mirror(gpuva_to_vma(op->base.prefetch.va)))
++			continue;
++
++		xa_for_each(&op->prefetch_range.range, i, svm_range) {
++			if (!svm_range->prefetch_locked)
++				continue;
++
++			svm_range->prefetch_locked = false;
++			mutex_unlock(&svm_range->lock);
++		}
++	}
++}
++
+ static int vm_bind_ioctl_ops_lock_and_prep(struct drm_exec *exec,
+ 					   struct xe_vm *vm,
+ 					   struct xe_vma_ops *vops)
+@@ -4336,7 +4396,9 @@ int xe_vm_bind_ioctl(struct drm_device *dev, void *data, struct drm_file *file)
+ 	if (err)
+ 		goto unwind_ops;
+ 
++	vm_bind_ioctl_ops_lock_ranges(vm, &vops);
+ 	fence = vm_bind_ioctl_ops_execute(vm, &vops);
++	vm_bind_ioctl_ops_unlock_ranges(&vops);
+ 	if (IS_ERR(fence))
+ 		err = PTR_ERR(fence);
+ 	else
+
+base-commit: 18907c2ba1448a2c6862e91d77be86843d2f4f5a
+-- 
+2.43.0
+

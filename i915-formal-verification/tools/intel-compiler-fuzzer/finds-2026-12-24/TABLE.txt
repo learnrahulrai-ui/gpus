@@ -1,0 +1,174 @@
+Finds which still give a wrong answer with all draft fixes (fixed). Not examined: new fault, corner case, or mistake of my model.
+e-5012769 | bmg WRONG seed 5012769 batch 5012700: simd32 WRONG got ff wan | fixed: simd32 WRONG got ff want f7, 23 bytes differ | mine: simd32 WRONG got ff want f7, 23 bytes differ | arch: simd32 WRONG got ff want f7, 23 bytes differ | ppa: simd32 WRONG got ff want f7, 23 bytes differ | conda: simd32 WRONG got ff want f7, 23 bytes differ
+e-5014193 | bmg WRONG seed 5014193 batch 5014100: simd32 WRONG got ef wan | fixed: simd32 WRONG got ef want e9, 26 bytes differ | mine: simd32 WRONG got ef want e9, 26 bytes differ | arch: simd32 WRONG got ef want e9, 26 bytes differ | ppa: simd32 WRONG got ef want e9, 26 bytes differ | conda: simd32 WRONG got ef want e9, 26 bytes differ
+e-5016801 | bmg WRONG seed 5016801 batch 5016800: simd32 WRONG got 56 wan | fixed: COMPILER d with error code: -11 
+e-5017105 | bmg WRONG seed 5017105 batch 5017100: simd16 WRONG got d1 wa | fixed: simd16 WRONG got d1 want c9, 72 bytes differ | mine: simd16 WRONG got d1 want c9, 72 bytes differ | arch: simd16 WRONG got d1 want c9, 72 bytes differ | ppa: simd16 WRONG got d1 want c9, 72 bytes differ | conda: simd16 WRONG got d1 want c9, 72 bytes differ
+e-5018355 | bmg WRONG seed 5018355 batch 5018300: simd16 WRONG got 00 wan | fixed: simd16 WRONG got 00 want 44, 45 bytes differ | mine: simd16 WRONG got 00 want 44, 45 bytes differ | arch: simd16 WRONG got 00 want 44, 45 bytes differ | ppa: simd16 WRONG got 00 want 44, 45 bytes differ | conda: simd16 WRONG got 00 want 44, 45 bytes differ
+e-5020990 | bmg WRONG seed 5020990 batch 5020900: simd16 WRONG got ff wan | fixed: simd16 WRONG got ff want 00, 160 bytes differ | mine: simd16 WRONG got ff want 00, 160 bytes differ | arch: simd16 WRONG got ff want 00, 160 bytes differ | ppa: simd16 WRONG got ff want 00, 160 bytes differ | conda: simd16 WRONG got ff want 00, 160 bytes differ
+e-5022761 | bmg WRONG seed 5022761 batch 5022700: simd32 WRONG got df wa | fixed: simd32 WRONG got df want 40, 79 bytes differ | mine: simd32 WRONG got df want 40, 79 bytes differ | arch: simd32 WRONG got df want 40, 79 bytes differ | ppa: simd32 WRONG got df want 40, 79 bytes differ | conda: simd32 WRONG got df want 40, 79 bytes differ
+e-5034329 | bmg WRONG seed 5034329 batch 5034300: simd16 WRONG got ff wa | fixed: simd16 WRONG got ff want 00, 30 bytes differ | mine: simd16 WRONG got ff want 00, 30 bytes differ | arch: simd16 WRONG got ff want 00, 30 bytes differ | ppa: simd16 WRONG got ff want 00, 30 bytes differ | conda: simd16 WRONG got ff want 00, 30 bytes differ
+e-5039898 | bmg WRONG seed 5039898 batch 5039800: simd32 WRONG got ff wa | fixed: simd32 WRONG got ff want 00, 4 bytes differ | mine: simd32 WRONG got ff want 00, 4 bytes differ | arch: simd32 WRONG got ff want 00, 4 bytes differ | ppa: simd32 WRONG got ff want 00, 4 bytes differ | conda: simd32 WRONG got ff want 00, 4 bytes differ
+e-5046833 | bmg WRONG seed 5046833 batch 5046800: simd32 WRONG got 12 w | fixed: COMPILER d with error code: -11 
+mbmg-9020450 | bmg WRONG seed 9020450 batch 9020400: simd32 WRONG got 01 wan | fixed: simd32 WRONG got 01 want 00, 32 bytes differ | mine: simd32 WRONG got 01 want 00, 32 bytes differ | arch: simd32 WRONG got 01 want 00, 32 bytes differ | ppa: simd32 MODEL dp4a with a nonzero sub-dword immediate: HW expansion not modelled at 14: dp4a (32) r4:d 0:w r2.8 | conda: simd32 MODEL dp4a with a nonzero sub-dword immediate: HW expansion not modelled at 14: dp4a (32) r4:d 0:w r2.8
+mdg2-9501613 | dg2 WRONG seed 9501613 batch 9501600: simd16 WRONG got 7c wan | fixed: simd16 WRONG got 7c want 80, 1 bytes differ | mine: simd16 WRONG got 7c want 80, 1 bytes differ | arch: ok | ppa: ok | conda: ok
+mdg2-9502690 | dg2 WRONG seed 9502690 batch 9502600: simd16 WRONG got 01 wa | fixed: simd16 WRONG got 01 want 00, 1 bytes differ | mine: simd16 WRONG got 01 want 00, 1 bytes differ | arch: simd16 WRONG got 01 want 00, 1 bytes differ | ppa: simd16 WRONG got 01 want 00, 1 bytes differ | conda: simd16 WRONG got 01 want 00, 1 bytes differ
+mdg2-9504182 | dg2 WRONG seed 9504182 batch 9504100: simd16 WRONG got 00 wan | fixed: simd16 MODEL dp4a with a nonzero sub-dword immediate: HW expansion not modelled at 41: dp4a.sat (16) r18:d 1:w | mine: simd16 MODEL dp4a with a nonzero sub-dword immediate: HW expansion not modelled at 40: dp4a.sat (16) r16:d 1:w | arch: simd16 MODEL dp4a with a nonzero sub-dword immediate: HW expansion not modelled at 40: dp4a.sat (16) r16:d 1:w | ppa: simd16 MODEL dp4a with a nonzero sub-dword immediate: HW expansion not modelled at 40: dp4a.sat (16) r16:d 1:w | conda: simd16 MODEL dp4a with a nonzero sub-dword immediate: HW expansion not modelled at 40: dp4a.sat (16) r16:d 1:w
+mdg2-9505347 | dg2 WRONG seed 9505347 batch 9505300: simd32 WRONG got 00 wa | fixed: simd32 WRONG got 00 want 80, 13 bytes differ | mine: simd32 WRONG got 00 want 80, 13 bytes differ | arch: ok | ppa: ok | conda: ok
+mdg2-9508728 | dg2 WRONG seed 9508728 batch 9508700: simd16 WRONG got ee wan | fixed: simd16 WRONG got ee want 00, 1 bytes differ | mine: simd16 WRONG got ee want 00, 1 bytes differ | arch: simd16 WRONG got ee want 00, 1 bytes differ | ppa: simd16 WRONG got ee want 00, 1 bytes differ | conda: simd16 WRONG got ee want 00, 1 bytes differ
+mdg2-9508748 | dg2 WRONG seed 9508748 batch 9508700: simd16 WRONG got 01 wan | fixed: simd16 WRONG got 01 want 00, 1 bytes differ | mine: simd16 WRONG got 01 want 00, 1 bytes differ | arch: simd16 WRONG got 01 want 00, 1 bytes differ | ppa: simd16 WRONG got 01 want 00, 1 bytes differ | conda: simd16 WRONG got 01 want 00, 1 bytes differ
+mdg2-9511870 | dg2 WRONG seed 9511870 batch 9511800: simd32 WRONG got 00 wan | fixed: simd32 WRONG got 00 want 80, 2 bytes differ | mine: simd32 WRONG got 00 want 80, 2 bytes differ | arch: simd32 WRONG got 00 want 80, 2 bytes differ | ppa: simd32 WRONG got 00 want 80, 2 bytes differ | conda: simd32 WRONG got 00 want 80, 2 bytes differ
+mdg2-9513390 | dg2 WRONG seed 9513390 batch 9513300: simd32 WRONG got 0b wan | fixed: simd32 WRONG got 0b want f4, 96 bytes differ | mine: simd32 WRONG got 0b want f4, 96 bytes differ | arch: simd32 WRONG got 0b want f4, 96 bytes differ | ppa: simd32 WRONG got 0b want f4, 96 bytes differ | conda: simd32 WRONG got 0b want f4, 96 bytes differ
+mdg2-9513707 | dg2 WRONG seed 9513707 batch 9513700: simd16 WRONG got 80 wa | fixed: simd16 WRONG got 80 want 00, 1 bytes differ | mine: simd16 WRONG got 80 want 00, 1 bytes differ | arch: simd16 WRONG got 80 want 00, 1 bytes differ | ppa: simd16 WRONG got 80 want 00, 1 bytes differ | conda: simd16 WRONG got 80 want 00, 1 bytes differ
+night0-11000945 | bmg WRONG seed 11000945 batch 11000900: simd16 WRONG got 8a w | fixed: simd16 WRONG got 8a want 86, 40 bytes differ | mine: simd16 WRONG got 8a want 86, 40 bytes differ | arch: simd16 WRONG got 8a want 86, 40 bytes differ | ppa: simd16 WRONG got 8a want 86, 40 bytes differ | conda: simd16 WRONG got 8a want 86, 40 bytes differ
+night1-11500549 | dg2 WRONG seed 11500549 batch 11500500: simd32 WRONG got ad w | fixed: simd32 WRONG got ad want c0, 256 bytes differ | mine: simd32 WRONG got ad want c0, 256 bytes differ | arch: simd32 WRONG got ad want c0, 256 bytes differ | ppa: simd32 WRONG got ad want c0, 256 bytes differ | conda: simd32 WRONG got ad want c0, 256 bytes differ
+night1-11500831 | dg2 WRONG seed 11500831 batch 11500800: simd32 WRONG got 08 w | fixed: simd32 WRONG got 08 want f8, 8 bytes differ | mine: simd32 WRONG got 08 want f8, 8 bytes differ | arch: simd32 WRONG got 08 want f8, 8 bytes differ | ppa: simd32 WRONG got 08 want f8, 8 bytes differ | conda: simd32 WRONG got 08 want f8, 8 bytes differ
+# fixed ok 0 of 23
+# mine ok 0 of 23
+# arch ok 2 of 23
+# ppa ok 2 of 23
+# conda ok 3 of 23
+
+All 142 wrong-answer finds with all draft fixes:
+e-5000281 | bmg WRONG seed 5000281 batch 5000200: simd32 WRONG first at output 3 byte 251: got 00 w | fixed: ok
+e-5001462 | bmg WRONG seed 5001462 batch 5001400: simd32 WRONG first at output 0 byte 14: got 01 wa | fixed: ok
+e-5002450 | bmg WRONG seed 5002450 batch 5002400: simd16 WRONG first at output 3 byte 0: got 00 wan | fixed: ok
+e-5006359 | bmg WRONG seed 5006359 batch 5006300: simd16 WRONG first at output 1 byte 8: got 42 wan | fixed: ok
+e-5007030 | bmg WRONG seed 5007030 batch 5007000: simd16 WRONG first at output 2 byte 4: got 00 wan | fixed: ok
+e-5008682 | bmg WRONG seed 5008682 batch 5008600: simd32 WRONG first at output 1 byte 0: got 7d wan | fixed: ok
+e-5012208 | bmg WRONG seed 5012208 batch 5012200: simd16 WRONG first at output 2 byte 1: got 33 wan | fixed: ok
+e-5012769 | bmg WRONG seed 5012769 batch 5012700: simd32 WRONG first at output 3 byte 2: got ff wan | fixed: simd32 WRONG first at output 3 byte 2: got ff want f7, 23 bytes differ
+e-5013109 | bmg WRONG seed 5013109 batch 5013100: gone? | fixed: ok
+e-5014038 | bmg WRONG seed 5014038 batch 5014000: simd32 WRONG first at output 0 byte 24: got 3e wa | fixed: ok
+e-5014193 | bmg WRONG seed 5014193 batch 5014100: simd32 WRONG first at output 0 byte 8: got ef wan | fixed: simd32 WRONG first at output 0 byte 8: got ef want e9, 26 bytes differ
+e-5016133 | bmg WRONG seed 5016133 batch 5016100: simd16 WRONG first at output 1 byte 0: got 4b wan | fixed: ok
+e-5016801 | bmg WRONG seed 5016801 batch 5016800: simd32 WRONG first at output 0 byte 0: got 56 wan | fixed: COMPILER d with error code: -11 
+e-5017105 | bmg WRONG seed 5017105 batch 5017100: simd16 WRONG first at output 0 byte 32: got d1 wa | fixed: simd16 WRONG first at output 0 byte 32: got d1 want c9, 72 bytes differ
+e-5018355 | bmg WRONG seed 5018355 batch 5018300: simd16 WRONG first at output 0 byte 0: got 00 wan | fixed: simd16 WRONG first at output 0 byte 0: got 00 want 44, 45 bytes differ
+e-5020224 | bmg WRONG seed 5020224 batch 5020200: simd16 WRONG first at output 0 byte 10: got 0b wa | fixed: ok
+e-5020682 | bmg WRONG seed 5020682 batch 5020600: simd32 WRONG first at output 4 byte 1: got 93 wan | fixed: ok
+e-5020990 | bmg WRONG seed 5020990 batch 5020900: simd16 WRONG first at output 2 byte 8: got ff wan | fixed: simd16 WRONG first at output 2 byte 8: got ff want 00, 160 bytes differ
+e-5022761 | bmg WRONG seed 5022761 batch 5022700: simd32 WRONG first at output 4 byte 16: got df wa | fixed: simd32 WRONG first at output 4 byte 16: got df want 40, 79 bytes differ
+e-5026616 | bmg WRONG seed 5026616 batch 5026600: simd16 WRONG first at output 1 byte 0: got 00 wan | fixed: ok
+e-5034329 | bmg WRONG seed 5034329 batch 5034300: simd16 WRONG first at output 0 byte 10: got ff wa | fixed: simd16 WRONG first at output 0 byte 10: got ff want 00, 30 bytes differ
+e-5037610 | bmg WRONG seed 5037610 batch 5037600: simd16 WRONG first at output 0 byte 8: got 00 wan | fixed: ok
+e-5037719 | bmg WRONG seed 5037719 batch 5037700: simd16 WRONG first at output 3 byte 0: got 00 wan | fixed: ok
+e-5039898 | bmg WRONG seed 5039898 batch 5039800: simd32 WRONG first at output 1 byte 46: got ff wa | fixed: simd32 WRONG first at output 1 byte 46: got ff want 00, 4 bytes differ
+e-5040610 | bmg WRONG seed 5040610 batch 5040600: simd16 WRONG first at output 2 byte 1: got 59 wan | fixed: ok
+e-5041431 | bmg WRONG seed 5041431 batch 5041400: simd32 WRONG first at output 4 byte 2: got ed wan | fixed: ok
+e-5041594 | bmg WRONG seed 5041594 batch 5041500: simd16 WRONG first at output 2 byte 1: got 00 wan | fixed: ok
+e-5046833 | bmg WRONG seed 5046833 batch 5046800: simd32 WRONG first at output 1 byte 128: got 12 w | fixed: COMPILER d with error code: -11 
+f-6001010 | ptl WRONG seed 6001010 batch 6001000: simd16 WRONG first at output 2 byte 1: got 1d wan | fixed: ok
+f-6001998 | ptl WRONG seed 6001998 batch 6001900: simd16 WRONG first at output 1 byte 1: got 92 wan | fixed: ok
+f-6002251 | ptl WRONG seed 6002251 batch 6002200: simd32 WRONG first at output 6 byte 0: got 12 wan | fixed: ok
+f-6003669 | ptl WRONG seed 6003669 batch 6003600: simd32 WRONG first at output 4 byte 72: got 00 wa | fixed: ok
+f-6004819 | ptl WRONG seed 6004819 batch 6004800: simd16 WRONG first at output 6 byte 14: got ca wa | fixed: ok
+f-6006763 | ptl WRONG seed 6006763 batch 6006700: simd16 WRONG first at output 15 byte 31: got 00 w | fixed: ok
+f-6006865 | ptl WRONG seed 6006865 batch 6006800: simd32 WRONG first at output 1 byte 5: got a9 wan | fixed: ok
+f-6007061 | ptl WRONG seed 6007061 batch 6007000: simd16 WRONG first at output 0 byte 8: got 0b wan | fixed: ok
+f-6011116 | ptl WRONG seed 6011116 batch 6011100: simd16 WRONG first at output 7 byte 7: got 7f wan | fixed: ok
+f-6011272 | ptl WRONG seed 6011272 batch 6011200: simd16 WRONG first at output 2 byte 4: got 24 wan | fixed: ok
+f-6011383 | ptl WRONG seed 6011383 batch 6011300: simd32 WRONG first at output 2 byte 19: got 74 wa | fixed: ok
+f-6011753 | ptl WRONG seed 6011753 batch 6011700: simd16 WRONG first at output 4 byte 44: got 9c wa | fixed: ok
+f-6011875 | ptl WRONG seed 6011875 batch 6011800: simd32 WRONG first at output 1 byte 30: got 80 wa | fixed: ok
+f-6014252 | ptl WRONG seed 6014252 batch 6014200: simd32 WRONG first at output 5 byte 44: got 01 wa | fixed: ok
+f-6016711 | ptl WRONG seed 6016711 batch 6016700: simd32 WRONG first at output 0 byte 4: got 7d wan | fixed: ok
+f-6016997 | ptl WRONG seed 6016997 batch 6016900: simd16 WRONG first at output 5 byte 0: got 6f wan | fixed: ok
+f-6018545 | ptl WRONG seed 6018545 batch 6018500: simd32 WRONG first at output 4 byte 69: got 00 wa | fixed: ok
+mbmg-9000235 | bmg WRONG seed 9000235 batch 9000200: simd32 WRONG first at output 4 byte 1: got ce wan | fixed: ok
+mbmg-9003115 | bmg WRONG seed 9003115 batch 9003100: simd32 WRONG first at output 9 byte 2: got 22 wan | fixed: ok
+mbmg-9003806 | bmg WRONG seed 9003806 batch 9003800: simd32 WRONG first at output 1 byte 6: got d7 wan | fixed: ok
+mbmg-9004166 | bmg WRONG seed 9004166 batch 9004100: simd16 WRONG first at output 6 byte 1: got 00 wan | fixed: ok
+mbmg-9005595 | bmg WRONG seed 9005595 batch 9005500: gone? | fixed: ok
+mbmg-9005652 | bmg WRONG seed 9005652 batch 9005600: simd32 WRONG first at output 4 byte 5: got 52 wan | fixed: ok
+mbmg-9020450 | bmg WRONG seed 9020450 batch 9020400: simd32 WRONG first at output 3 byte 0: got 01 wan | fixed: simd32 WRONG first at output 3 byte 0: got 01 want 00, 32 bytes differ
+mdg2-9501219 | dg2 WRONG seed 9501219 batch 9501200: simd32 WRONG first at output 4 byte 7: got 06 wan | fixed: ok
+mdg2-9501613 | dg2 WRONG seed 9501613 batch 9501600: simd16 WRONG first at output 6 byte 9: got 7c wan | fixed: simd16 WRONG first at output 6 byte 9: got 7c want 80, 1 bytes differ
+mdg2-9502439 | dg2 WRONG seed 9502439 batch 9502400: simd32 WRONG first at output 4 byte 1: got 00 wan | fixed: ok
+mdg2-9502508 | dg2 WRONG seed 9502508 batch 9502500: simd16 WRONG first at output 3 byte 0: got 00 wan | fixed: ok
+mdg2-9502690 | dg2 WRONG seed 9502690 batch 9502600: simd16 WRONG first at output 1 byte 20: got 01 wa | fixed: simd16 WRONG first at output 1 byte 20: got 01 want 00, 1 bytes differ
+mdg2-9503312 | dg2 WRONG seed 9503312 batch 9503300: simd32 WRONG first at output 2 byte 5: got 00 wan | fixed: ok
+mdg2-9503994 | dg2 WRONG seed 9503994 batch 9503900: simd16 WRONG first at output 1 byte 5: got 00 wan | fixed: ok
+mdg2-9504127 | dg2 WRONG seed 9504127 batch 9504100: simd16 WRONG first at output 0 byte 1: got 00 wan | fixed: ok
+mdg2-9504182 | dg2 WRONG seed 9504182 batch 9504100: simd16 WRONG first at output 5 byte 5: got 00 wan | fixed: simd16 MODEL dp4a with a nonzero sub-dword immediate: HW expansion not modelled at 41: d
+mdg2-9505347 | dg2 WRONG seed 9505347 batch 9505300: simd32 WRONG first at output 0 byte 28: got 00 wa | fixed: simd32 WRONG first at output 0 byte 28: got 00 want 80, 13 bytes differ
+mdg2-9508728 | dg2 WRONG seed 9508728 batch 9508700: simd16 WRONG first at output 1 byte 2: got ee wan | fixed: simd16 WRONG first at output 1 byte 2: got ee want 00, 1 bytes differ
+mdg2-9508748 | dg2 WRONG seed 9508748 batch 9508700: simd16 WRONG first at output 9 byte 8: got 01 wan | fixed: simd16 WRONG first at output 9 byte 8: got 01 want 00, 1 bytes differ
+mdg2-9511870 | dg2 WRONG seed 9511870 batch 9511800: simd32 WRONG first at output 3 byte 5: got 00 wan | fixed: simd32 WRONG first at output 3 byte 5: got 00 want 80, 2 bytes differ
+mdg2-9513390 | dg2 WRONG seed 9513390 batch 9513300: simd32 WRONG first at output 0 byte 1: got 0b wan | fixed: simd32 WRONG first at output 0 byte 1: got 0b want f4, 96 bytes differ
+mdg2-9513707 | dg2 WRONG seed 9513707 batch 9513700: simd16 WRONG first at output 1 byte 26: got 80 wa | fixed: simd16 WRONG first at output 1 byte 26: got 80 want 00, 1 bytes differ
+night0-11000047 | bmg WRONG seed 11000047 batch 11000000: simd16 WRONG first at output 8 byte 0: got 06 w | fixed: ok
+night0-11000111 | bmg WRONG seed 11000111 batch 11000100: simd16 WRONG first at output 3 byte 7: got 80 w | fixed: ok
+night0-11000190 | bmg WRONG seed 11000190 batch 11000100: simd32 WRONG first at output 1 byte 8: got ff w | fixed: ok
+night0-11000222 | bmg WRONG seed 11000222 batch 11000200: simd32 WRONG first at output 2 byte 0: got 00 w | fixed: ok
+night0-11000295 | bmg WRONG seed 11000295 batch 11000200: simd16 WRONG first at output 7 byte 13: got 00  | fixed: ok
+night0-11000325 | bmg WRONG seed 11000325 batch 11000300: simd16 WRONG first at output 6 byte 0: got ff w | fixed: ok
+night0-11000336 | bmg WRONG seed 11000336 batch 11000300: simd16 WRONG first at output 5 byte 21: got 00  | fixed: ok
+night0-11000375 | bmg WRONG seed 11000375 batch 11000300: simd32 WRONG first at output 5 byte 1: got 02 w | fixed: ok
+night0-11000586 | bmg WRONG seed 11000586 batch 11000500: simd32 WRONG first at output 2 byte 0: got 00 w | fixed: ok
+night0-11000731 | bmg WRONG seed 11000731 batch 11000700: simd16 WRONG first at output 4 byte 0: got 00 w | fixed: ok
+night0-11000761 | bmg WRONG seed 11000761 batch 11000700: simd32 WRONG first at output 1 byte 40: got ff  | fixed: ok
+night0-11000786 | bmg WRONG seed 11000786 batch 11000700: simd16 WRONG first at output 2 byte 8: got ff w | fixed: ok
+night0-11000849 | bmg WRONG seed 11000849 batch 11000800: simd16 WRONG first at output 3 byte 8: got f0 w | fixed: ok
+night0-11000945 | bmg WRONG seed 11000945 batch 11000900: simd16 WRONG first at output 9 byte 0: got 8a w | fixed: simd16 WRONG first at output 9 byte 0: got 8a want 86, 40 bytes differ
+night0-11000947 | bmg WRONG seed 11000947 batch 11000900: simd16 WRONG first at output 0 byte 1: got ee w | fixed: ok
+night0-11000967 | bmg WRONG seed 11000967 batch 11000900: simd16 WRONG first at output 10 byte 0: got 7b  | fixed: ok
+night0-11001104 | bmg WRONG seed 11001104 batch 11001100: simd16 WRONG first at output 1 byte 0: got ee w | fixed: ok
+night0-11001203 | bmg WRONG seed 11001203 batch 11001200: simd32 WRONG first at output 1 byte 16: got 00  | fixed: ok
+night0-11001220 | bmg WRONG seed 11001220 batch 11001200: simd16 WRONG first at output 4 byte 0: got 99 w | fixed: ok
+night0-11001266 | bmg WRONG seed 11001266 batch 11001200: simd16 WRONG first at output 3 byte 0: got 81 w | fixed: ok
+night0-11001277 | bmg WRONG seed 11001277 batch 11001200: simd16 WRONG first at output 4 byte 0: got 81 w | fixed: ok
+night0-11001351 | bmg WRONG seed 11001351 batch 11001300: simd32 WRONG first at output 0 byte 0: got 00 w | fixed: ok
+night0-11001596 | bmg WRONG seed 11001596 batch 11001500: simd16 WRONG first at output 7 byte 8: got ff w | fixed: ok
+night1-11500003 | dg2 WRONG seed 11500003 batch 11500000: simd32 WRONG first at output 3 byte 8: got 00 w | fixed: ok
+night1-11500040 | dg2 WRONG seed 11500040 batch 11500000: simd16 WRONG first at output 4 byte 8: got ff w | fixed: ok
+night1-11500045 | dg2 WRONG seed 11500045 batch 11500000: simd16 WRONG first at output 13 byte 0: got 00  | fixed: ok
+night1-11500200 | dg2 WRONG seed 11500200 batch 11500200: simd16 WRONG first at output 10 byte 7: got 80  | fixed: ok
+night1-11500311 | dg2 WRONG seed 11500311 batch 11500300: simd16 WRONG first at output 7 byte 0: got 88 w | fixed: ok
+night1-11500327 | dg2 WRONG seed 11500327 batch 11500300: simd32 WRONG first at output 13 byte 5: got 00  | fixed: ok
+night1-11500382 | dg2 WRONG seed 11500382 batch 11500300: simd16 WRONG first at output 5 byte 1: got 00 w | fixed: ok
+night1-11500487 | dg2 WRONG seed 11500487 batch 11500400: simd16 WRONG first at output 1 byte 0: got 1c w | fixed: ok
+night1-11500531 | dg2 WRONG seed 11500531 batch 11500500: simd32 WRONG first at output 3 byte 8: got 00 w | fixed: ok
+night1-11500549 | dg2 WRONG seed 11500549 batch 11500500: simd32 WRONG first at output 3 byte 0: got ad w | fixed: simd32 WRONG first at output 3 byte 0: got ad want c0, 256 bytes differ
+night1-11500578 | dg2 WRONG seed 11500578 batch 11500500: simd16 WRONG first at output 4 byte 0: got 84 w | fixed: ok
+night1-11500712 | dg2 WRONG seed 11500712 batch 11500700: simd16 WRONG first at output 6 byte 0: got ff w | fixed: ok
+night1-11500831 | dg2 WRONG seed 11500831 batch 11500800: simd32 WRONG first at output 8 byte 1: got 08 w | fixed: simd32 WRONG first at output 8 byte 1: got 08 want f8, 8 bytes differ
+night1-11500833 | dg2 WRONG seed 11500833 batch 11500800: simd32 WRONG first at output 0 byte 5: got 00 w | fixed: ok
+night1-11500950 | dg2 WRONG seed 11500950 batch 11500900: simd16 WRONG first at output 4 byte 0: got ff w | fixed: ok
+night1-11500980 | dg2 WRONG seed 11500980 batch 11500900: simd32 WRONG first at output 0 byte 32: got ed  | fixed: ok
+night1-11500997 | dg2 WRONG seed 11500997 batch 11500900: simd16 WRONG first at output 3 byte 8: got ff w | fixed: ok
+night1-11501271 | dg2 WRONG seed 11501271 batch 11501200: simd16 WRONG first at output 3 byte 0: got 00 w | fixed: ok
+night2-12000152 | bmg WRONG seed 12000152 batch 12000100: simd32 WRONG first at output 7 byte 0: got ff w | fixed: ok
+night2-12000180 | bmg WRONG seed 12000180 batch 12000100: simd16 WRONG first at output 4 byte 7: got 7f w | fixed: ok
+night2-12000244 | bmg WRONG seed 12000244 batch 12000200: simd32 WRONG first at output 6 byte 0: got ef w | fixed: ok
+night2-12000333 | bmg WRONG seed 12000333 batch 12000300: simd32 WRONG first at output 1 byte 0: got 00 w | fixed: ok
+night2-12000441 | bmg WRONG seed 12000441 batch 12000400: simd16 WRONG first at output 0 byte 8: got 00 w | fixed: ok
+night2-12000530 | bmg WRONG seed 12000530 batch 12000500: simd16 WRONG first at output 0 byte 0: got cd w | fixed: ok
+night2-12000583 | bmg WRONG seed 12000583 batch 12000500: simd32 WRONG first at output 1 byte 0: got 8c w | fixed: ok
+night2-12000615 | bmg WRONG seed 12000615 batch 12000600: simd32 WRONG first at output 2 byte 8: got ff w | fixed: ok
+night2-12000871 | bmg WRONG seed 12000871 batch 12000800: simd32 WRONG first at output 4 byte 0: got b5 w | fixed: ok
+night2-12000894 | bmg WRONG seed 12000894 batch 12000800: simd16 WRONG first at output 5 byte 0: got 00 w | fixed: ok
+night2-12001005 | bmg WRONG seed 12001005 batch 12001000: simd32 WRONG first at output 2 byte 0: got 00 w | fixed: ok
+night2-12001094 | bmg WRONG seed 12001094 batch 12001000: simd16 WRONG first at output 5 byte 8: got 00 w | fixed: ok
+night2-12001132 | bmg WRONG seed 12001132 batch 12001100: simd32 WRONG first at output 4 byte 16: got ff  | fixed: ok
+night2-12001168 | bmg WRONG seed 12001168 batch 12001100: simd32 WRONG first at output 1 byte 4: got 01 w | fixed: ok
+night2-12001301 | bmg WRONG seed 12001301 batch 12001300: simd32 WRONG first at output 3 byte 0: got 00 w | fixed: ok
+night2-12001370 | bmg WRONG seed 12001370 batch 12001300: simd16 WRONG first at output 1 byte 23: got 80  | fixed: ok
+night2-12001398 | bmg WRONG seed 12001398 batch 12001300: simd16 WRONG first at output 0 byte 0: got 7f w | fixed: ok
+night2-12001482 | bmg WRONG seed 12001482 batch 12001400: simd32 WRONG first at output 1 byte 31: got 80  | fixed: ok
+night3-12500036 | dg2 WRONG seed 12500036 batch 12500000: simd16 WRONG first at output 0 byte 0: got ff w | fixed: ok
+night3-12500124 | dg2 WRONG seed 12500124 batch 12500100: simd16 WRONG first at output 3 byte 7: got 80 w | fixed: ok
+night3-12500147 | dg2 WRONG seed 12500147 batch 12500100: simd16 WRONG first at output 2 byte 0: got fe w | fixed: ok
+night3-12500325 | dg2 WRONG seed 12500325 batch 12500300: simd16 WRONG first at output 3 byte 8: got ee w | fixed: ok
+night3-12500379 | dg2 WRONG seed 12500379 batch 12500300: simd16 WRONG first at output 5 byte 0: got ff w | fixed: ok
+night3-12500403 | dg2 WRONG seed 12500403 batch 12500400: simd16 WRONG first at output 2 byte 104: got ee | fixed: ok
+night3-12500617 | dg2 WRONG seed 12500617 batch 12500600: simd32 WRONG first at output 7 byte 64: got 00  | fixed: ok
+night3-12500700 | dg2 WRONG seed 12500700 batch 12500700: simd16 WRONG first at output 1 byte 1: got 07 w | fixed: ok
+night3-12500705 | dg2 WRONG seed 12500705 batch 12500700: simd32 WRONG first at output 6 byte 0: got 00 w | fixed: ok
+night3-12500748 | dg2 WRONG seed 12500748 batch 12500700: simd32 WRONG first at output 5 byte 0: got fe w | fixed: ok
+night3-12500812 | dg2 WRONG seed 12500812 batch 12500800: simd16 WRONG first at output 3 byte 0: got 00 w | fixed: ok
+night3-12501005 | dg2 WRONG seed 12501005 batch 12501000: simd16 WRONG first at output 1 byte 13: got 00  | fixed: ok
+night3-12501024 | dg2 WRONG seed 12501024 batch 12501000: simd32 WRONG first at output 0 byte 8: got d4 w | fixed: ok
+night3-12501077 | dg2 WRONG seed 12501077 batch 12501000: simd16 WRONG first at output 2 byte 0: got 98 w | fixed: ok
+night3-12501183 | dg2 WRONG seed 12501183 batch 12501100: simd32 WRONG first at output 3 byte 0: got 00 w | fixed: ok
+night3-12501193 | dg2 WRONG seed 12501193 batch 12501100: simd32 WRONG first at output 3 byte 15: got 7f  | fixed: ok
+# fixed ok 119 of 142

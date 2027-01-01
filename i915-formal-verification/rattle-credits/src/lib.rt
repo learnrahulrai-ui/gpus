@@ -1,0 +1,100 @@
+//! A reply channel with credit accounting, in the shape of the xe driver's
+//! GuC CT code (drivers/gpu/drm/xe/xe_guc_ct.c).
+//!
+//! Before sending a command that expects a reply, xe sets aside room for that
+//! reply. Reading a reply gives its room back. Stopping a channel abandons
+//! every reply still owed. xe's stop forgot them but kept their room set
+//! aside, and its retry loop then spun forever once free room ran short.
+//!
+//! Here, a rule of `Channel` says that free room plus room set aside for
+//! pending replies always equals capacity, and `send`, which follows xe's
+//! retry loop, is `#[total]`: Rattle must prove that it always ends. Writing
+//! `stop` as xe wrote it breaks that rule, so this crate would not build.
+
+#![targets("x86_64-linux")]
+
+use core::marker::Model;
+
+/// All room, as after guc_ct_ctb_g2h_init(): a ring's size minus its reserve.
+pub const CAPACITY: u32 = 16384;
+
+#[derive(Drop)]
+pub struct Channel {
+    /// Room not set aside for any reply (xe: ctbs.g2h.info.space).
+    free: u32,
+    /// Room set aside for each reply still owed, oldest first.
+    /// xe keeps only how many there are (g2h_outstanding).
+    pending: Vec<u32>,
+    /// Every bit of room is either free or set aside for a pending reply.
+    ghost conserved: { free + specs.sum pending ≡ types.CAPACITY },
+}
+
+impl Model for Channel {
+    ghost Value = { specs.State };
+    ghost Channel = { λ free pending. specs.state free pending };
+    ghost any = { specs.idle };
+}
+
+impl Channel {
+    #[total]
+    pub fn new() -> Channel
+        ensures { result ≡ specs.idle }
+    {
+        Channel { free: CAPACITY, pending: Vec::new() }
+    }
+
+    /// g2h_has_room() asks for more free room than a reply needs, then
+    /// __g2h_reserve_space() sets it aside.
+    #[total]
+    pub fn reserve(&mut self, size: u32) -> bool
+        ensures taken { result ≡ true → self.new ≡ specs.state (self.old.free - size) (self.old.pending ++ [ size ]) }
+        ensures refused { result ≡ false → (self.new ≡ self.old) × (self.old.free ≤ size) }
+    {
+        if size < self.free {
+            self.free -= size;
+            self.pending.push(size);
+            true
+        } else {
+            false
+        }
+    }
+
+    /// A reply was read, and __g2h_release_space() gives its room back.
+    /// With nothing owed, nothing arrives and nothing changes.
+    #[total]
+    pub fn receive(&mut self)
+        ensures some { 0 < length self.old.pending → length self.new.pending + 1 ≡ length self.old.pending }
+        ensures none { length self.old.pending ≡ 0 → self.new ≡ self.old }
+    {
+        if let Some(size) = self.pending.pop() {
+            self.free += size;
+        }
+    }
+
+    /// xe's send path: __guc_ct_send_locked() gets -EBUSY, then
+    /// guc_ct_send_wait_for_retry() waits until a reply is owed and has
+    /// arrived, or nothing is owed, reads at most one reply, and retries.
+    /// `#[total]` asks Rattle to prove that this loop always ends.
+    #[total]
+    pub fn send(&mut self, size: u32)
+        requires { size < types.CAPACITY }
+        ensures { specs.Sent size self.new }
+    {
+        'retry: loop {
+            if self.reserve(size) {
+                return;
+            }
+            self.receive();
+        }
+    }
+
+    /// Stopping abandons every owed reply. xe clears its count of them here
+    /// (guc_ct_change_state); giving back all room too is our kernel fix.
+    #[total]
+    pub fn stop(&mut self)
+        ensures { self.new ≡ specs.idle }
+    {
+        self.pending.clear();
+        self.free = CAPACITY;
+    }
+}

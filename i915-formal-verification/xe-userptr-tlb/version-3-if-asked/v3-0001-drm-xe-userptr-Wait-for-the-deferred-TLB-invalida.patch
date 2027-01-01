@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 30 Dec 2026 06:53:42 +0000
+Subject: [PATCH v3] drm/xe/userptr: Wait for the deferred TLB invalidation
+ before unmapping
+
+In fault mode, an invalidation can defer the wait for its TLB invalidation
+to the finish pass. A second invalidation of the same userptr then finds
+nothing left to zap and doesn't wait. The pages are unmapped and freed
+while the TLB invalidation is still in flight.
+
+Fix this by waiting for userptr->inval_batch in the second one.
+
+Without a batch, xe_vm_invalidate_vma() has to stay: pass1 took the finish
+because of a pending bind fence, and nothing has been zapped yet.
+
+Compile tested only. Found and written with an AI assistant (Claude Code).
+
+Fixes: f7093ebf612f ("drm/xe/userptr: Defer Waiting for TLB invalidation to the second pass if possible")
+---
+ drivers/gpu/drm/xe/xe_userptr.c | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_userptr.c b/drivers/gpu/drm/xe/xe_userptr.c
+index 39806ca9f..aae8618e1 100644
+--- a/drivers/gpu/drm/xe/xe_userptr.c
++++ b/drivers/gpu/drm/xe/xe_userptr.c
+@@ -166,8 +166,17 @@ xe_vma_userptr_do_inval(struct xe_vm *vm, struct xe_userptr_vma *uvma, bool is_d
+ 			XE_WARN_ON(err);
+ 			return &userptr->finish;
+ 		}
+-		err = xe_vm_invalidate_vma(vma);
+-		XE_WARN_ON(err);
++		if (userptr->tlb_inval_submitted) {
++			/*
++			 * The PTEs are zapped, but the owner of the finish
++			 * has not waited for its TLB invalidation yet.
++			 */
++			xe_tlb_inval_batch_wait(&userptr->inval_batch);
++		} else {
++			/* Taken in pass1, nothing has been zapped yet */
++			err = xe_vm_invalidate_vma(vma);
++			XE_WARN_ON(err);
++		}
+ 	}
+ 
+ 	if (is_deferred)

@@ -1,0 +1,4 @@
+drm/xe/pf: Invalidate the MERT TLB before freeing LMTT pages of a VF
+
+Does a full GuC TLB invalidation cover MERT as well? If so, this patch is
+not needed.

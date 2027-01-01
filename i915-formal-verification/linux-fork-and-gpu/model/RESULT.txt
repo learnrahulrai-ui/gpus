@@ -1,0 +1,2 @@
+trusts: Error: Invariant EachKeepsItsOwnData is violated. Error: The behavior up to this point is: 190 states generated, 86 distinct states found. 
+checks: No error has been found. 692 states generated, 172 distinct states found. 

@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Thu, 24 Dec 2026 07:47:55 +0000
+Subject: [PATCH v2] drm/xe: Re-arm TLB invalidation timeout on timeout_wq
+
+fence_tdr has to run on timeout_wq, which is ordered with GT resets.
+xe_tlb_inval_reset_timeout() still queues it on system_wq, so it can race
+with a GT reset.
+
+Use timeout_wq here too.
+
+Compile tested only. Found and written with an AI assistant.
+
+Fixes: a3753a331989 ("drm/xe: Replace use of system_wq with tlb_inval->timeout_wq")
+---
+ drivers/gpu/drm/xe/xe_tlb_inval.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/xe/xe_tlb_inval.c b/drivers/gpu/drm/xe/xe_tlb_inval.c
+index 8ab158bfb..34ecee896 100644
+--- a/drivers/gpu/drm/xe/xe_tlb_inval.c
++++ b/drivers/gpu/drm/xe/xe_tlb_inval.c
+@@ -314,7 +314,7 @@ static void xe_tlb_inval_reset_timeout(struct xe_tlb_inval *tlb_inval)
+ {
+ 	lockdep_assert_held(&tlb_inval->pending_lock);
+ 
+-	mod_delayed_work(system_wq, &tlb_inval->fence_tdr,
++	mod_delayed_work(tlb_inval->timeout_wq, &tlb_inval->fence_tdr,
+ 			 tlb_inval->ops->timeout_delay(tlb_inval));
+ }
+ 

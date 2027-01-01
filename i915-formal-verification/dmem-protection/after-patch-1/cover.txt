@@ -1,0 +1,18 @@
+cgroup/dmem, drm/ttm: Fix protection between siblings and in parallel evictions
+
+Since commit 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and
+evictee as limit pool") protection is relative to the common ancestor. Two
+places still assume the root cgroup:
+
+1. Parallel evictions overwrite each other's effective protection.
+2. The protection of the evictor is still relative to the root.
+
+This goes on top of "cgroup/dmem: Respect protection if only the root
+cgroup is shared":
+https://lore.kernel.org/r/20270101-gift-61-0101-113931-v1-1-c70e2a329dc1@gmail.com
+
+Tested on Renoir, as livepatches for v7.4, with and without this series on
+top of that patch. The allocation rate is about the same. The TTM KUnit
+tests pass.
+
+Found and written with an AI assistant (Claude Code).

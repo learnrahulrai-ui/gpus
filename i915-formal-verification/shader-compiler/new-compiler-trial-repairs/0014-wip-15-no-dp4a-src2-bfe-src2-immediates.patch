@@ -1,0 +1,38 @@
+From 592ef8aabf420cc3b4e2bba0d820410acb115307 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace@me.invalid>
+Date: Wed, 23 Dec 2026 23:00:14 +0000
+Subject: [TRIAL] wip 15: no dp4a src2 / bfe src2 immediates
+
+Trial change, written by an AI assistant to find the cause of a bug.
+Not for submission to Mesa. See README.md in this folder.
+
+Generated-by: LLM
+---
+ src/intel/compiler/jay/jay_lower_pre_ra.c | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/src/intel/compiler/jay/jay_lower_pre_ra.c b/src/intel/compiler/jay/jay_lower_pre_ra.c
+index 9117d16..d6dc0c7 100644
+--- a/src/intel/compiler/jay/jay_lower_pre_ra.c
++++ b/src/intel/compiler/jay/jay_lower_pre_ra.c
+@@ -216,6 +216,17 @@ lower_immediates(jay_builder *b, jay_inst *I, struct hash_table_u64 *constants)
+                         (jay_base_type(jay_src_type(I, s)) == JAY_TYPE_S &&
+                          (int16_t) imm == (int32_t) imm));
+ 
++            /* DP4A only supports an immediate in src0. BFE src2 replicates the
++             * 16-bit immediate to the upper half instead of extending it, so
++             * only zero works.
++             */
++            if (s == 2) {
++               allowed &= I->op != JAY_OPCODE_DP4A_SS &&
++                          I->op != JAY_OPCODE_DP4A_SU &&
++                          I->op != JAY_OPCODE_DP4A_UU &&
++                          (I->op != JAY_OPCODE_BFE || imm == 0);
++            }
++
+             /* MAD/DP4A can have at most one immediate source on Gfx11 */
+             allowed &= (ver >= 12 || s == 0 || !jay_is_imm(I->src[0])) ||
+                        !(I->op == JAY_OPCODE_MAD ||
+-- 
+2.43.0
+
