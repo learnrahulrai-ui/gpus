@@ -15,7 +15,7 @@ State of 1 January 2027: **not reported yet. No such report found.** Found with 
 
 - To make place `y`, Clang reads speed `y` before it has written new speed `y`. So place `y` is made from old speed.
 - Result is `1 0`, right is `1 1`. No warning, no crash.
-- Clang 18, 20, 21, 22, 23 and 24 (19 December 2026) do it with `-O2`. GCC is right.
+- Clang 18, 20, 21, 22, 23 and 24 (19 December 2026) do it with `-O2`. GCC is right. Also shown with Ubuntu's own Clang 21.1.8 on a real computer.
 
 [picture.c](picture.c) paints pixels and switches 1 color off in each. With Clang, 1024 of 1024 pixels are wrong.
 
@@ -45,6 +45,8 @@ A shorter repair (stop all swaps) was 2 to 7 times slower, so I threw it away.
 
 Tested by replacing 1 function in ready-made LLVM 24, not with a full build of LLVM.
 
+Not covered: a program which gives same array to a function under 2 names. With `c` and `a` as names of 1 array, `c[i][0] = a[i][0] + b[i][0]; c[i][1] = a[i][0] + b[i][1];` stays wrong. GCC 13 gives same wrong numbers there.
+
 ## How to report it, 5 minutes
 
 1. In a terminal:
@@ -59,7 +61,7 @@ Tested by replacing 1 function in ready-made LLVM 24, not with a full build of L
    Clang prints `1 0`, GCC prints `1 1`.
 2. Open [LLVM's form for such bugs](https://github.com/llvm/llvm-project/issues/new?template=fuzzer-bug.md).
 3. Title: `[fuzzer-found] [LV] Load is moved above a store to the same address in an omp simd loop`
-4. Delete all text in its big field. Paste [ISSUE-TEXT.md](ISSUE-TEXT.md). Put your Clang version in its line "PUT THE FIRST LINE".
+4. Delete all text in its big field. Paste [ISSUE-TEXT.md](ISSUE-TEXT.md). Its version lines are for Ubuntu's Clang 21.1.8.
 5. Read it, then press "Create".
 
 LLVM's rules: AI help must be named (it is), you must have run that program yourself, and **text of a pull request must be your own words**. So do not send that patch before somebody asks, and write its description yourself.

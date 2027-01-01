@@ -1,13 +1,15 @@
 ## LLVM version and environment
 
-PUT THE FIRST LINE OF `clang --version` HERE, x86-64 Linux.
+```text
+Ubuntu clang version 21.1.8 (6ubuntu1)
+Target: x86_64-pc-linux-gnu
+```
 
-Also seen with clang 18, 20, 21, 22, 23 and 24 (f11cb31a3155, 19 December) from Ubuntu and apt.llvm.org.
+Claude Code also saw it with clang 18, 20, 22, 23 and 24 (f11cb31a3155, 19 December 2026) from Ubuntu and apt.llvm.org.
 
 ## Reproducer
 
 ```c
-// clang -O2 -fopenmp-simd particles.c && ./a.out
 #include <stdio.h>
 
 enum { N = 1024 };
@@ -35,43 +37,48 @@ int main(void)
 }
 ```
 
+Ran locally with the commands below.
+
 ## Expected behaviour
 
-`1 1`, as with `-O0` and with gcc.
+`1 1` (matches `clang -O0` and `gcc -O2 -fopenmp-simd`).
 
 ## Actual behaviour
 
-`1 0`. `pos[i][1]` is calculated from the old `vel[i][1]`.
+```text
+$ clang -O0 particles.c -o p0 && ./p0
+1 1
+$ clang -O2 -fopenmp-simd particles.c -o p2 && ./p2
+1 0
+$ gcc -O2 -fopenmp-simd particles.c -o g2 && ./g2
+1 1
+```
+
+`pos[i][1]` is calculated from the old `vel[i][1]`.
 
 ## Your commitment regarding this effort
 
-I have a patch with a test, and would like to send it as a pull request. I don't plan to send many issues.
+I have a patch with a test, and can send it as a pull request. No bulk issue campaign.
 
 ## Related issues / fuzzing campaign
 
-I didn't find a report of this. #231849 would skip the dependence checks for more loops, so they could get this problem, too.
+No duplicate found in `llvm/llvm-project`. PR #231849 would let more loops bypass the dependence checks in `LoopAccessInfo`, so they could get this problem, too.
 
 ## AI Declaration
 
-Yes. Claude Code found this with random OpenCL programs on PoCL, reduced it to C, and wrote the analysis, the patch and this text. I ran the reproducer myself, and I have read the text.
+Yes. Claude Code found this with its own random OpenCL program generator on PoCL 7.2 and reduced it to C. AI assistants also drafted this report, the analysis below and the patch. I ran the commands above locally.
 
 ## Analysis and possible fix (optional)
 
 <details>
-<summary> Click to expand ... </summary>
+<summary> Click to expand (AI-generated analysis) </summary>
 
-This part is AI-generated, from reading the code and from tests.
+[AI-generated]
 
-`LoopAccessInfo::analyzeLoop()` doesn't look for dependences if the loop is annotated parallel. It returns early, and `getDependences()` is an empty list. That is right for dependences between iterations.
+`LoopAccessInfo::analyzeLoop()` returns early when `TheLoop->isAnnotatedParallel()` is true, leaving `DepChecker->getDependences()` empty. That metadata guarantees independence across iterations, not within the same iteration.
 
-`InterleavedAccessInfo::canReorderMemAccessesForInterleavedGroups()` takes the empty list as "no dependence", and reorders accesses of the same iteration, too. Here, the second load of `vel[i][1]` joins a group with the load of `vel[i][0]`, and moves above the store to `vel[i][1]`.
+`InterleavedAccessInfo::analyzeInterleaving()` uses `collectDependences()` and `canReorderMemAccessesForInterleavedGroups()`. Because `Dependences` is empty, it treats accesses in the same iteration as independent and groups the post-store reload of `vel[i][1]` with the earlier load of `vel[i][0]`. In `-print-after=loop-vectorize`, `pos[i][1] += vel[i][1]` uses the `<4 x float>` load from before the store to `vel`.
 
-Stores are sunk in the same way, for example in `p[i][0] = 7; p[i][k[i]] = 0; p[i][1] = 9;`, where the 0 gets lost.
-
-A fix could add the dependences between accesses which are based on the same object. I tested this by replacing `analyzeInterleaving()` in libLLVM from apt.llvm.org, not with a full build:
-
-- Of 1200 random loops, 215 gave a wrong result before, and none after.
-- No new failure in the LoopVectorize and PhaseOrdering tests.
-- Five typical loops (complex multiplication, butterfly, ...) get the same code as before, unless it was wrong. Assuming a dependence between all accesses fixes the bug, too, but makes them up to 7 times slower.
+A fix could add the dependences between accesses which are based on the same object. This was tested by replacing `analyzeInterleaving()` in libLLVM 24 from apt.llvm.org, not with a full build. Of 1200 random loops, 215 gave a wrong result before, and none after. There was no new failure in the LoopVectorize and PhaseOrdering tests. It doesn't look at two pointer parameters which may point to the same array.
 
 </details>
