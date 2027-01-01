@@ -1,0 +1,6 @@
+none-shared: Error: Invariant NothingLost is violated. 40 states generated, 25 distinct states found. 
+none-freed: Error: Invariant NothingLost is violated. 58 states generated, 28 distinct states found. 
+hmm-shared: No error has been found. 90 states generated, 35 distinct states found. 
+hmm-freed: No error has been found. 120 states generated, 35 distinct states found. 
+driver-shared: No error has been found. 125 states generated, 50 distinct states found. 
+driver-freed: No error has been found. 170 states generated, 50 distinct states found. 

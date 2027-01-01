@@ -1,0 +1,9 @@
+mm/hmm: don't lose what a device wrote
+
+Reclaim drops pages that a device wrote through HMM if the CPU has only
+read them before. Patch 1 fixes this, patch 2 adds tests.
+
+I tested a patched copy of mm/hmm.c inside the test_hmm module, on a
+released v7.4. The hmm-tests that don't need device coherent memory pass
+with and without it. Not tested: a real GPU, device coherent memory, and
+a full kernel build.

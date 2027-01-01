@@ -6,7 +6,7 @@
 #   bash send.sh 53           same, and mails it to Linux after you type SEND
 #
 # New machine, or a terminal inside your browser? Run start.sh before.
-# Numbers: 53 vsock | 2 userptr | 1 page fault | 55 shared GPU | 3 TLB timeout | 9 page tables (9 to 14)
+# Numbers: hmm GPU writes vanish (bug 61) | 53 vsock | 2 userptr | 1 page fault | 55 shared GPU | 3 TLB timeout | 9 page tables (9 to 14)
 #          5 GPU cache | 4 reply credits | 56 read-only memory | 7 video memory (7 and 8, when patch for bug 6 is applied)
 #          1v3 bug 1 without its second wakeup, 2v3 bug 2 with a shorter text: only if a reviewer asks for that
 # Needs git, perl and b4 (https://b4.docs.kernel.org). Downloads about 300 MB per source tree, only once.
@@ -27,6 +27,8 @@ esac
 case $bug in
 53) tree=net url=https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git branch=main pre=net list=netdev@vger.kernel.org
     d=vsock-virtual-machines p='0001-vsock-virtio-*.patch' c=ready-to-send/covers/bug-53.txt;;
+hmm) tree=net url=https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git branch=main list=linux-mm@kvack.org   # this tree has newest mm/hmm.c, and you have it already
+    d=linux-loses-gpu-writes p='000*.patch' c=linux-loses-gpu-writes/cover.txt;;
 55) d=xe-mert-flush p='0001-*.patch' c=ready-to-send/covers/bug-55.txt;;
 56) d=xe-svm-read-only p='000*.patch' c=xe-svm-read-only/cover.txt pre=RFC;;
 2)  d=xe-userptr-tlb p='v2-0001-*.patch' c=xe-userptr-tlb/cover-v2.txt rev=2;;

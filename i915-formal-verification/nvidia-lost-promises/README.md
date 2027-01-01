@@ -58,7 +58,7 @@ NVIDIA's sharing service is called MPS. [NVIDIA's page](https://docs.nvidia.com/
 
 So a container can be reported as over its promise, although it is not. Checked with Linux 7.4 in a virtual computer, with a [small module](who-gets-marked/likenv.c) which asks Linux like NVIDIA's driver does ([steps](who-gets-marked/marked.sh), [result](who-gets-marked/result.txt)).
 
-**Not shown yet:** that MPS really kills this container. A test for a real chip is ready.
+**Does MPS kill this innocent container? No.** Tested on a real Turing chip on 2 January, 12 rounds: GPU memory runs out, and MPS must kill somebody. In all 12 rounds, 6 of them with a wrong sum, it killed the right program, which used 2820 MB of its promised 100. So MPS is not fooled by a wrong sum, and harm of this bug stays as in issue 2317: wrong sums, and a few containers which do not start.
 
 ## Who is hit, from reading code of 1 January 2027
 

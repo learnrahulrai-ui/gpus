@@ -1,4 +1,4 @@
-# 60 bugs, found from 19 December 2026 to 2 January 2027
+# 61 bugs, found from 19 December 2026 to 2 January 2027
 
 State of 2 January 2027. **No GPU bug here was run on a real Intel GPU by us.** Proof is a formal model, driver code on a test kernel, or machine code in a chip model. Bugs 53 and 54 ran on released kernels, bug 6 on a real AMD chip. Found and written with help of an AI coding assistant.
 
@@ -11,6 +11,7 @@ State of 2 January 2027. **No GPU bug here was run on a real Intel GPU by us.** 
 
 | nr | bug | state | explanation | patch or small program | steps |
 |---|---|---|---|---|---|
+| 61 | **Linux throws away what a GPU wrote** into normal RAM when RAM gets tight: 6483 of 8192 pages become zeros, without an error. AMD, Intel, nouveau and NVIDIA | **new on 2 January, ready to send.** Proven on released Linux 7.4 with Linux's own test device. Design flaw since 2017 | [explanation](linux-loses-gpu-writes/README.md), [model](linux-loses-gpu-writes/model/WhoSaysWritten.tla) | [patch 1](linux-loses-gpu-writes/0001-mm-hmm-don-t-report-clean-pages-as-writable.patch), [patch 2](linux-loses-gpu-writes/0002-selftests-mm-test-that-reclaim-keeps-what-a-device-w.patch) | [`send.sh hmm`](ready-to-send/README.md) |
 | 1 | Page fault waits for a busy worker while another sleeps | **version 2 [sent](https://lore.kernel.org/all/20261231-gift-1-1231-174212-v2-1-6f6e53567c0b@gmail.com/)**, [2 questions](https://lists.freedesktop.org/archives/intel-xe/2026-December/157122.html) by an automatic reviewer | [explanation](xe-multi-queue/1-BUG-AND-FIX.md) | [patch](xe-multi-queue/version-2/v2-0001-drm-xe-pagefault-Wake-a-worker-which-is-asleep-fo.patch) | [steps](xe-multi-queue/version-2/AGENT-INSTRUCTIONS.txt) |
 | 2 | Program memory is freed while GPU can still reach it | **version 2 [sent](https://lore.kernel.org/all/20261231-gift-2-1231-173201-v2-1-e0a8d6f434e0@gmail.com/)**, [review of version 1](https://lists.freedesktop.org/archives/intel-xe/2026-December/156889.html) | [explanation](xe-userptr-tlb/README.md) | [patch](xe-userptr-tlb/v2-0001-drm-xe-userptr-Wait-for-the-deferred-TLB-invalida.patch) | [steps](xe-userptr-tlb/AGENT-INSTRUCTIONS-v2.txt) |
 | 3 | Timeout runs in a wrong queue and can overlap a reset | version 1 mailed, version 2 ready | [explanation](xe-tlb-timeout/README.md) | [patch](xe-tlb-timeout/v2-0001-drm-xe-Re-arm-TLB-invalidation-timeout-on-timeout.patch) | [steps](xe-tlb-timeout/AGENT-INSTRUCTIONS.txt) |
