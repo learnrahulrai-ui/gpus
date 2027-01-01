@@ -18,7 +18,10 @@ ask() { local a; while :; do printf '\n%s ' "$1"; read -r a || return 1; a=${a%"
 [ -t 0 ] && [ -t 1 ] || die "this needs a human in a terminal."
 bug=${1:-}; dry=${2:-}; rev=1; pre=; list=intel-xe@lists.freedesktop.org; tree=xe
 url=https://gitlab.freedesktop.org/drm/xe/kernel.git; branch=drm-xe-next
-case $bug/$dry in 1/|2/) die "version 2 of this patch was sent on 31 December. Do not send it again.";; esac
+case $bug/$dry in
+1/|2/) die "version 2 of this patch was sent on 31 December. Do not send it again.";;
+6/) die "patch 1 of this series goes alone. Ask Claude for a new series with patches 2 and 3.";;
+esac
 case $bug in
 53) tree=net url=https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git branch=main pre=net list=netdev@vger.kernel.org
     d=vsock-virtual-machines p='0001-vsock-virtio-*.patch' c=ready-to-send/covers/bug-53.txt;;

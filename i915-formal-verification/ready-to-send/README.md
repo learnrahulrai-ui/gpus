@@ -44,7 +44,8 @@ wakeup, requeued faults are serviced one by one: 16 faults of 20 ms take
 |---|---|
 | Stefano Garzarella agrees, or from 11 January | `send.sh 53`, vsock waits forever |
 | Matthew Brost has answered, then 1 every few days | `send.sh 9` (page tables, 6 patches), `55` (MERT), `3` (timeout), `5` (page reclaim), `4` (reply credits) |
-| after a test on an AMD chip | `send.sh 6`, video memory, 3 patches |
+| from 4 January | patch 1 of bug 6 alone: a promise about video memory is broken, shown on a real AMD chip |
+| after an answer to that | patches 2 and 3, bugs 7 and 8 |
 | Intel has answered 527 or 528, then 1 at a time | compiler reports below |
 
 Texts are short on purpose: 40 to 117 words. Middle case of real repairs: 28 on Intel's list in 2023 and 2024 (87 repairs), 84 for vsock (145 repairs).
