@@ -1,6 +1,6 @@
 # Bug 57: Clang reads a number before it has written it
 
-State of 1 January 2027: **not reported yet. No such report found.** Found with a random program tester, written with an AI assistant (Claude Code).
+State of 1 January 2027: **reported as [issue 258087](https://github.com/llvm/llvm-project/issues/258087).** No earlier report found. Found with a random program tester, written with an AI assistant (Claude Code).
 
 ## Words
 
@@ -47,21 +47,8 @@ Tested by replacing 1 function in ready-made LLVM 24, not with a full build of L
 
 Not covered: a program which gives same array to a function under 2 names. With `c` and `a` as names of 1 array, `c[i][0] = a[i][0] + b[i][0]; c[i][1] = a[i][0] + b[i][1];` stays wrong. GCC 13 gives same wrong numbers there.
 
-## How to report it, 5 minutes
+## Next
 
-1. In a terminal:
-
-   ```bash
-   sudo apt install -y clang
-   clang --version
-   clang -O2 -fopenmp-simd particles.c -o p && ./p
-   gcc -O2 -fopenmp-simd particles.c -o g && ./g
-   ```
-
-   Clang prints `1 0`, GCC prints `1 1`.
-2. Open [LLVM's form for such bugs](https://github.com/llvm/llvm-project/issues/new?template=fuzzer-bug.md).
-3. Title: `[fuzzer-found] [LV] Load is moved above a store to the same address in an omp simd loop`
-4. Delete all text in its big field. Paste [ISSUE-TEXT.md](ISSUE-TEXT.md). Its version lines are for Ubuntu's Clang 21.1.8.
-5. Read it, then press "Create".
-
-LLVM's rules: AI help must be named (it is), you must have run that program yourself, and **text of a pull request must be your own words**. So do not send that patch before somebody asks, and write its description yourself.
+- Report: [issue 258087](https://github.com/llvm/llvm-project/issues/258087), text is in [ISSUE-TEXT.md](ISSUE-TEXT.md).
+- If LLVM wants this patch: a human opens a pull request and writes its description in their own words. That is LLVM's rule. AI help must be named, a line `Assisted-by: Claude Code` is in that patch.
+- If somebody else repairs it: test it with [particles.c](particles.c), [picture.c](picture.c) and [random-loops.py](random-loops.py), and say so in that issue.

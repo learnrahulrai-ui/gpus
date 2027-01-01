@@ -2,7 +2,7 @@
 
 State of 1 January 2027. **No GPU bug here was run on a real Intel GPU by us.** Proof is a formal model, driver code on a test kernel, or machine code in a chip model. Bugs 53 and 54 ran on released kernels, bug 6 on a real AMD chip. Found and written with help of an AI coding assistant.
 
-- Sent: 1 to 4, 6, 15, 52 to 54. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
+- Sent: 1 to 4, 6, 15, 52 to 54, 57. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
 - Do not send: 19, 25, 33, 34, 37, 38, 42, 44, 49.
 - Test programs for kernel bugs are private. Maintainers get them on request.
 - "Steps" is a file for a coding agent. It stops where a human signs and sends.
@@ -40,7 +40,7 @@ State of 1 January 2027. **No GPU bug here was run on a real Intel GPU by us.** 
 
 | nr | bug | state | explanation | patch or small program | steps |
 |---|---|---|---|---|---|
-| 57 | **Clang reads a number before it has written it**: a plain `omp simd` loop moves 1020 of 1024 particles to a wrong place. Clang 18 to 24 | new on 1 January, **can be reported now, in a browser** | [explanation](llvm-omp-simd/README.md) | [program](llvm-omp-simd/particles.c), [patch with test](llvm-omp-simd/0001-LV-dependences-within-an-iteration.patch) | [text for LLVM](llvm-omp-simd/ISSUE-TEXT.md) |
+| 57 | **Clang reads a number before it has written it**: a plain `omp simd` loop moves 1020 of 1024 particles to a wrong place. Clang 18 to 24 | **sent**: [issue 258087](https://github.com/llvm/llvm-project/issues/258087) on 1 January. Shown on a real computer with Ubuntu's Clang 21.1.8 | [explanation](llvm-omp-simd/README.md) | [program](llvm-omp-simd/particles.c), [patch with test](llvm-omp-simd/0001-LV-dependences-within-an-iteration.patch) | [text for LLVM](llvm-omp-simd/ISSUE-TEXT.md) |
 
 ## Intel's official compiler (IGC)
 

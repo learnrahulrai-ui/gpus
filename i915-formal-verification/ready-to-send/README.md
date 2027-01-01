@@ -8,6 +8,7 @@ Only a human sends and signs. No agent may do it.
 |---|---|
 | **Bug 6, video memory promise. Proven on a real AMD chip** (1 January) | [patch](https://lore.kernel.org/all/20270101-gift-61-0101-113931-v1-1-c70e2a329dc1@gmail.com/) |
 | **Bug 53, vsock waits forever. Bug and repair shown on a real computer** (1 January) | [patch](https://lore.kernel.org/all/20270101-gift-53-0101-121718-v1-1-3484b5297c75@gmail.com/) |
+| **Bug 57, Clang reads a number before it has written it** (1 January) | [issue 258087](https://github.com/llvm/llvm-project/issues/258087) |
 | Bug 1, sleeping worker | [answer to Matthew Brost](https://lore.kernel.org/all/3174a507-14de-4c29-88c1-13c6f04919c2@gmail.com/), [version 2](https://lore.kernel.org/all/20261231-gift-1-1231-174212-v2-1-6f6e53567c0b@gmail.com/) |
 | Bug 2, userptr | [answer to Matthew Brost](https://lore.kernel.org/all/b5511139-63d6-4740-afe2-c6927fc5960f@gmail.com/), [version 2](https://lore.kernel.org/all/20261231-gift-2-1231-173201-v2-1-e0a8d6f434e0@gmail.com/) |
 | Bug 54, lost messages | [report](https://lore.kernel.org/all/1090bb48-924d-4582-b090-1d705f69e931@gmail.com/) |
@@ -23,7 +24,7 @@ Bug 1 and bug 6: answered on 1 January. Make no version 3 of bug 1 before Matthe
 
 | When | What |
 |---|---|
-| any day, needs nobody's answer | [report to LLVM](../llvm-omp-simd/README.md) (bug 57), in a browser, 5 minutes |
+| LLVM asks for a patch | bug 57: [patch with test](../llvm-omp-simd/0001-LV-dependences-within-an-iteration.patch). A human writes its description in their own words, LLVM demands that |
 | Matthew Brost has answered, then 1 every few days | `send.sh 9` (page tables, 6 patches), `56` (read-only memory, RFC), `55` (MERT), `5` (page reclaim). `3` (timeout) and `4` (reply credits) last |
 | patch for bug 6 is applied, or somebody asks for them | `send.sh 7`: bugs 7 and 8, the other 2 patches for video memory. Bugs and patches were shown on a real AMD chip |
 | a reviewer asks for it | `send.sh 1v3` (bug 1 without its second wakeup), `send.sh 2v3` (bug 2 with a shorter text) |
