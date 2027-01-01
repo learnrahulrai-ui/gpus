@@ -2,7 +2,7 @@
 
 State of 2 January 2027. **No GPU bug here was run on a real Intel GPU by us.** Proof is a formal model, driver code on a test kernel, or machine code in a chip model. Bugs 53 and 54 ran on released kernels, bug 6 on a real AMD chip. Found and written with help of an AI coding assistant.
 
-- Sent: 1 to 4, 6, 15, 52 to 54, 57, 58. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
+- Sent: 1 to 4, 6, 15, 52 to 54, 57, 58, 60. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
 - Do not send: 19, 25, 33, 34, 37, 38, 42, 44, 49.
 - Test programs for kernel bugs are private. Maintainers get them on request.
 - "Steps" is a file for a coding agent. It stops where a human signs and sends.
@@ -41,7 +41,7 @@ State of 2 January 2027. **No GPU bug here was run on a real Intel GPU by us.** 
 | nr | bug | state | explanation | patch or small program | steps |
 |---|---|---|---|---|---|
 | 58 | **Upper part of a small number is its lower part**: 5 instead of 0. Newest version, all chips from Turing to B300, normal settings | **sent** on 1 January: [NVIDIA bug 7372347](https://developer.nvidia.com/bugs/7372347). Shown on a real Turing chip: 256 of 256 numbers wrong | [explanation](nvidia-cuda-upper-half/README.md) | [program](nvidia-cuda-upper-half/repro.cu) | [report](nvidia-cuda-upper-half/REPORT.md) |
-| 60 | **Containers which start together lose their promise of GPU memory, and a few do not start**, as in Kubernetes | new on 2 January, not reported yet. Shown on a real Turing chip with real containers: 83 of 300 rounds wrong, 4 of 2400 containers did not start. With a lock 0 and 0 | [explanation](nvidia-lost-promises/README.md) | [test](nvidia-lost-promises/real-containers.sh), [patch](nvidia-lost-promises/repair.patch) | next: an issue for NVIDIA Container Toolkit |
+| 60 | **Containers which start together lose their promise of GPU memory, and a few do not start**, as in Kubernetes | **sent** on 2 January: [issue 2317](https://github.com/NVIDIA/nvidia-container-toolkit/issues/2317). Shown on a real Turing chip with real containers: 83 of 300 rounds wrong, 4 of 2400 containers did not start. With a lock 0 and 0 | [explanation](nvidia-lost-promises/README.md) | [test](nvidia-lost-promises/real-containers.sh), [patch](nvidia-lost-promises/repair.patch) | patch comes after NVIDIA has accepted this issue |
 | 59 | `mad_sat` with 64-bit numbers does not stop at the biggest number. Small | ready, shown on a real Turing chip: 122 of 4096 | [explanation](nvidia-opencl-mad-sat/README.md) | [program](nvidia-opencl-mad-sat/repro.py) | [report](nvidia-opencl-mad-sat/REPORT.md) |
 
 ## LLVM, code inside Clang and many GPU compilers

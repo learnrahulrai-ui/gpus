@@ -8,6 +8,7 @@ Only a human sends and signs. No agent may do it.
 |---|---|
 | **Bug 6, video memory promise. Proven on a real AMD chip** (1 January) | [patch](https://lore.kernel.org/all/20270101-gift-61-0101-113931-v1-1-c70e2a329dc1@gmail.com/) |
 | **Bug 53, vsock waits forever. Bug and repair shown on a real computer** (1 January) | [patch](https://lore.kernel.org/all/20270101-gift-53-0101-121718-v1-1-3484b5297c75@gmail.com/) |
+| **Bug 60, NVIDIA: containers which start together lose their promise of GPU memory. Shown with real containers on a real chip** (2 January) | [issue 2317](https://github.com/NVIDIA/nvidia-container-toolkit/issues/2317), [explanation](../nvidia-lost-promises/README.md) |
 | **Bug 58, NVIDIA's CUDA compiler: 5 instead of 0. Shown on a real NVIDIA chip** (1 January) | [NVIDIA bug 7372347](https://developer.nvidia.com/bugs/7372347), [text](../nvidia-cuda-upper-half/REPORT.md) |
 | **Bug 57, Clang reads a number before it has written it** (1 January) | [issue 258087](https://github.com/llvm/llvm-project/issues/258087), [pull request 258118](https://github.com/llvm/llvm-project/pull/258118) |
 | Bug 1, sleeping worker | [answer to Matthew Brost](https://lore.kernel.org/all/3174a507-14de-4c29-88c1-13c6f04919c2@gmail.com/), [version 2](https://lore.kernel.org/all/20261231-gift-1-1231-174212-v2-1-6f6e53567c0b@gmail.com/) |
@@ -26,7 +27,7 @@ Bug 1 and bug 6: answered on 1 January. Make no version 3 of bug 1 before Matthe
 | When | What |
 |---|---|
 | any day, 5 minutes | bug 59 to NVIDIA: [report](../nvidia-opencl-mad-sat/REPORT.md) |
-| now | bug 60 to [NVIDIA Container Toolkit](https://github.com/NVIDIA/nvidia-container-toolkit/issues): an issue must come before a patch there |
+| when NVIDIA gives [issue 2317](https://github.com/NVIDIA/nvidia-container-toolkit/issues/2317) the label `accepted` and assigns it to you | pull request with [this patch](../nvidia-lost-promises/repair.patch). Before that they close it. Their rules: write answers there yourself, without AI |
 | 8 January, if nobody has reviewed it | write `Ping` under LLVM's [pull request 258118](https://github.com/llvm/llvm-project/pull/258118) (bug 57) |
 | Matthew Brost has answered, then 1 every few days | `send.sh 9` (page tables, 6 patches), `56` (read-only memory, RFC), `55` (MERT), `5` (page reclaim). `3` (timeout) and `4` (reply credits) last |
 | patch for bug 6 is applied, or somebody asks for them | `send.sh 7`: bugs 7 and 8, the other 2 patches for video memory. Bugs and patches were shown on a real AMD chip |

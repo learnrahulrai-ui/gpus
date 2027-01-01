@@ -1,6 +1,6 @@
 # Bug 60: containers which start together lose their promise of GPU memory, and a few do not start
 
-State of 2 January 2027: **shown on a real chip with real containers. Report for NVIDIA is ready.** Found and written with AI assistants.
+State of 2 January 2027: **shown on a real chip with real containers, and reported to NVIDIA: [issue 2317](https://github.com/NVIDIA/nvidia-container-toolkit/issues/2317).** Found and written with AI assistants.
 
 ## Words
 
