@@ -101,7 +101,16 @@ Memory controller for normal RAM has same weakness, and its engineers know it ("
 
 **Fix 2**: calculate on path from top to group, hand result back to whoever asked, write nothing down. And hand out usage which belongs to it: my own first version read usage again afterwards, and in 60000 rounds one buffer still got lost, because a new one had arrived in between.
 
-Side effect: for each buffer it looked at, old code walked through all groups which come before victim in tree. New code only looks at its parents.
+Side effect: for each buffer it looked at, old code walked through all groups which come before victim in tree. New code only looks at its parents. Time for 1 question, released Linux 7.4 in QEMU (1 January 2027), so look at how it grows, not at absolute numbers:
+
+| other groups | as is | with fix 2 |
+|---|---|---|
+| 0 | 0.3 µs | 0.3 µs |
+| 100 | 2.6 µs | 0.1 µs |
+| 1000 | 25 µs | 0.2 µs |
+| 3000 | 114 µs | 0.2 µs |
+
+That matters for computers with many containers. NVIDIA's open driver asks this function too (`memacct.c` in 620.85.02): after each allocation, and before and after each free.
 
 ## 6. Flaw 3: asker and victim are judged from two places
 
