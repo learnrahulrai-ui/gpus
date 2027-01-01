@@ -37,7 +37,7 @@ State of 1 January 2027: **reported as [issue 258087](https://github.com/llvm/ll
 
 | check | without patch | with patch |
 |---|---|---|
-| random loops with a wrong result, from [random-loops.py](random-loops.py) | 215 of 1200 | 0 of 1200 |
+| random loops with a wrong result, from [random-loops.py](random-loops.py) | 1889 of 10000 | 0 of 10000 |
 | LLVM's own tests: LoopVectorize, PhaseOrdering, LoopAccessAnalysis (1944, 396 of them cannot run here) | 1541 pass, 5 fail | 1541 pass, same 5 fail |
 | its new test, 4 loops | fails | passes |
 | machine code of 5 usual loops, SSE2 and AVX2 | | same, except a loop which was wrong before |
