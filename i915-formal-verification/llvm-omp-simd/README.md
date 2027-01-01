@@ -33,22 +33,24 @@ State of 1 January 2027: **reported as [issue 258087](https://github.com/llvm/ll
 
 ## Repair
 
-[Patch](0001-LV-dependences-within-an-iteration.patch) with a test, for LLVM of 1 January 2027: part B also looks for conflicts inside a round, if A did not search.
+[Patch](0001-LV-dependences-within-an-iteration.patch) with a test, for LLVM of 1 January 2027, 50 new lines. If a programmer promised that rounds are independent, part B now looks itself for conflicts inside a round: for each array, it goes through all pairs of accesses in order. If 1 of them writes and they may touch same memory, they keep their order.
 
-| check | today | with patch |
+| check | without patch | with patch |
 |---|---|---|
 | random loops with a wrong result, from [random-loops.py](random-loops.py) | 215 of 1200 | 0 of 1200 |
-| LLVM's own tests which broke | | 0 |
-| speed of 5 usual loops | | same machine code, if it was right before |
+| LLVM's own tests: LoopVectorize, PhaseOrdering, LoopAccessAnalysis (1944, 396 of them cannot run here) | 1541 pass, 5 fail | 1541 pass, same 5 fail |
+| its new test, 4 loops | fails | passes |
+| machine code of 5 usual loops, SSE2 and AVX2 | | same, except a loop which was wrong before |
+| time to compile a monster loop with 2500 accesses | 1.0 s | 2.2 s |
 
-A shorter repair (stop all swaps) was 2 to 7 times slower, so I threw it away.
+How it was tested: LLVM's tool `opt`, linked from ready-made parts of LLVM 24 (19 December 2026) and this changed file. Not with a full build of LLVM.
 
-Tested by replacing 1 function in ready-made LLVM 24, not with a full build of LLVM.
+A shorter repair (stop all swaps) made loops 2 to 7 times slower, so I threw it away.
 
 Not covered: a program which gives same array to a function under 2 names. With `c` and `a` as names of 1 array, `c[i][0] = a[i][0] + b[i][0]; c[i][1] = a[i][0] + b[i][1];` stays wrong. GCC 13 gives same wrong numbers there.
 
 ## Next
 
 - Report: [issue 258087](https://github.com/llvm/llvm-project/issues/258087), text is in [ISSUE-TEXT.md](ISSUE-TEXT.md).
-- If LLVM wants this patch: a human opens a pull request and writes its description in their own words. That is LLVM's rule. AI help must be named, a line `Assisted-by: Claude Code` is in that patch.
+- Patch: a human opens a pull request and writes its description in their own words. That is LLVM's rule. AI help must be named, a line `Assisted-by: Claude Code` is in that patch.
 - If somebody else repairs it: test it with [particles.c](particles.c), [picture.c](picture.c) and [random-loops.py](random-loops.py), and say so in that issue.
