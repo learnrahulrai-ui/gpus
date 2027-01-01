@@ -7,7 +7,7 @@
 #
 # New machine, or a terminal inside your browser? Run start.sh before.
 # Numbers: 53 vsock | 2 userptr | 1 page fault | 55 shared GPU | 3 TLB timeout | 9 page tables (9 to 14)
-#          5 GPU cache | 4 reply credits | 7 video memory (7 and 8, after an answer to bug 6)
+#          5 GPU cache | 4 reply credits | 7 video memory (7 and 8, when patch for bug 6 is applied)
 #          1v3 bug 1 without its second wakeup, 2v3 bug 2 with a shorter text: only if a reviewer asks for that
 # Needs git, perl and b4 (https://b4.docs.kernel.org). Downloads about 300 MB per source tree, only once.
 set -u
@@ -63,6 +63,8 @@ base=$(git rev-parse FETCH_HEAD); [ -z "$(git status --porcelain)" ] || die "som
 git switch -q -c "gift-$bug-$(date +%m%d-%H%M%S)" "$base" || die "could not make a branch."
 
 if [ -n "$below" ] && grep -qF "$belowif" "$belowfile"; then
+  echo "   Patch for bug 6 is not applied in newest source yet."
+  [ -n "$dry" ] || ask "Send these patches only if somebody has asked for them. If so, type ASKED:" ASKED || die "wait until patch for bug 6 is applied."
   sed "s/^From: REPLACE ME <.*>\$/From: $name <$mail>/" "$top/$below" | git am -q || { git am --abort; die "the patch below this series does not fit any more."; }
   base=$(git rev-parse HEAD)
 fi

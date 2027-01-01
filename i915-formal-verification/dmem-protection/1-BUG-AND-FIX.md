@@ -4,7 +4,7 @@ Real flaws in shared Linux code which decides **who loses video memory when it i
 
 Nothing has to fail for them: no error, no crash. Kernel does exactly what is written there, and that is not what was promised.
 
-Tree used: `98209c0af1b6`, 2026-12-21. Same code in every newest tree of 2026-12-23. Flaws 2 and 3 were not run on a real GPU, see section 7 for what was run.
+Tree used: `98209c0af1b6`, 2026-12-21. Same code in every newest tree of 2026-12-23. All three flaws and their fixes were shown on a real AMD chip, see below and section 7.
 
 **Flaw 1 was shown on a real AMD chip on 31 December 2026 and 1 January 2027, and so was its repair.** A game has a hard promise of 384 MB and uses 307 MB. Then a stranger asks for 409 MB. What is left to the game:
 
@@ -58,7 +58,7 @@ So a change was made (`3d33e9c726d6`, "drm/ttm: Use common ancestor of evictor a
 | 2 | everybody looks from root, so I can write result into group itself | every asker looks from somewhere else, and they overwrite each other's result |
 | 3 | asker is judged from root | victim is judged from somewhere else. So same program counts as protected when it asks, and as unprotected when it is asked |
 
-I took back only this change and ran everything again: all three flaws disappear.
+I took back only this change and ran everything again: all three flaws disappear. (Patch numbers in this folder: fix 1 is `patch-1-alone`, fixes 2 and 3 are `after-patch-1`.)
 
 ## 4. Flaw 1: strangers are not protected from each other
 
@@ -149,7 +149,17 @@ Same tests on a kernel without that change of August: all good. So all of this w
 
 No fix is spare: after fix 1 alone, and after fixes 1 and 2, rows for flaw 3 still fail.
 
-TTM's own test suite passes: 116 of 116. Old and new way to calculate were compared on 4 million random trees: no difference as long as nobody interferes.
+TTM's own test suite passes, also with final patches on newest tree of 1 January 2027. Old and new way to calculate were compared on 4 million random trees: no difference as long as nobody interferes.
+
+**Released Linux 7.4, in QEMU, with Ubuntu's own `ttm` module, on 1 January 2027.** All three fixes were loaded as a livepatch. Same pretend card, same cases as in table above: fight and promise cases go from 400, 400 and 380 evictions to 0, and from 16, 16 and 8 MB to all 48 MB. Cases which were right before stay right. Several processors: 3993 and 4802 buffers lost without fixes, 0 with them, while 13190 buffers moved.
+
+**Real chip.** AMD Renoir with 512 MB of VRAM, Linux 7.4, 1 January 2027. Fixes 2 and 3 as livepatch on top of fix 1, switched on and off while Linux runs:
+
+| | only fix 1 | with fixes 2 and 3 | only fix 1, again |
+|---|---|---|---|
+| flaw 3: a program asks for 384 MB and takes from its neighbour in same group | **198 MB** | 0 | **154 MB** |
+| flaw 2: 12 programs at same time for 25 seconds, hard promise ignored | **17 times** | 0 | **38 times** |
+| new buffers of 64 KB per second, VRAM full, program has a hard promise | 23423 | 23220 | 25294 |
 
 Pretend card and test programs are **not in this folder** for public. Kernel rules for bugs found with help of AI ask to keep reproducers private and to hand them to maintainers if they ask (`Documentation/process/security-bugs.rst`).
 
@@ -193,9 +203,8 @@ I found no report from a user. A user would only see "helper does not help" or "
 
 | file | what |
 |---|---|
-| `0001-…patch` to `0003-…patch` | fixes. Author is a placeholder and sign-off is missing, only a human may add it |
-| `AGENT-INSTRUCTIONS.txt` | for a coding agent on a laptop: prepares patches, stops where a human must sign and send |
-| `cover.txt` | letter in front of series (already packed into `AGENT-INSTRUCTIONS.txt`) |
+| `patch-1-alone/` | fix 1, sent on 1 January 2027 |
+| `after-patch-1/` | fixes 2 and 3 and a letter in front of them, to send after fix 1 is applied. Author is a placeholder and sign-off is missing, only a human may add it |
 | `Judges.tla`, `Verdicts.tla`, `*.cfg`, `run.sh` | models and their setups |
 | `2-FACT-CHECK.md` | every claim, with place to check it |
 | `3-NITPICKERS.md` | objections and answers |

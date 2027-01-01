@@ -11,5 +11,8 @@ This goes on top of "cgroup/dmem: Respect protection if only the root
 cgroup is shared":
 https://lore.kernel.org/r/20270101-gift-61-0101-113931-v1-1-c70e2a329dc1@gmail.com
 
-Tested with a fake TTM device on UML, not on real HW. The TTM KUnit tests
-pass. Found and written with an AI assistant (Claude Code).
+Tested on Renoir, as livepatches for v7.4, with and without this series on
+top of that patch. The allocation rate is about the same. The TTM KUnit
+tests pass.
+
+Found and written with an AI assistant (Claude Code).

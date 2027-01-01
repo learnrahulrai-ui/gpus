@@ -14,8 +14,10 @@ booster set up such cgroups.
 Fix this by using the common ancestor for both. Only evict buffers
 protected by dmem.low if the evictor is protected by dmem.min.
 
-Reproduced with a fake TTM device on UML, not on real HW. Found and written
-with an AI assistant (Claude Code).
+On Renoir with 512M of VRAM, a process which allocates 384M took 198M and
+154M from its sibling in two runs, and nothing with this series.
+
+Found and written with an AI assistant (Claude Code).
 
 Fixes: 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and evictee as limit pool")
 Cc: <stable@vger.kernel.org> # v7.3+

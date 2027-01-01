@@ -106,12 +106,14 @@ Pretend card, all it does:
 | hard protected group needs more | **30M of 40M** | **30M of 40M** | **30M of 40M** | 40M of 40M | 40M of 40M |
 | child without setting against stranger | 40M of 40M | 40M of 40M | 40M of 40M | 40M of 40M | 40M of 40M |
 
+Patch 3 is smaller since 1 January 2027: it no longer changes row "hard protected group needs more", which stays 30M of 40M with all three (see section B). All other rows were run again with it, on released Linux 7.4, with same results.
+
 **Bold** is wrong. "16M of 48M": protected group holds only 16M of its 48M afterwards. "Evictions": buffers thrown out while nobody asks for anything new, ten rounds of jobs. "Several processors" depends on luck: in an earlier round, patch 1 alone lost 56, 50 and 14 buffers.
 
 | other check | result |
 |---|---|
 | each patch on top of previous one, built and run | yes, table above |
-| TTM's own tests (KUnit) with all patches | 116 of 116 pass, also with dmem controller switched off |
+| TTM's own tests (KUnit) with all patches | 116 of 116 pass, also with dmem controller switched off. With smaller patch 3, on newest tree of 1 January 2027: 102 of 102 (only TTM's tests counted) |
 | old against new calculation, 4 million random trees, nobody interferes | no difference |
 | `checkpatch.pl --strict`, each patch | only "Missing Signed-off-by", which a human has to add |
 | build with extra warnings as errors, x86 | clean |
@@ -128,6 +130,6 @@ Pretend card, all it does:
 
 ## E. Not done
 
-1. No run on a real graphics card. I have none. What is decided here does not depend on card, but nobody has looked at it on hardware yet.
+1. No run on an Intel or NVIDIA card. On a real AMD chip, all three flaws and their fixes were shown (`1-BUG-AND-FIX.md`, sections 1 and 7).
 2. No measurement of frame rates. An eviction costs time, how much depends on card.
 3. Never watched on a real desktop. Groups and settings are copied from source of helper tools (claim 29), programs are pretended.

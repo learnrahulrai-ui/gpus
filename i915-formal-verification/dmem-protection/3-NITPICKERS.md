@@ -47,7 +47,7 @@ Right, and that is what keeps it going: whoever was thrown out asks again, and t
 ## "Your evidence is weak"
 
 **11. No real graphics card.**
-Correct, every commit message says so. All three flaws are decisions: who may be thrown out. That code ran for real, with real groups and processes. Card decides nothing here.
+Not true any more: all three flaws and their fixes were shown on a real AMD chip with Linux 7.4 on 1 January 2027. Not on Intel or NVIDIA. All three flaws are decisions: who may be thrown out. Card decides nothing here.
 
 **12. Your pretend card has 64 buffers, that is not realistic.**
 Flaws do not depend on size. Flaw 1 is a shortcut without any size in it. Flaw 3 needs only "not everything fits".

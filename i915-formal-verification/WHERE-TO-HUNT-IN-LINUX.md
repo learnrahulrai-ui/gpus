@@ -23,7 +23,7 @@ Rule for every place: wrong thing happens while machine is healthy, input is nor
 
 ## Best order
 
-1. **Nr 5, if you have an AMD or NVIDIA graphics chip.** `amdgpu`, `nouveau` and `xe` all use these limits. So our 3 finished patches in `dmem-protection/` can be proven on such a chip. Look for a line with `vram` in `/sys/fs/cgroup/dmem.capacity`.
+1. **Nr 5, if you have an AMD or NVIDIA graphics chip.** `amdgpu`, `nouveau` and `xe` all use these limits. Our 3 patches in `dmem-protection/` were proven on a real AMD chip on 1 January 2027. Look for a line with `vram` in `/sys/fs/cgroup/dmem.capacity`.
 2. **Nr 1 and 2.** Maintainer of GPU job scheduler and of `drm_gpusvm.c` is Matthew Brost at Intel, who already answers patches from here. Small code. `amdgpu` and `nouveau` use this scheduler too, so a real chip can test it. Method is same as for bug 1 (sleeping worker) and bug 49 (old pages).
 3. **Nr 3 and 4.** Used by all GPU makers, so a find counts for Intel, AMD and NVIDIA at same time. A laptop with 2 graphics chips can test nr 3 for real.
 4. **Nr 13.** Best fit for TLA+ knowledge.
