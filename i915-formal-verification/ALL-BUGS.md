@@ -2,7 +2,7 @@
 
 State of 31 December 2026. **No GPU bug here was run on a real Intel GPU by us.** Proof is a formal model, driver code on a test kernel, or machine code in a chip model. Bugs 53 and 54 ran on released kernels, bug 6 on a real AMD chip. Found and written with help of an AI coding assistant.
 
-- Sent: 1 to 4, 6, 15, 52, 54. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
+- Sent: 1 to 4, 6, 15, 52 to 54. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
 - Do not send: 19, 25, 33, 34, 37, 38, 42, 44, 49.
 - Test programs for kernel bugs are private. Maintainers get them on request.
 - "Steps" is a file for a coding agent. It stops where a human signs and sends.
@@ -32,7 +32,7 @@ State of 31 December 2026. **No GPU bug here was run on a real Intel GPU by us.*
 
 | nr | bug | state | explanation | patch or report | steps |
 |---|---|---|---|---|---|
-| 53 | **vsock: sender and receiver wait for each other forever** | ready | [explanation](vsock-virtual-machines/1-BUG-AND-FIX.md) | [patch, tested on 7.4](vsock-virtual-machines/0001-vsock-virtio-don-t-wait-for-more-data-than-the-peer-.patch) | [steps](vsock-virtual-machines/AGENT-INSTRUCTIONS.txt) |
+| 53 | **vsock: sender and receiver wait for each other forever** | **[sent](https://lore.kernel.org/all/20270101-gift-53-0101-121718-v1-1-3484b5297c75@gmail.com/)** on 1 January. Bug and repair shown on released Linux 7.4 on a real computer | [explanation](vsock-virtual-machines/1-BUG-AND-FIX.md) | [patch, tested on 7.4](vsock-virtual-machines/0001-vsock-virtio-don-t-wait-for-more-data-than-the-peer-.patch) | [steps](vsock-virtual-machines/AGENT-INSTRUCTIONS.txt) |
 | 54 | **vsock: 456 messages accepted, 0 delivered** | **[sent](https://lore.kernel.org/all/1090bb48-924d-4582-b090-1d705f69e931@gmail.com/)** | [explanation](vsock-virtual-machines/1-BUG-AND-FIX.md) | [report](vsock-virtual-machines/SEQPACKET-REPORT.txt) | [steps](vsock-virtual-machines/AGENT-INSTRUCTIONS.txt) |
 
 ## Intel's official compiler (IGC)

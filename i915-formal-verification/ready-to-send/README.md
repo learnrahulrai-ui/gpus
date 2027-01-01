@@ -7,6 +7,7 @@ Only a human sends and signs. No agent may do it.
 | What | Link |
 |---|---|
 | **Bug 6, video memory promise. Proven on a real AMD chip** (1 January) | [patch](https://lore.kernel.org/all/20270101-gift-61-0101-113931-v1-1-c70e2a329dc1@gmail.com/) |
+| **Bug 53, vsock waits forever. Bug and repair shown on a real computer** (1 January) | [patch](https://lore.kernel.org/all/20270101-gift-53-0101-121718-v1-1-3484b5297c75@gmail.com/) |
 | Bug 1, sleeping worker | [answer to Matthew Brost](https://lore.kernel.org/all/3174a507-14de-4c29-88c1-13c6f04919c2@gmail.com/), [version 2](https://lore.kernel.org/all/20261231-gift-1-1231-174212-v2-1-6f6e53567c0b@gmail.com/) |
 | Bug 2, userptr | [answer to Matthew Brost](https://lore.kernel.org/all/b5511139-63d6-4740-afe2-c6927fc5960f@gmail.com/), [version 2](https://lore.kernel.org/all/20261231-gift-2-1231-173201-v2-1-e0a8d6f434e0@gmail.com/) |
 | Bug 54, lost messages | [report](https://lore.kernel.org/all/1090bb48-924d-4582-b090-1d705f69e931@gmail.com/) |
@@ -14,36 +15,14 @@ Only a human sends and signs. No agent may do it.
 | Bug 52, wrong registers | [issue 527](https://github.com/intel/intel-graphics-compiler/issues/527) |
 | Bug 15, rotate | [pull request 528](https://github.com/intel/intel-graphics-compiler/pull/528), [TornadoVM](https://github.com/beehive-lab/TornadoVM/issues/1339) |
 
-## Now: answer an automatic reviewer about bug 1
+## Questions of the automatic reviewer sashiko
 
-sashiko asked [2 questions](https://lists.freedesktop.org/archives/intel-xe/2026-December/157122.html) about version 2. Make no version 3 before Matthew Brost has answered.
-
-1. **[Open its mail in Gmail](https://mail.google.com/mail/u/0/#search/rfc822msgid%3Asashiko-outbox-293922%40kernel.org)**, on a computer.
-2. "Reply all". 3 dots, "Plain text mode". Delete old text below, except its line "On ... wrote:".
-3. Paste this below that line, put in your name, press Send:
-
-```text
-> Can calling xe_pagefault_wake_worker() from inside a running worker bypass
-> flush_workqueue(xe->usm.pagefault_wq) during PCIe FLR preparation?
-
-Yes, but this isn't new. The worker already requeues itself after 20 ms,
-and the CT is still enabled here, so new faults can queue work too.
-
-> Does this unconditional xe_pagefault_wake_worker() call cause spurious worker
-> wakeups and double-queueing on normal multi-fault bursts?
-
-Yes. The worker then finds the queue empty and returns. Without this
-wakeup, requeued faults are serviced one by one: 16 faults of 20 ms take
-323 ms instead of 62 ms with 8 workers (on UML).
-
-[your first name]
-```
+Bug 1 and bug 6: answered on 1 January. Make no version 3 of bug 1 before Matthew Brost has answered.
 
 ## Next
 
 | When | What |
 |---|---|
-| now | `send.sh 53`, vsock waits forever. Bug and repair were shown on released Linux 7.4 on a real computer |
 | Matthew Brost has answered, then 1 every few days | `send.sh 9` (page tables, 6 patches), `55` (MERT), `3` (timeout), `5` (page reclaim), `4` (reply credits) |
 | somebody has answered the patch for bug 6 | `send.sh 7`: bugs 7 and 8, the other 2 patches for video memory |
 | a reviewer asks for it | `send.sh 1v3` (bug 1 without its second wakeup), `send.sh 2v3` (bug 2 with a shorter text) |
