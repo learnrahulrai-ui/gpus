@@ -1,0 +1,160 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Fri, 1 Jan 2027 12:49:47 +0000
+Subject: [RFC PATCH 1/2] drm/gpusvm: Allow pages which the CPU can't write to
+
+Without ctx->read_only, a CPU mapping without VM_WRITE is refused with
+-EPERM, even if the device only wants to read.
+
+Add ctx->allow_read_only for such an access. drm_gpusvm_get_pages() then
+falls back to read-only pages and sets flags.read_only, so that the driver
+can map them read-only.
+
+Found and written with an AI assistant (Claude Code).
+---
+ drivers/gpu/drm/drm_gpusvm.c | 46 +++++++++++++++++++++++++++++++-----
+ include/drm/drm_gpusvm.h     |  7 ++++++
+ 2 files changed, 47 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/gpu/drm/drm_gpusvm.c b/drivers/gpu/drm/drm_gpusvm.c
+index 461fac829..d512b1d7d 100644
+--- a/drivers/gpu/drm/drm_gpusvm.c
++++ b/drivers/gpu/drm/drm_gpusvm.c
+@@ -1152,7 +1152,8 @@ drm_gpusvm_range_find_or_insert(struct drm_gpusvm *gpusvm,
+ 		goto err_notifier_remove;
+ 	}
+ 
+-	if (!ctx->read_only && !(vas->vm_flags & VM_WRITE)) {
++	if (!ctx->read_only && !ctx->allow_read_only &&
++	    !(vas->vm_flags & VM_WRITE)) {
+ 		err = -EPERM;
+ 		goto err_notifier_remove;
+ 	}
+@@ -1607,6 +1608,7 @@ static int drm_gpusvm_dma_map_pages(struct drm_gpusvm *gpusvm,
+ 	svm_pages->state_offset = 0;
+ 
+ 	flags.__flags = svm_pages->flags.__flags;
++	flags.read_only = dma_dir == DMA_TO_DEVICE;
+ 
+ 	for (i = 0, j = 0; i < npages; ++j) {
+ 		struct page *page = hmm_pfn_to_page(pfns[i]);
+@@ -1739,6 +1741,24 @@ static int drm_gpusvm_dma_map_pages(struct drm_gpusvm *gpusvm,
+ 	return err;
+ }
+ 
++static bool drm_gpusvm_cpu_can_write(struct mm_struct *mm, unsigned long start,
++				     unsigned long end)
++{
++	struct vm_area_struct *vas;
++	bool can_write = true;
++
++	mmap_read_lock(mm);
++	while (can_write && start < end) {
++		vas = vma_lookup(mm, start);
++		can_write = vas && (vas->vm_flags & VM_WRITE);
++		if (vas)
++			start = vas->vm_end;
++	}
++	mmap_read_unlock(mm);
++
++	return can_write;
++}
++
+ /**
+  * drm_gpusvm_get_pages() - Get pages and populate GPU SVM pages struct
+  * @gpusvm: Pointer to the GPU SVM structure
+@@ -1775,8 +1795,6 @@ int drm_gpusvm_get_pages(struct drm_gpusvm *gpusvm,
+ 			 const struct drm_gpusvm_ctx *ctx)
+ {
+ 	struct hmm_range hmm_range = {
+-		.default_flags = HMM_PFN_REQ_FAULT | (ctx->read_only ? 0 :
+-			HMM_PFN_REQ_WRITE),
+ 		.notifier = notifier,
+ 		.start = pages_start,
+ 		.end = pages_end,
+@@ -1788,8 +1806,7 @@ int drm_gpusvm_get_pages(struct drm_gpusvm *gpusvm,
+ 	unsigned long npages = npages_in_range(pages_start, pages_end);
+ 	unsigned long *pfns;
+ 	int err = 0;
+-	enum dma_data_direction dma_dir = ctx->read_only ? DMA_TO_DEVICE :
+-							   DMA_BIDIRECTIONAL;
++	bool read_only = ctx->read_only;
+ 	const bool map_dma = !ctx->no_dma_map;
+ 	unsigned int p;
+ 
+@@ -1839,7 +1856,22 @@ int drm_gpusvm_get_pages(struct drm_gpusvm *gpusvm,
+ 	}
+ 
+ 	hmm_range.hmm_pfns = pfns;
++	hmm_range.default_flags = HMM_PFN_REQ_FAULT |
++		(read_only ? 0 : HMM_PFN_REQ_WRITE);
+ 	err = hmm_range_fault_unlocked_timeout(&hmm_range, remaining);
++	if (err == -EPERM && ctx->allow_read_only && !read_only) {
++		/* The CPU can't write here either. Reading is all we need. */
++		read_only = true;
++		err = -EAGAIN;
++	} else if (!err && read_only && !ctx->read_only &&
++		   drm_gpusvm_cpu_can_write(mm, pages_start, pages_end)) {
++		/*
++		 * mprotect() was faster. From now on the pages are present, so
++		 * it can't allow writing again without an invalidation.
++		 */
++		read_only = false;
++		err = -EAGAIN;
++	}
+ 	mmput(mm);
+ 	if (err)
+ 		goto err_free;
+@@ -1890,7 +1922,9 @@ int drm_gpusvm_get_pages(struct drm_gpusvm *gpusvm,
+ 				continue;
+ 
+ 			err = drm_gpusvm_dma_map_pages(gpusvm, &svm_pages[p], pfns,
+-						       npages, ctx, dma_dir);
++						       npages, ctx,
++						       read_only ? DMA_TO_DEVICE :
++						       DMA_BIDIRECTIONAL);
+ 			if (err) {
+ 				/*
+ 				 * The failing instance was unwound by the
+diff --git a/include/drm/drm_gpusvm.h b/include/drm/drm_gpusvm.h
+index b43432af5..745b3e1c2 100644
+--- a/include/drm/drm_gpusvm.h
++++ b/include/drm/drm_gpusvm.h
+@@ -113,6 +113,8 @@ struct drm_gpusvm_notifier {
+  * @has_devmem_pages: Flag indicating if the pages has devmem pages
+  * @has_dma_mapping: Flag indicating if the pages has a DMA mapping
+  * @inline_dma_mapping: Flag indicating if the pages have an inline DMA mapping
++ * @read_only: Flag indicating that the pages were faulted in without write
++ *             access, so the device must not write to them
+  * @__flags: Flags for pages in u16 form (used for READ_ONCE)
+  */
+ struct drm_gpusvm_pages_flags {
+@@ -123,6 +125,7 @@ struct drm_gpusvm_pages_flags {
+ 			u16 has_devmem_pages : 1;
+ 			u16 has_dma_mapping : 1;
+ 			u16 inline_dma_mapping : 1;
++			u16 read_only : 1;
+ 		};
+ 		u16 __flags;
+ 	};
+@@ -261,6 +264,9 @@ struct drm_gpusvm {
+  *		  remains with either exclusive GPU or CPU access.
+  * @in_notifier: entering from a MMU notifier
+  * @read_only: operating on read-only memory
++ * @allow_read_only: The device only wants to read, so memory which the CPU can't
++ *                   write to is fine. Look at &drm_gpusvm_pages_flags.read_only
++ *                   to find out whether the device may write, too.
+  * @devmem_possible: possible to use device memory
+  * @devmem_only: use only device memory
+  * @allow_mixed: Allow mixed mappings in get pages. Mixing between system and
+@@ -289,6 +295,7 @@ struct drm_gpusvm_ctx {
+ 	void (*devmem_fn)(struct drm_pagemap_devmem *devmem);
+ 	unsigned int in_notifier :1;
+ 	unsigned int read_only :1;
++	unsigned int allow_read_only :1;
+ 	unsigned int devmem_possible :1;
+ 	unsigned int devmem_only :1;
+ 	unsigned int allow_mixed :1;
+-- 
+2.43.0
+

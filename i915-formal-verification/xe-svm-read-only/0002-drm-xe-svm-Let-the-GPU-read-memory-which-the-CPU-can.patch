@@ -1,0 +1,106 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Fri, 1 Jan 2027 12:49:47 +0000
+Subject: [RFC PATCH 2/2] drm/xe/svm: Let the GPU read memory which the CPU
+ can't write to
+
+The page fault handler always asks for write access: ctx.read_only comes
+from the VMA, which mirrors the whole CPU address space. This can lead to
+a dead job if the GPU reads a PROT_READ mapping, for example .rodata or a
+file. A prefetch of such memory fails with -EPERM, too.
+
+Fix this by using ctx.allow_read_only for read faults and prefetches, and
+by clearing XE_PAGE_RW for read-only pages. GPU writes still fail with
+-EPERM. amdkfd and nouveau support such reads already.
+
+Tested with the real fault handler on UML, also with mprotect() in
+parallel, not on real HW. Found and written with an AI assistant (Claude
+Code).
+---
+ drivers/gpu/drm/xe/xe_pt.c  |  5 +++++
+ drivers/gpu/drm/xe/xe_svm.c | 11 +++++++++++
+ drivers/gpu/drm/xe/xe_vm.c  |  2 ++
+ 3 files changed, 18 insertions(+)
+
+diff --git a/drivers/gpu/drm/xe/xe_pt.c b/drivers/gpu/drm/xe/xe_pt.c
+index f18512a9a..517ba0775 100644
+--- a/drivers/gpu/drm/xe/xe_pt.c
++++ b/drivers/gpu/drm/xe/xe_pt.c
+@@ -300,6 +300,8 @@ struct xe_pt_stage_bind_walk {
+ 	u64 default_vram_pte;
+ 	/** @default_system_pte: PTE flag only template for System. No address is associated */
+ 	u64 default_system_pte;
++	/** @read_only: The CPU can't write to these pages, so the GPU must not either */
++	bool read_only;
+ 	/** @dma_offset: DMA offset to add to the PTE. */
+ 	u64 dma_offset;
+ 	/**
+@@ -614,6 +616,8 @@ xe_pt_stage_bind_entry(struct xe_ptw *parent, pgoff_t offset,
+ 			if (!is_null_or_purged)
+ 				pte |= is_vram ? xe_walk->default_vram_pte :
+ 					xe_walk->default_system_pte;
++			if (xe_walk->read_only)
++				pte &= ~XE_PAGE_RW;
+ 
+ 			/*
+ 			 * Set the XE_PTE_PS64 hint if possible, otherwise if
+@@ -844,6 +848,7 @@ xe_pt_stage_bind(struct xe_tile *tile, struct xe_vma *vma,
+ 			addr = xe_svm_range_first_dma(range, &contiguous);
+ 			xe_res_first_dma(addr, 0, xe_svm_range_size(range),
+ 					 contiguous, &curs);
++			xe_walk.read_only = range->pages.flags.read_only;
+ 			xe_svm_range_debug(range, "BIND PREPARE - MIXED");
+ 		} else {
+ 			xe_assert(xe, false);
+diff --git a/drivers/gpu/drm/xe/xe_svm.c b/drivers/gpu/drm/xe/xe_svm.c
+index ec07e2ffa..3afb1fc73 100644
+--- a/drivers/gpu/drm/xe/xe_svm.c
++++ b/drivers/gpu/drm/xe/xe_svm.c
+@@ -1269,6 +1269,8 @@ static int __xe_svm_handle_pagefault(struct xe_vm *vm, struct xe_vma *vma,
+ 		IS_ENABLED(CONFIG_DRM_XE_PAGEMAP);
+ 	struct drm_gpusvm_ctx ctx = {
+ 		.read_only = xe_vma_read_only(vma),
++		.allow_read_only = pf->consumer.access_type ==
++			XE_PAGEFAULT_ACCESS_TYPE_READ,
+ 		.devmem_possible = devmem_possible,
+ 		.check_pages_threshold = devmem_possible ? SZ_64K : 0,
+ 		.devmem_only = need_vram && devmem_possible,
+@@ -1333,6 +1335,15 @@ static int __xe_svm_handle_pagefault(struct xe_vm *vm, struct xe_vma *vma,
+ 	if (xe_svm_range_is_valid(range, tile, ctx.devmem_only, dpagemap)) {
+ 		xe_svm_range_valid_fault_count_stats_incr(gt, range);
+ 		range_debug(range, "PAGE FAULT - VALID");
++		/*
++		 * After a partial mprotect() a range can contain read-only and
++		 * writable memory. Then all of it is mapped read-only.
++		 */
++		if (range->pages.flags.read_only && !ctx.read_only &&
++		    !ctx.allow_read_only) {
++			err = -EPERM;
++			goto err_out;
++		}
+ 		goto out;
+ 	}
+ 
+diff --git a/drivers/gpu/drm/xe/xe_vm.c b/drivers/gpu/drm/xe/xe_vm.c
+index d823537e4..2d8a04985 100644
+--- a/drivers/gpu/drm/xe/xe_vm.c
++++ b/drivers/gpu/drm/xe/xe_vm.c
+@@ -2661,6 +2661,7 @@ vm_bind_ioctl_ops_create(struct xe_vm *vm, struct xe_vma_ops *vops,
+ 			}
+ 
+ 			ctx.read_only = xe_vma_read_only(vma);
++			ctx.allow_read_only = true;
+ 			ctx.devmem_possible = IS_DGFX(vm->xe) &&
+ 					      IS_ENABLED(CONFIG_DRM_XE_PAGEMAP);
+ 
+@@ -3364,6 +3365,7 @@ static int prefetch_ranges(struct xe_vm *vm, struct xe_vma_ops *vops,
+ 		return 0;
+ 
+ 	ctx.read_only = xe_vma_read_only(vma);
++	ctx.allow_read_only = true;
+ 	ctx.devmem_possible = devmem_possible;
+ 	ctx.check_pages_threshold = devmem_possible ? SZ_64K : 0;
+ 	ctx.device_private_page_owner = xe_svm_private_page_owner(vm, !dpagemap);
+-- 
+2.43.0
+

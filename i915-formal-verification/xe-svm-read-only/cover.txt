@@ -1,0 +1,14 @@
+drm/xe/svm: Let the GPU read memory which the CPU can't write to
+
+Is it intended that the GPU can't read a PROT_READ mapping through a CPU
+address mirror VMA? The fault handler returns -EPERM and the job dies.
+amdkfd and nouveau support such reads.
+
+This is an RFC because a range can contain read-only and writable memory
+after a partial mprotect(). All of it is mapped read-only then, and GPU
+writes to the writable part fail with -EPERM, as they do today. Splitting
+the range may be better.
+
+Tested with KUnit on UML with the real fault handler and prefetch ioctl,
+not on real HW. I can share the test. Found and written with an AI
+assistant (Claude Code).

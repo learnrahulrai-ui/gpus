@@ -23,7 +23,7 @@ Bug 1 and bug 6: answered on 1 January. Make no version 3 of bug 1 before Matthe
 
 | When | What |
 |---|---|
-| Matthew Brost has answered, then 1 every few days | `send.sh 9` (page tables, 6 patches), `55` (MERT), `3` (timeout), `5` (page reclaim), `4` (reply credits) |
+| Matthew Brost has answered, then 1 every few days | `send.sh 9` (page tables, 6 patches), `56` (read-only memory, RFC), `55` (MERT), `5` (page reclaim). `3` (timeout) and `4` (reply credits) last |
 | patch for bug 6 is applied, or somebody asks for them | `send.sh 7`: bugs 7 and 8, the other 2 patches for video memory. Bugs and patches were shown on a real AMD chip |
 | a reviewer asks for it | `send.sh 1v3` (bug 1 without its second wakeup), `send.sh 2v3` (bug 2 with a shorter text) |
 | Intel has answered 527 or 528, then 1 at a time | compiler reports below |

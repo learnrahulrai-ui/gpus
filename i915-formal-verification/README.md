@@ -6,7 +6,7 @@ been run through a model checker. This directory runs it, and adds a second mode
 
 Run everything: `./run.sh` (Java 11+; downloads `tla2tools.jar` v1.8.0 on first run).
 
-**[ready-to-send/](ready-to-send/README.md): links and 1 command per patch.** **[ALL-BUGS.md](ALL-BUGS.md) lists all 55 bugs with their state. [CONTINUE-HERE.md](CONTINUE-HERE.md) says what is open and how to go on. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads. [HOW-TO-BE-AHEAD.md](HOW-TO-BE-AHEAD.md) says where Intel does not look. [NOT-JUST-A-SMALL-BUG.md](NOT-JUST-A-SMALL-BUG.md) answers "this is just ...". [WHERE-TO-HUNT-IN-LINUX.md](WHERE-TO-HUNT-IN-LINUX.md) lists places which need no hardware.**
+**[ready-to-send/](ready-to-send/README.md): links and 1 command per patch.** **[ALL-BUGS.md](ALL-BUGS.md) lists all 56 bugs with their state. [CONTINUE-HERE.md](CONTINUE-HERE.md) says what is open and how to go on. [KEEP-HUNTING.md](KEEP-HUNTING.md) has open leads. [HOW-TO-BE-AHEAD.md](HOW-TO-BE-AHEAD.md) says where Intel does not look. [NOT-JUST-A-SMALL-BUG.md](NOT-JUST-A-SMALL-BUG.md) answers "this is just ...". [WHERE-TO-HUNT-IN-LINUX.md](WHERE-TO-HUNT-IN-LINUX.md) lists places which need no hardware.**
 
 ## Start here
 
@@ -31,6 +31,7 @@ Other directories, on Intel's kernel driver xe and on Intel's compilers:
 | `xe-userptr-tlb/` | New bug: xe hands userptr pages back to the system while a TLB flush for them is still on its way. TLA+ model, kernel patch (version 2). Not run on Intel hardware. |
 | `xe-tlb-timeout/` | New bug: a timeout of a TLB flush runs on the wrong queue and can overlap with a GPU restart. Kernel patch (version 2). |
 | `xe-pte-notes/` | Six new bugs: xe loses track of what is in its page tables. Six kernel patches, TLA+ model, fact check, answers to likely objections. The driver's own code was run on a User Mode Linux kernel; tests are kept private, raw output is included. Not run on Intel hardware. |
+| `xe-svm-read-only/` | New on 1 January: an Intel GPU may not read memory which is read-only, for example constants or a file. Two patches (RFC), tested with the real driver code on User Mode Linux, not on Intel hardware. |
 | `dmem-protection/` | Three new bugs: Linux breaks its promise about protected video memory (cgroup dmem and TTM, all drivers with video memory). Three kernel patches, one of them sent, two TLA+ models, fact check, answers to likely objections. Bugs and patches were shown on a real AMD chip. |
 | `shader-compiler/` | Wrong results from Intel's shader compilers in Mesa, found by random testing against a software model of an Intel GPU core. Explanation, shaders, fact check, a page (`gpu-check.html`) which tests a real GPU in a browser. |
 | `intel-official-compiler/` | Wrong results from Intel's own compiler (IGC: OpenCL, SYCL, oneAPI): rotate, byte swap, broadcast, lost minus, clustered reduction, red and blue, 64-bit halves, byte product sign, dot product. Explanation, fact check, check program for a real GPU, draft fixes (all built and tested), and two write-ups: 4-HASHCAT.md (a real program, hashcat, misses passwords) and 5-BUILD-AND-TEST.md (build IGC from source, untouched and repaired, and reproduce). |

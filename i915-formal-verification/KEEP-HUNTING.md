@@ -40,7 +40,7 @@
    16-bit constant.
 
 **Linux driver xe**
-5. Shared memory between CPU and GPU refuses memory which the program may only read (for example
+5. **Done on 1 January 2027: bug 56, `xe-svm-read-only/`.** Shared memory between CPU and GPU refuses memory which the program may only read (for example
    constants or files mapped read-only), even if the GPU only reads it. The GPU job dies. AMD
    and nouveau accept it. Nobody spoke about it on the list in 2025 and 2026. More a gap in
    design than a slip.

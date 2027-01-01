@@ -1,6 +1,6 @@
-# 55 bugs, found from 19 to 30 December 2026
+# 56 bugs, found from 19 December 2026 to 1 January 2027
 
-State of 31 December 2026. **No GPU bug here was run on a real Intel GPU by us.** Proof is a formal model, driver code on a test kernel, or machine code in a chip model. Bugs 53 and 54 ran on released kernels, bug 6 on a real AMD chip. Found and written with help of an AI coding assistant.
+State of 1 January 2027. **No GPU bug here was run on a real Intel GPU by us.** Proof is a formal model, driver code on a test kernel, or machine code in a chip model. Bugs 53 and 54 ran on released kernels, bug 6 on a real AMD chip. Found and written with help of an AI coding assistant.
 
 - Sent: 1 to 4, 6, 15, 52 to 54. Also a bug outside this list: deadline checker `nomiss` [misses a late task](https://lore.kernel.org/all/27eaa4d2-9526-4390-abe8-de50cd683a7f@gmail.com/).
 - Do not send: 19, 25, 33, 34, 37, 38, 42, 44, 49.
@@ -27,6 +27,7 @@ State of 31 December 2026. **No GPU bug here was run on a real Intel GPU by us.*
 | 14 | A cut mapping never gets its entries | ready | [explanation](xe-pte-notes/1-BUG-AND-FIX.md) | [patch](xe-pte-notes/0006-drm-xe-Don-t-skip-the-rebind-of-a-VMA-which-has-no-P.patch) | [steps](xe-pte-notes/AGENT-INSTRUCTIONS.txt) |
 | 49 | Prefetch writes old pages into GPU page tables | **known**: Intel [repaired it](https://lists.freedesktop.org/archives/intel-xe/2026-December/156309.html) before this find, [tested](xe-svm-stale-map/4-TEST-OF-INTELS-REPAIR.md): right | [explanation](xe-svm-stale-map/1-BUG-AND-FIX.md) | own [patch](xe-svm-stale-map/0001-drm-xe-Hold-range-lock-of-prefetched-ranges-until-th.patch), do not send | [steps](xe-svm-stale-map/AGENT-INSTRUCTIONS.txt) for a test report |
 | 55 | **MERT keeps addresses of memory taken from a virtual machine** (Crescent Island) | ready | [explanation](xe-mert-flush/1-BUG-AND-FIX.md) | [patch, 1 word, compiles](xe-mert-flush/0001-drm-xe-pf-Invalidate-the-MERT-TLB-before-freeing-LMT.patch) | human signs and mails it to intel-xe |
+| 56 | **GPU may not read memory which is read-only**: constants, files | new on 1 January, ready as a proposal (RFC) | [explanation](xe-svm-read-only/README.md) | [patches](xe-svm-read-only/) | [`send.sh 56`](ready-to-send/README.md) |
 
 ## Linux kernel, virtual machines and storage
 
