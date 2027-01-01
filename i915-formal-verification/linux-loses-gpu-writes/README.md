@@ -91,6 +91,12 @@ Released Linux 7.4.0 in a virtual computer. Device: `test_hmm`, which Linux's de
 
 **Not tested:** a real GPU, and a whole kernel built with this patch. My patched copy of `mm/hmm.c` ran inside a module.
 
+## Its twin: shared buffers (udmabuf). Visible without any GPU
+
+`udmabuf` turns shared memory of a program into a buffer for GPUs and displays. Virtual machines use it for graphics: a GPU writes into RAM of a guest. This driver, too, never says that somebody wrote.
+
+**Question: a program writes 1024 pages through such a buffer and closes it. RAM gets tight. How many pages are left?** Answer: **0**, all zeros. Written into the same memory directly: 1024. Shown on Linux of 1 January 2027, with a normal program. With [this patch](udmabuf/0001-udmabuf-Mark-the-folios-dirty-before-unpinning-them.patch): 1024.
+
 ## Was it known?
 
 Nobody has reported it for Linux, as far as I can find (Linux's memory and graphics mailing lists, 1 January 2027). On 23 December, a review bot wrote a similar remark about 1 hobby rewrite of NVIDIA's driver: "Permission to write is not dirty-page accounting."

@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Fri, 1 Jan 2027 21:45:16 +0000
+Subject: [PATCH] udmabuf: Mark the folios dirty before unpinning them
+
+A device that writes to a udmabuf, or a program that writes through the
+mmap() of the dma-buf, doesn't mark the folios of the memfd dirty. After
+the udmabuf is gone, reclaim takes them for clean and drops them, and
+the memfd reads as zero.
+
+Mark the folios dirty before unpinning them.
+
+Tested on v7.4 with a copy of the driver: create a memfd of 4M and a
+udmabuf, write through its mmap(), close the udmabuf, then page out the
+memfd with MADV_PAGEOUT. Without this patch all 1024 pages are zero.
+
+Found and written with an AI assistant (Claude Code).
+
+Fixes: fbb0de795078 ("Add udmabuf misc device")
+Cc: <stable@vger.kernel.org>
+---
+ drivers/dma-buf/udmabuf.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/dma-buf/udmabuf.c b/drivers/dma-buf/udmabuf.c
+index 018937435356..1ba9873d781a 100644
+--- a/drivers/dma-buf/udmabuf.c
++++ b/drivers/dma-buf/udmabuf.c
+@@ -189,8 +189,14 @@ static void unpin_all_folios(struct udmabuf *ubuf)
+ {
+ 	pgoff_t i;
+ 
+-	for (i = 0; i < ubuf->nr_pinned; ++i)
++	for (i = 0; i < ubuf->nr_pinned; ++i) {
++		/*
++		 * Neither a device nor a write through the mmap() of the
++		 * dma-buf marks the folio dirty. Reclaim drops clean folios.
++		 */
++		folio_mark_dirty_lock(ubuf->pinned_folios[i]);
+ 		unpin_folio(ubuf->pinned_folios[i]);
++	}
+ 
+ 	kvfree(ubuf->pinned_folios);
+ }
+-- 
+2.43.0
+
