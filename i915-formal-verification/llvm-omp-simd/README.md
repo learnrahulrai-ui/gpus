@@ -52,5 +52,5 @@ Not covered: a program which gives same array to a function under 2 names. With 
 ## Next
 
 - Report: [issue 258087](https://github.com/llvm/llvm-project/issues/258087), text is in [ISSUE-TEXT.md](ISSUE-TEXT.md).
-- Patch: a human opens a pull request and writes its description in their own words. That is LLVM's rule. AI help must be named, a line `Assisted-by: Claude Code` is in that patch.
+- Patch: waits on branch [lv-parallel-loop-dependences](https://github.com/learnrahulrai-ui/llvm-project/compare/main...lv-parallel-loop-dependences) of a fork. A human opens a pull request and writes its description in their own words. That is LLVM's rule. AI help must be named, a line `Assisted-by: Claude Code` is in that patch.
 - If somebody else repairs it: test it with [particles.c](particles.c), [picture.c](picture.c) and [random-loops.py](random-loops.py), and say so in that issue.
