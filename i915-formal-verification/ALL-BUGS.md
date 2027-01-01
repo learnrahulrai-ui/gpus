@@ -40,7 +40,7 @@ State of 1 January 2027. **No GPU bug here was run on a real Intel GPU by us.** 
 
 | nr | bug | state | explanation | patch or small program | steps |
 |---|---|---|---|---|---|
-| 57 | **Clang reads a number before it has written it**: a plain `omp simd` loop moves 1020 of 1024 particles to a wrong place. Clang 18 to 24 | **sent**: [issue 258087](https://github.com/llvm/llvm-project/issues/258087) on 1 January. Shown on a real computer with Ubuntu's Clang 21.1.8 | [explanation](llvm-omp-simd/README.md) | [program](llvm-omp-simd/particles.c), [patch with test](llvm-omp-simd/0001-LV-dependences-within-an-iteration.patch) | [text for LLVM](llvm-omp-simd/ISSUE-TEXT.md) |
+| 57 | **Clang reads a number before it has written it**: a plain `omp simd` loop moves 1020 of 1024 particles to a wrong place. Clang 18 to 24 | **sent** on 1 January: [issue 258087](https://github.com/llvm/llvm-project/issues/258087) and [pull request 258118](https://github.com/llvm/llvm-project/pull/258118) with the repair. Shown on a real computer with Ubuntu's Clang 21.1.8 | [explanation](llvm-omp-simd/README.md) | [program](llvm-omp-simd/particles.c), [patch with test](llvm-omp-simd/0001-LV-dependences-within-an-iteration.patch) | [text for LLVM](llvm-omp-simd/ISSUE-TEXT.md) |
 
 ## Intel's official compiler (IGC)
 

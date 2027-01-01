@@ -1,6 +1,6 @@
 # Bug 57: Clang reads a number before it has written it
 
-State of 1 January 2027: **reported as [issue 258087](https://github.com/llvm/llvm-project/issues/258087).** No earlier report found. Found with a random program tester, written with an AI assistant (Claude Code).
+State of 1 January 2027: **reported as [issue 258087](https://github.com/llvm/llvm-project/issues/258087), repair is [pull request 258118](https://github.com/llvm/llvm-project/pull/258118).** No earlier report found. Found with a random program tester, written with an AI assistant (Claude Code).
 
 ## Words
 
@@ -52,5 +52,6 @@ Not covered: a program which gives same array to a function under 2 names. With 
 ## Next
 
 - Report: [issue 258087](https://github.com/llvm/llvm-project/issues/258087), text is in [ISSUE-TEXT.md](ISSUE-TEXT.md).
-- Patch: waits on branch [lv-parallel-loop-dependences](https://github.com/learnrahulrai-ui/llvm-project/compare/main...lv-parallel-loop-dependences) of a fork. A human opens a pull request and writes its description in their own words. That is LLVM's rule. AI help must be named, a line `Assisted-by: Claude Code` is in that patch.
+- Repair: [pull request 258118](https://github.com/llvm/llvm-project/pull/258118), from branch [lv-parallel-loop-dependences](https://github.com/learnrahulrai-ui/llvm-project/compare/main...lv-parallel-loop-dependences) of a fork. Its description was written by a human, LLVM demands that.
+- Answers to reviewers: a human writes them in their own words.
 - If somebody else repairs it: test it with [particles.c](particles.c), [picture.c](picture.c) and [random-loops.py](random-loops.py), and say so in that issue.
