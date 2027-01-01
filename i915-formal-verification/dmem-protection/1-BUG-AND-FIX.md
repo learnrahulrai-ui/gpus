@@ -4,7 +4,15 @@ Real flaws in shared Linux code which decides **who loses video memory when it i
 
 Nothing has to fail for them: no error, no crash. Kernel does exactly what is written there, and that is not what was promised.
 
-Tree used: `98209c0af1b6`, 2026-12-21. Same code in every newest tree of 2026-12-23. Not run on a real GPU. See section 7 for what was run.
+Tree used: `98209c0af1b6`, 2026-12-21. Same code in every newest tree of 2026-12-23. Flaws 2 and 3 were not run on a real GPU, see section 7 for what was run.
+
+**Flaw 1 was shown on a real AMD chip on 31 December 2026 and 1 January 2027, and so was its repair.** A game has a hard promise of 384 MB and uses 307 MB. Then a stranger asks for 409 MB. What is left to the game:
+
+| Linux | Game keeps |
+|---|---|
+| 7.0 | 307 MB |
+| 7.4 | 6, 0 and 59 MB in 3 runs |
+| 7.4 with patch 1, loaded as a livepatch | 307 MB |
 
 ## 1. Words, from zero
 

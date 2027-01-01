@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: REPLACE ME <replace-me@example.invalid>
+Date: Wed, 23 Dec 2026 16:48:40 +0000
+Subject: [PATCH] cgroup/dmem: Respect protection if only the root cgroup is
+ shared
+
+dmem_cgroup_state_evict_valuable() ignores dmem.min and dmem.low if the
+limit pool belongs to the root cgroup. Before commit 3d33e9c726d6
+("drm/ttm: Use common ancestor of evictor and evictee as limit pool") this
+never happened. Now it does whenever evictor and evictee have no other
+common ancestor.
+
+Remove this check. The code below works for the root cgroup as well.
+
+Tested on an AMD APU with 512M of VRAM: a cgroup with 384M of dmem.min has
+307M in VRAM, then another cgroup allocates 409M. The first one keeps all
+307M on v7.0, but only 0M to 59M on v7.4. With this patch, loaded into v7.4
+as a livepatch, it keeps all 307M again.
+
+Found and written with an AI assistant (Claude Code).
+
+Fixes: 3d33e9c726d6 ("drm/ttm: Use common ancestor of evictor and evictee as limit pool")
+Cc: <stable@vger.kernel.org> # v7.3+
+---
+ kernel/cgroup/dmem.c | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/kernel/cgroup/dmem.c b/kernel/cgroup/dmem.c
+index d49ed5d4a..ad143f45d 100644
+--- a/kernel/cgroup/dmem.c
++++ b/kernel/cgroup/dmem.c
+@@ -365,9 +365,6 @@ bool dmem_cgroup_state_evict_valuable(struct dmem_cgroup_pool_state *limit_pool,
+ 		return true;
+ 
+ 	if (limit_pool) {
+-		if (!parent_dmemcs(limit_pool->cs))
+-			return true;
+-
+ 		for (pool = test_pool; pool && limit_pool != pool; pool = pool_parent(pool))
+ 			{}
+ 

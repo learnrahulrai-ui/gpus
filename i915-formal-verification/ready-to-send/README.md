@@ -44,7 +44,7 @@ wakeup, requeued faults are serviced one by one: 16 faults of 20 ms take
 |---|---|
 | Stefano Garzarella agrees, or from 11 January | `send.sh 53`, vsock waits forever |
 | Matthew Brost has answered, then 1 every few days | `send.sh 9` (page tables, 6 patches), `55` (MERT), `3` (timeout), `5` (page reclaim), `4` (reply credits) |
-| from 4 January | patch 1 of bug 6 alone: a promise about video memory is broken, shown on a real AMD chip |
+| from 4 January | `send.sh 61`, bug 6 alone: Linux breaks a promise about video memory. Bug and repair are shown on a real AMD chip |
 | after an answer to that | patches 2 and 3, bugs 7 and 8 |
 | Intel has answered 527 or 528, then 1 at a time | compiler reports below |
 

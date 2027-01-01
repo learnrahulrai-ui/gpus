@@ -7,7 +7,7 @@
 #
 # New machine, or a terminal inside your browser? Run start.sh before.
 # Numbers: 53 vsock | 2 userptr | 1 page fault | 55 shared GPU | 3 TLB timeout | 9 page tables (9 to 14)
-#          5 GPU cache | 4 reply credits | 6 video memory (6 to 8, test on an AMD chip before)
+#          5 GPU cache | 4 reply credits | 61 video memory, patch 1 alone
 # Needs git, perl and b4 (https://b4.docs.kernel.org). Downloads about 300 MB per source tree, only once.
 set -u
 top=$(cd "$(dirname "$0")/.." && pwd); W=${GIFTS:-$HOME/gifts}/trees
@@ -20,7 +20,7 @@ bug=${1:-}; dry=${2:-}; rev=1; pre=; list=intel-xe@lists.freedesktop.org; tree=x
 url=https://gitlab.freedesktop.org/drm/xe/kernel.git; branch=drm-xe-next
 case $bug/$dry in
 1/|2/) die "version 2 of this patch was sent on 31 December. Do not send it again.";;
-6/) die "patch 1 of this series goes alone. Ask Claude for a new series with patches 2 and 3.";;
+6/) die "patch 1 of this series goes alone: send.sh 61. Ask Claude for a new series with patches 2 and 3.";;
 esac
 case $bug in
 53) tree=net url=https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git branch=main pre=net list=netdev@vger.kernel.org
@@ -32,6 +32,7 @@ case $bug in
 9)  d=xe-pte-notes p='000*.patch' c=xe-pte-notes/cover.txt;;
 5)  d=xe-page-reclaim p='0001-*.patch' c=ready-to-send/covers/bug-5.txt;;
 4)  d=xe-g2h-credits p='0001-*.patch' c=ready-to-send/covers/bug-4.txt pre=RESEND;;
+61) d=dmem-protection/patch-1-alone p='0001-*.patch' c=dmem-protection/patch-1-alone/cover.txt list=dri-devel@lists.freedesktop.org;;
 6)  d=dmem-protection p='000*.patch' c=dmem-protection/cover.txt list=dri-devel@lists.freedesktop.org;;
 *)  sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 1;;
 esac

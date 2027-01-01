@@ -1,0 +1,6 @@
+cgroup/dmem: Respect protection if only the root cgroup is shared
+
+Parallel evictions can still overwrite each other's result, since emin and
+elow are stored in the pool. I have a separate fix for that.
+
+I can share the test.
